@@ -1,0 +1,44 @@
+{
+  "env": {
+    "area_size": [500, 500],
+    "max_cycles": 200,
+    "n_observers": 1,
+    "n_drones": 1,
+    "n_provisioners": 1,
+    "min_obstacles": 0,
+    "max_obstacles": 1,
+    "rescuing_targets": true,
+    "seed": 0,
+    "drone_max_speed": 10,
+    "drone_max_charge": 9999,
+    "episode_seconds": 300.0
+  },
+  "policy": {
+    "kind": "llm"
+  },
+  "extraction": {
+    "kind": "llm",
+    "max_triples": 10,
+    "max_events": 25,
+    "max_tokens": 400
+  },
+  "llm": {
+    "model": "llama3.2:3b",
+    "base_url": "http://localhost:11434/v1",
+    "api_key": "ollama",
+    "temperature": 0.2,
+    "max_tokens": 32,
+    "system_prompt": "You are a robot agent in a warehouse search mission. Use your observation and any KNOWN FACTS learned by other robots to choose the best action. Follow the output instructions in the message exactly and reply with nothing else."
+  },
+  "federation": {
+    "rounds": 3,
+    "episodes_per_round": 2,
+    "top_k": 3,
+    "share_every_round": true,
+    "partial_participation": 1.0
+  },
+  "metrics": {
+    "fleet_metric": "mean",
+    "verbose": true
+  }
+}
