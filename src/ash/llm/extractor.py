@@ -1,41 +1,57 @@
-"""LLM-based triple extraction from a client's local transitions.
+"""Knowledge extraction: turning a client's private experience into shareable items.
 
-Prompts the configured OpenAI-compatible endpoint to distil an episode
-transcript into knowledge triples ``(subject, predicate, object, confidence)``
-anchored to the shared-goal schema (targets, search area, battery, outcomes).
+One :class:`Extractor` interface, two implementations over the same pipeline
+(transcript -> LLM -> parse -> rule fallback):
 
-Falls back to the rule-based extractor on ANY failure (endpoint offline,
+- **KGExtractor**: distils the transcript into knowledge triples
+  ``(subject, predicate, object, confidence)`` anchored to the shared-goal
+  schema (targets, obstacles, battery, outcomes) — the structured artifact.
+- **TextExtractor**: the LLM writes plain-sentence memory notes instead — the
+  "shared textual memory" baseline arm (B2).
+
+Both fall back to the rule-based extractor on ANY failure (endpoint offline,
 malformed reply), so a federation round never breaks because of the model.
 """
 
 from __future__ import annotations
 
 import re
+from abc import ABC, abstractmethod
 
-from ash.fl.simulation.sim_client import rule_based_extract
+from ash.envs import Transition
 from ash.triple import Triple
-from ash.utils.settings import ExtractionSettings, LLMSettings, Settings
+from ash.utils.settings import ExtractionSettings, LLMSettings
 
-SYSTEM_PROMPT = (
-    "You extract knowledge triples from a warehouse robot's episode experience. "
-    "The warehouse is a search grid: observers scan for targets, drones fly to "
-    "find and deliver them (limited battery), provisioners recharge drones. "
-    "Rewards: +10 target found, +25 delivered, -10 left the search area, "
-    "-20 collision or off the map.\n"
-    "Output ONLY lines in this exact format, no prose, no numbering:\n"
-    "(subject, predicate, object, confidence)\n"
-    "Rules: subject and object are short snake_case CONCEPTS (e.g. target, "
-    "obstacle, low_battery, search_area_edge) — never robot names like "
-    "drone_0. predicate is a relation (requires, increases, reduces, yields, "
-    "enables, causes); confidence is a number between 0.0 and 1.0 reflecting "
-    "how sure you are (prefer values above 0.2; near-zero means too uncertain "
-    "to share).\n"
-    "Good cross-robot examples:\n"
-    "(heavy_fragile_item, requires, slow_route, 0.85)\n"
-    "(low_battery, reduces, delivery_speed, 0.8)\n"
-    "(dense_obstacle_area, increases, collision_risk, 0.9)\n"
-    "(target_near_base, reduces, delivery_distance, 0.75)"
-)
+# --------------------------------------- rule-based extractor (shared fallback)
+
+
+def _event(t: Transition) -> tuple[str, str]:
+    if t.reward > 0:
+        return "yields_reward", "approaching_target"
+    return "costs", "leaving_search_area"
+
+
+def rule_based_extract(transitions: list[Transition], source: str) -> list[Triple]:
+    """Deterministic triples from transitions with a non-zero (eventful) reward.
+
+    Deliberately simple and role-agnostic; also the fallback of every
+    LLM-based extractor, so a federation round never breaks on model failure.
+    """
+    triples: list[Triple] = []
+    seen = set()
+    for t in transitions:
+        if abs(t.reward) < 1e-6:
+            continue
+        pred, obj = _event(t)
+        key = ("target", pred, obj)
+        if key in seen:
+            continue
+        seen.add(key)
+        triples.append(Triple("target", pred, obj, confidence=min(abs(t.reward) / 100.0, 1.0), source=source))
+    return triples
+
+
+# --------------------------------------- shared transcript
 
 
 def transcript(transitions, source: str, max_events: int) -> str:
@@ -52,6 +68,154 @@ def transcript(transitions, source: str, max_events: int) -> str:
     if len(eventful) > max_events:
         lines.append(f"... and {len(eventful) - max_events} more events")
     return "\n".join(lines)
+
+
+# --------------------------------------- the Extractor interface
+
+
+class Extractor(ABC):
+    """Interface for turning private experience into shareable items.
+
+    Call it like ``extractor(transitions, agent_name) -> list`` — a list of
+    :class:`~ash.triple.Triple` (KG arms) or plain ``str`` notes (text arm).
+    Subclasses supply the system prompt, the reply parser, and the fallback;
+    this base owns the LLM client and the template flow.
+    """
+
+    def __init__(self, llm: LLMSettings, extraction: ExtractionSettings):
+        from openai import OpenAI
+
+        self._client = OpenAI(base_url=llm.base_url, api_key=llm.api_key)
+        self._model = llm.model
+        self._temperature = llm.temperature
+        self._extraction = extraction
+
+    @abstractmethod
+    def _system_prompt(self) -> str: ...
+
+    @abstractmethod
+    def _parse(self, text: str, source: str) -> list: ...
+
+    @abstractmethod
+    def _fallback(self, transitions, source: str) -> list: ...
+
+    def __call__(self, transitions, source: str) -> list:
+        if not transitions:
+            return []
+        try:
+            reply = self._client.chat.completions.create(
+                model=self._model,
+                messages=[
+                    {"role": "system", "content": self._system_prompt},
+                    {"role": "user", "content": transcript(
+                        transitions, source, self._extraction.max_events)},
+                ],
+                temperature=self._temperature,
+                max_tokens=self._extraction.max_tokens,
+            )
+            items = self._parse(reply.choices[0].message.content or "", source)
+            if items:
+                return items
+        except Exception:
+            # LLM is best-effort: never let extraction break a federation round.
+            pass
+        return self._fallback(transitions, source)
+
+
+# --------------------------------------- KGExtractor (proposed method)
+
+SYSTEM_PROMPT = (
+    "You extract knowledge triples from a warehouse robot's episode experience. "
+    "The warehouse is a search grid: observers scan for targets, drones fly to "
+    "find and deliver them (limited battery), provisioners recharge drones. "
+    "Rewards: +10 target found, +25 delivered, -10 left the search area, "
+    "-20 collision or off the map.\n"
+    "Output ONLY lines in this exact format, no prose, no numbering:\n"
+    "(subject, predicate, object, confidence)\n"
+        "Extract THREE kinds of knowledge:\n"
+        "1. World facts: how the warehouse behaves, e.g. (low_battery, reduces, "
+        "delivery_speed, 0.8).\n"
+        "2. Strategy insights: actionable advice distilled from what worked or "
+        "what failed — what a robot SHOULD do or avoid given a situation, e.g.\n"
+        "  (low_battery, recommends, return_to_base_before_far_targets, 0.9)\n"
+        "  (dense_obstacle_area, avoids, direct_approach, 0.85)\n"
+        "  (target_near_base, recommends, prioritize_closest_target, 0.8)\n"
+        "3. Historical events: record where things happened and what the "
+        "outcome was, e.g. (west_corridor, yields, frequent_targets, 0.7), "
+        "(narrow_passage, costs, slow_delivery, 0.6).\n"
+    "Strategy predicates: recommends, avoids, requires_first. Keep subject and "
+    "object as short snake_case CONCEPTS (e.g. target, obstacle, low_battery) "
+    "or behaviours — never robot names like drone_0, never button-press "
+    "numbers. Facts and advice must be useful to OTHER robots too.\n"
+    "confidence is a number between 0.0 and 1.0 reflecting how sure you are "
+    "(prefer values above 0.2; near-zero means too uncertain to share)."
+)
+
+
+class KGExtractor(Extractor):
+    """Extracts triples ``(s, p, o, confidence)`` — world facts AND strategy insights."""
+
+    def _system_prompt(self) -> str:
+        return SYSTEM_PROMPT
+
+    def _parse(self, text: str, source: str) -> list[Triple]:
+        return parse_triples(text, source, self._extraction.max_triples)
+
+    def _fallback(self, transitions, source: str) -> list[Triple]:
+        return rule_based_extract(transitions, source)
+
+
+# --------------------------------------- TextExtractor (B2 baseline)
+
+NOTE_PROMPT = (
+    "You write memory notes for a warehouse robot to share with OTHER robots.\n"
+    "The warehouse is a search grid: observers scan for targets, drones fly to "
+    "find and deliver them (limited battery), provisioners recharge drones.\n"
+    "Write at most {n} SHORT one-sentence notes: what you observed about the "
+    "world (targets, obstacles, battery, roads) and what worked or what "
+    "failed — practical advice other robots can act on.\n"
+    "Output ONLY the notes, one per line, no numbering, no bullets. Never "
+    "mention robot names like drone_0."
+)
+
+
+class TextExtractor(Extractor):
+    """Writes plain-sentence memory notes — the shared artifact is free text.
+
+    Returns ``list[str]``: no triple structure, no confidence. Content mirrors
+    the KG arms so the comparison isolates the *representation*.
+    """
+
+    def _system_prompt(self) -> str:
+        return NOTE_PROMPT.format(n=self._extraction.max_triples)
+
+    def _parse(self, text: str, source: str) -> list[str]:
+        return parse_notes(text, source, self._extraction.max_triples)
+
+    def _fallback(self, transitions, source: str) -> list[str]:
+        return [f"{t.subject} {t.predicate} {t.object}"
+                for t in rule_based_extract(transitions, source)]
+
+
+def parse_notes(text: str, source: str, max_notes: int) -> list[str]:
+    """Parse free-text memory notes out of model output (one per line).
+
+    Guards: drop very short lines, agent-name echoes, and duplicates.
+    """
+    notes: list[str] = []
+    seen: set[str] = set()
+    for line in text.splitlines():
+        note = line.strip().lstrip("-•*").strip()
+        if len(note) < 12 or source in note or note.lower() in seen:
+            continue
+        seen.add(note.lower())
+        notes.append(note)
+        if len(notes) >= max_notes:
+            break
+    return notes
+
+
+# --------------------------------------- triple parsing helpers (KG arm)
 
 
 _TRIPLE_RE = re.compile(r"\(([^()]+)\)")
@@ -101,46 +265,14 @@ def parse_triples(text: str, source: str, max_triples: int) -> list[Triple]:
     return triples
 
 
-class LLMExtractor:
-    """Callable extractor with the same signature as ``rule_based_extract``."""
-
-    def __init__(self, llm: LLMSettings, extraction: ExtractionSettings):
-        from openai import OpenAI
-
-        self._client = OpenAI(base_url=llm.base_url, api_key=llm.api_key)
-        self._model = llm.model
-        self._temperature = llm.temperature
-        self._extraction = extraction
-
-    def __call__(self, transitions, source: str) -> list[Triple]:
-        if not transitions:
-            return []
-        try:
-            reply = self._client.chat.completions.create(
-                model=self._model,
-                messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": transcript(
-                        transitions, source, self._extraction.max_events)},
-                ],
-                temperature=self._temperature,
-                max_tokens=self._extraction.max_tokens,
-            )
-            text = reply.choices[0].message.content or ""
-            triples = parse_triples(text, source, self._extraction.max_triples)
-            if triples:
-                return triples
-        except Exception:
-            # LLM is best-effort: never let extraction break a federation round.
-            pass
-        return rule_based_extract(transitions, source)
-
-
-def make_extractor(settings: Settings):
-    """Pick the extractor from settings: rule-based, or LLM with rule fallback."""
-    if settings.extraction.kind == "rule":
+def make_extractor(settings):
+    """Pick the extractor from settings: rule-based, KG, or text."""
+    kind = settings.extraction.kind
+    if kind == "rule":
         return rule_based_extract
-    return LLMExtractor(settings.llm, settings.extraction)
+    if kind == "text":
+        return TextExtractor(settings.llm, settings.extraction)
+    return KGExtractor(settings.llm, settings.extraction)
 
 
 def demo() -> None:
@@ -164,7 +296,18 @@ def demo() -> None:
     assert len(ts) == 2  # malformed + duplicate + junk dropped
     assert ts[1].confidence == 1.0  # 2.3 clipped
 
-    from ash.envs import Transition
+    notes = parse_notes(
+        "- Targets often appear near the base\n"
+        "* Charging takes about 40 steps\n"
+        "drone_0 should fly carefully\n"
+        "Targets cluster near obstacles\n",
+        "drone_0", max_notes=10,
+    )
+    assert notes == [
+        "Targets often appear near the base",
+        "Charging takes about 40 steps",
+        "Targets cluster near obstacles",
+    ], notes
 
     trs = [
         Transition(obs=[12.0, 3.0], reward=10.0, done=False, info={}, agent="drone_0"),
@@ -175,7 +318,7 @@ def demo() -> None:
     assert "events=2" in line and "total_steps=3" in line
     assert "reward=+10" in line and "reward=-20" in line
     assert "reward=+0" not in line
-    print("extractor demo OK:")
+    print("extractor demo OK")
     for t in ts:
         print("  ", t)
 

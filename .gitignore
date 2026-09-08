@@ -11,3 +11,4 @@ tensorboard_logs/
 *.log
 *.gif
 .ropeproject/
+outputs/

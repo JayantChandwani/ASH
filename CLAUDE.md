@@ -4,97 +4,140 @@ This file provides persistent context for AI assistants working in this reposito
 
 ## Project Overview
 
-**Action Space Heterogeneity in Federated Agentic Learning (codename: ASH)**
+**Semantic Knowledge Sharing for Heterogeneous LLM Agent Collaboration (codename: ASH)**
 
-We investigate whether agents with fundamentally different action spaces, tasks, and data can share knowledge through a **federated Knowledge Graph (KG)**.
+We investigate whether LLM agents with fundamentally different roles, capabilities, observations, and action/tool interfaces can collaborate through a **shared, confidence-aware semantic world model** (a Knowledge Graph), instead of sharing policies, parameters, or raw observations.
 
-Key idea: each client extracts abstract knowledge triples `(subject, predicate, object, confidence)` from its own experience, shares only these triples (never raw data), and the server merges them into a shared global KG. Clients then query this KG and use the retrieved cross-domain knowledge to inform their local decisions.
+Key idea: each agent converts its private experience into abstract knowledge triples `(subject, predicate, object, confidence)`, contributes only these triples to a shared KG (never raw data — this is the "federated" constraint), and later retrieves only the *relevant* subgraph for its current situation to inform its decisions.
+
+The KG is a **shared semantic workspace / world model**, not a communication format. The communication interface is decoupled from the agents' capabilities: an Observer never needs to know how to fly; a Quadcopter never needs to know how to provision supplies.
+
+**Central hypothesis**: heterogeneous LLM agents can coordinate effectively by communicating through a shared, confidence-aware semantic world model, even when their observation spaces, capabilities, and action interfaces are incompatible.
+
+Note on terminology: "federated" describes the *privacy constraints* (local trajectories stay private, only semantic updates are communicated), not a federated-learning training formulation. Do not make "federated learning" the central claim.
 
 ## Core Documents
 
-- **`RFC.md`** — the design document (motivation, related work, constraints, proposed solution, research questions). Start here.
-- **`IMPLEMENTATION_PLAN.md`** — phased plan from environment setup through evaluation.
+- **`docs/heterogeneous_llm_agent_collaboration_research_direction.md`** — the research direction (framing, novelty argument, baselines, experiments). Start here.
+- **`docs/IMPLEMENTATION_PLAN.md`** — phased plan with current progress.
+- **`docs/RFC.md`** — the original design document (superseded in framing by the research direction doc; kept for the warehouse scenario and constraints).
 
 ## Research Questions
 
-1. Does sharing knowledge actually lead to better execution of local tasks?
-2. Does semantic retrieval actually help for longer tasks or does it cause deterioration?
-3. How much does the shared representation drift over time and how does that affect the overall task?
+**Central question**: Can confidence-aware semantic knowledge sharing provide an action-space-independent coordination interface for heterogeneous LLM agents?
 
-## Example Domain (Motivating Scenario)
+Sub-questions (fold in the original RQs):
 
-A warehouse with three heterogeneous robot roles, each with a different action space but a shared goal (maximize orders fulfilled per hour):
+1. Does shared knowledge actually improve collaboration over independent agents? (→ Experiment 1)
+2. Does the gain come from semantic organization/retrieval rather than just more information? (→ Experiment 2)
+3. Does query-driven retrieval help on long tasks, or cause deterioration? (→ Experiment 2 / retrieval ablations)
+4. Does confidence-aware fusion make coordination robust to noisy, conflicting, and stale facts? (→ Experiment 5)
+5. How much does the shared representation drift over time, and how does that affect the task? (→ tracked across all experiments)
+6. Which knowledge types (environmental / strategic / historical / social) drive the gains, and does the mix shift across environments? (→ Axis 2 ablations)
 
-| Robot | Actions | Observes |
-|-------|---------|----------|
-| Picker | grasp, release, scan_barcode | item weight, fragility, barcode |
-| Transporter | move_to, stop, set_speed, route | layout, distance, obstacles, battery |
-| Charger | charge, idle, check_battery | battery levels, charge rate, time-to-dead |
+## Environments
 
-Knowledge transfers across roles: item fragility affects routing; routing affects battery drain; battery affects which orders can be taken.
+Two fundamentally different settings share ONE semantic collaboration architecture; only the execution mechanism changes.
 
-Example shared triples:
-```
-(heavy_fragile_item, requires_care, slow_grasp, 0.85)
-(heavy_fragile_item, requires_care, slow_route, 0.88)
-(long_distance, increases, battery_drain, 0.91)
-```
+### Environment A — Embodied sequential execution (HeMAC, primary)
+
+Actual prototype roles, each with its own action space:
+
+| Robot | Actions (semantic) | Observes |
+|-------|--------------------|----------|
+| Observer | turn_right, turn_left, go_straight | FOV target detections, heading, position |
+| Drone (quadcopter) | fly_toward_goal, fly_to_base, cruise, charge, hover | goal offset, battery, base offset, obstacle clearances, other drones |
+| Provisioner | stay, go_right, go_up, go_left, go_down | communicated goal, closest drone offset, road directions |
+
+Cross-role causality: observer detection → drone goal; drone routing → battery drain; provisioner charging → drone endurance.
+
+### Environment B — LLM planning / tool use (planned)
+
+Candidates (replacing the original disaster-response sketch, kept as fallback):
+- **tau2-bench telecom (dual-control), adapted**: two LLM agents with disjoint tool
+  interfaces (agent-side account/DB tools vs user-side device tools) coordinating
+  through the KG — the benchmark's dual-control split *is* our heterogeneous premise.
+- **Collab-Overcooked** (Env A2, simulated axis): chef+assistant, resource isolation
+  + asymmetric task knowledge — strategic knowledge sharing is load-bearing there.
+
+Joint task pattern: locate/diagnose → determine required action → coordinate
+execution across incompatible interfaces. No RL. See research direction doc §9-10 and the plan's Phase 7.
 
 ## Architecture (High-Level)
 
 ```
- Clients (Picker/Transporter/Charger)
-   │  extract local triples from experience
-   ▼
- Server
-   │  dedup (cluster/LLM), conflict resolve, KG completion
-   ▼
- Shared Global KG
-   ▲
- Clients: structural pre-filter → RAG pull → inject into context
+                 Shared Semantic World Model (KG)
+                           │
+        ┌──────────────────┼──────────────────┐
+        │                  │                  │
+    Observer           Quadcopter        Provisioner
+        │                  │                  │
+  perceive()            fly()            deliver()
+        │                  │                  │
+        └──────────────────┼──────────────────┘
+                           │
+                  query-driven retrieval
+                           │
+                   Agent-specific LLM
+                           │
+                    Action / tool call
 ```
 
-### Local KG Extraction
-Each client derives triples from its experience (RL transitions or LLM transcripts). Schema anchored to the shared goal (items, zones, time, outcomes), not local objectives. No raw data/trajectories leave the client.
+### Local Extraction
+Each agent distils its experience (transitions or transcripts) into triples anchored to the shared-goal schema (targets, areas, battery, outcomes). No raw data/trajectories leave the agent. A junk guard drops agent-name echoes, self-loops, and zero-confidence facts.
 
 ### Server Aggregation
-- Deduplication: merge equivalent concepts across clients (e.g. `heavy_fragile` ↔ `fragile_heavy`) via clustering or LLM.
-- Conflict resolution: weighted averaging of confidence.
-- KG completion (optional): infer missing links.
+- Deduplication: exact-key matching now; semantic clustering / LLM merging later.
+- Conflict resolution: confidence averaging now; confidence-weighted fusion, source reliability, stale-fact detection, and belief updates are the research frontier (confidence is a first-class component, not metadata).
 
-### Client Usage (two-stage)
-1. **Structural pre-filter**: keep only triples matching role-relevant entity types.
-2. **RAG pull**: encode current state, retrieve top-k similar triples, inject into context.
+### Client Usage — query-driven, NOT a prompt dump
+The KG must be **operational**: the agent (LLM) generates a query from its current situation, retrieves the relevant subgraph, and only that enters its context. Current prototype uses crude token-overlap + top-k injection (proof of concept); upgrading to query-driven retrieval is a planned phase.
 
 ### End-to-End Round
 ```
-Round t:   local episodes → extract triples → send to server → merge/aggregate
-Round t+1: query shared KG → retrieve top-k → inject context → act
+Round t:   episodes → extract triples → send to server → merge/aggregate
+Round t+1: generate query → retrieve relevant subgraph → inject → act
 ```
 
-## Constraints (from RFC)
+## Constraints
 
-- No raw data leaves the client (trajectories count as leakage).
-- Each client has a different task, incompatible action spaces, possibly different data modalities and compute.
+- No raw data leaves the agent (trajectories count as leakage). Only semantic updates are communicated.
+- Agents have different tasks/roles, incompatible action or tool interfaces, possibly different data modalities and compute.
 - Manual action-space unification is impractical / out of scope.
+- The shared artifact is knowledge, not a common policy.
+
+## Baselines / Ablation Arms (MARL as reference points only)
+
+Two ablation axes (see "Ablation Study Design" in the implementation plan):
+
+**Axis 1 — representation ladder**: **independent** (no sharing, reference) → **text only** (free-text memory, B2) → **kg** (triples, confidence stripped, B4) → **kg + confidence** (proposed: confidence used operationally for retrieval ranking, injection order, weighted fusion — not a printed number). Plain kg may collapse into text only while the KG is small — that isolates when structure starts to pay; the no-confidence arm is the control that makes confidence's contribution measurable.
+
+**Axis 2 — knowledge type** (within the KG arms): triples carry a `kind` derived from predicates (per-env predicate→kind maps in the adapters) — **environmental** (stable task structure: world, rules, affordances), **strategic** (how-to advice: recommends/avoids/requires_first), **historical** (episodic events/outcomes: yields/costs), **social** (about other agents: capabilities, states, beliefs — e.g. `(provisioner, enables, drone_recharge)`). Injected with `[kind]` prefixes; type-ablation arms filter by kind (`--kinds`). The taxonomy is provisional until it survives Collab-Overcooked and tau2-telecom.
+
+- Reference points (not direct competitors): IPPO / MAPPO / QMIX / heterogeneous federated RL.
 
 ## Implementation Guidance
 
-- **Environment**: HeMAC (heterogeneous action spaces, ready) or custom RWARE/TA-RWARE (matches RFC). Keep framework environment-agnostic.
-- **Language**: Python, Gymnasium-style envs.
-- **Tests**: `pytest` for unit tests; small focused tests; self-check `demo()`/`__main__` per non-trivial module.
+- **Environment A**: HeMAC (in use). **`AgentEnv` (ash/envs/__init__.py) is the env interface** — framework modules (`fl/`, `llm/`) depend only on it plus injected callables. `ash/envs/hemac.py` is the HeMAC adapter (construction, `ROLE_SEMANTICS`, `obs_query`); only composition points (`main.py`, `build_clients`, `visualize`) import it. A new env = a new adapter module exposing `make_env` + whatever else it needs.
+- **Language**: Python, Gymnasium/PettingZoo-style envs.
+- **Checks**: self-check `demo()`/`__main__` per non-trivial module (per ponytail convention); `pytest` only if a suite is explicitly requested.
 - **Follow ponytail / minimalism**: prefer stdlib and already-installed deps over new libraries. Add libraries (e.g. FAISS, sentence-transformers) only when measurably needed.
 
 ## Open Decisions
 
-- [ ] HeMAC vs. custom RWARE/TA-RWARE environment.
-- [ ] RL-transition-based vs. LLM-based triple extraction (or both).
-- [ ] Vector store: numpy cosine similarity vs. FAISS/Chroma.
-- [ ] KG completion in scope for v1?
-- [ ] Privacy formalism in scope for v1?
+- [x] Environment A: HeMAC (decided).
+- [x] Extraction: LLM-based with rule-based fallback (decided).
+- [ ] Ablation arms settled: keep the no-confidence kg arm as the confidence-control, or drop it? (design doc first, code after)
+- [ ] Query formulation for retrieval: LLM-generated query vs. observation-derived tokens vs. embeddings.
+- [ ] Vector store: numpy cosine similarity vs. FAISS/Chroma (only when measurably needed).
+- [ ] Semantic dedup: clustering vs. LLM-based merging of equivalent concepts.
+- [ ] Confidence mechanisms in scope: source reliability, stale-fact detection, temporal decay — which first?
+- [ ] KG completion in scope? (deferred so far)
+- [ ] Privacy formalism beyond "no raw data leaves the client"? (deferred)
+- [ ] Environment B: exact task/eval design for the tool-use setting.
 
 ## Conventions
 
 - **Triple schema**: `(subject, predicate, object, confidence)`.
-- **Role config**: per-client entity-type filter keyed by role name (picker/transporter/charger).
-- **Metrics**: orders/hour (primary), transfer accuracy, communication cost, privacy leakage.
+- **Role semantics**: per-role named observation fields + named action menus, keyed by role name (observer/drone/provisioner) in `ash/envs/hemac.py`.
+- **Metrics**: task completion = **orders per episode** (primary env A; integer count of found/delivered targets), failed actions, communication cost (bytes, messages, LLM calls, tokens, KG updates, retrieval size), robustness under noisy/conflicting facts.

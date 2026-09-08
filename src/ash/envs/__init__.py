@@ -106,3 +106,17 @@ class AgentEnv:
     def render(self):
         """Return an RGB frame (when the underlying env was built with a render mode)."""
         return self._env.render()
+
+
+def lazy_load(kind: str):
+    """Lazy-load the env adapter module selected by ``settings.env``.
+
+    An adapter is a module under ``ash/envs/`` exposing ``make_env`` /
+    ``env_kwargs_from_settings`` plus whatever env-specific callables it needs
+    (``semantics_for``, ``obs_query``, ...). Adding an env = a new module + one
+    branch here.
+    """
+    if kind == "hemac":
+        from ash.envs import hemac
+        return hemac
+    raise ValueError(f"unknown env kind: {kind!r}")

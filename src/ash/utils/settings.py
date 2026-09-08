@@ -20,8 +20,8 @@ from pydantic import BaseModel, Field
 CONFIG_PATH = Path(__file__).resolve().parent.parent / "config.json"
 
 
-class EnvSettings(BaseModel):
-    """HeMAC environment config."""
+class HemacSettings(BaseModel):
+    """HeMAC environment config (selected by the top-level ``env`` setting)."""
 
     area_size: tuple[int, int] = (500, 500)
     max_cycles: int = 200
@@ -30,17 +30,14 @@ class EnvSettings(BaseModel):
     n_provisioners: int = 1
     min_obstacles: int = 0
     max_obstacles: int = 1
+    obstacle_positions: list[list[int]] = []  # fixed [x, y] or [x, y, w, h] each (world coords); overrides random generation
     rescuing_targets: bool = True
+    n_targets: int = 1  # number of moving targets (POIs) per episode
+    drone_starting_pos: list[tuple[int, int]] = []  # world [x, y] per drone; [] = random spawn
+    render: bool = False  # build the env with rgb_array rendering (frame capture / GIFs)
     seed: int = 0
     drone_max_speed: int = 10
     drone_max_charge: int = 9999
-    episode_seconds: float = 300.0  # sim seconds each episode represents
-
-
-class PolicySettings(BaseModel):
-    """Which policy each client runs; 'no_sharing' baselines or 'llm'."""
-
-    kind: Literal["random", "scripted", "llm"] = "llm"
 
 
 class LLMSettings(BaseModel):
@@ -60,9 +57,13 @@ class LLMSettings(BaseModel):
 
 
 class ExtractionSettings(BaseModel):
-    """How clients distil local transitions into triples."""
+    """How clients distil local transitions into shareable items.
 
-    kind: Literal["rule", "llm"] = "llm"
+    ``kind``: "kg" = structured triples (proposed), "text" = free-text memory
+    notes (B2 baseline), "rule" = deterministic rule extraction (no LLM).
+    """
+
+    kind: Literal["rule", "kg", "text"] = "kg"
     max_triples: int = 10
     max_events: int = 25  # transcript cap: number of eventful transitions shown
     max_tokens: int = 400  # LLM extraction reply budget (kind="llm" only)
@@ -86,10 +87,15 @@ class MetricsSettings(BaseModel):
 
 
 class Settings(BaseModel):
-    """Top-level ASH configuration."""
+    """Top-level ASH configuration.
 
-    env: EnvSettings = Field(default_factory=EnvSettings)
-    policy: PolicySettings = Field(default_factory=PolicySettings)
+    ``env`` names the environment to run: it selects both the env adapter
+    module (via ``ash.envs.lazy_load``) and the settings block of the same name
+    (``hemac`` today; a future env adds its own block + adapter branch).
+    """
+
+    env: str = "hemac"
+    hemac: HemacSettings = Field(default_factory=HemacSettings)
     llm: LLMSettings = Field(default_factory=LLMSettings)
     extraction: ExtractionSettings = Field(default_factory=ExtractionSettings)
     federation: FederationSettings = Field(default_factory=FederationSettings)

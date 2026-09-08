@@ -1,4 +1,4 @@
-"""LLM adapter that maps an observation to an action.
+"""LLM agent that maps an observation to an action.
 
 Talks to any OpenAI-compatible endpoint (local Ollama by default; point
 ``base_url`` at any provider to switch). Two operating modes:
@@ -14,7 +14,7 @@ Talks to any OpenAI-compatible endpoint (local Ollama by default; point
 Both modes carry ``self.context`` — shared-KG facts injected by the client
 before each call — into the prompt as KNOWN FACTS.
 
-The adapter is callable and drop-in compatible with the plain ``policy(...)``
+The agent is callable and drop-in compatible with the plain ``policy(...)``
 callables used by :meth:`ash.envs.AgentEnv.roll`.
 """
 
@@ -27,7 +27,7 @@ import numpy as np
 from ash.utils.settings import LLMSettings
 
 
-class LLMAdapter:
+class LLMAgent:
     """An LLM-backed action selector.
 
     Call it like ``adapter(action_space, obs, agent)``.
@@ -52,24 +52,14 @@ class LLMAdapter:
         sem = self._semantics_lookup(agent) if self._semantics_lookup else None
         if sem:
             reply = self._chat(self._semantic_prompt(agent, obs, sem))
-            action = self._parse_named(reply, sem, obs, action_space)
-            self.trace.append(self._action_name(reply, sem))
+            name, action = self._parse_named(reply, sem, obs, action_space)
+            self.trace.append(name)
             return action
         numbers = re.findall(r"-?\d+(?:\.\d+)?", str(obs))
         reply = self._chat(self._user_prompt(agent, numbers, action_space))
         action = self._build_action(reply, action_space)
         self.trace.append(f"numeric:{reply.strip()[:40]}")
         return action
-
-    def _action_name(self, reply: str, sem: dict) -> str:
-        """The action name a reply selects (or the fallback) — for tracing."""
-        text = reply.lower()
-        m = re.search(r"([a-z_]+)\s*\(", text)
-        if not m:
-            m = re.search(r"[a-z_]+", text)
-        if m and m.group(0) in {n for n, _d, _b in sem["actions"]}:
-            return m.group(0)
-        return sem["fallback"]
 
     def _chat(self, user: str) -> str:
         reply = self._client.chat.completions.create(
@@ -105,9 +95,10 @@ class LLMAdapter:
         return "\n".join(lines)
 
     def _parse_named(self, reply: str, sem: dict, obs, action_space):
-        """Parse one named action (with optional args) and coerce it into the space.
+        """Parse one named action (with optional args); return ``(name, action)``.
 
-        Unparseable or unknown replies fall back to the role's safe no-op.
+        Unparseable or unknown replies fall back to the role's safe no-op; the
+        returned name (post-fallback) feeds the action trace.
         """
         text = reply.lower()
         m = re.search(r"([a-z_]+)\s*\(([^)]*)\)", text)
@@ -119,9 +110,9 @@ class LLMAdapter:
         builders = {n: b for n, _d, b in sem["actions"]}
         builder = builders.get(name)
         if builder is None:
-            builder, inner = builders[sem["fallback"]], ""
+            builder, name, inner = builders[sem["fallback"]], sem["fallback"], ""
         args = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", inner)]
-        return self._coerce(builder(args, obs), action_space)
+        return name, self._coerce(builder(args, obs), action_space)
 
     # ---- numeric mode ----
 
