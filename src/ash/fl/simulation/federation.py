@@ -45,9 +45,11 @@ def run_episode(env: AgentEnv, clients: dict[str, SimClient],
                 frames: list | None = None, frame_every: int = 0):
     """One shared-world episode; every step is served by the active agent's client.
 
-    Returns ``(total_reward, steps, orders)`` for the whole world. Each client
-    privately records its own transitions along the way. With ``frames`` and
-    ``frame_every`` set, an RGB frame is captured every ``frame_every`` steps.
+    Returns ``(total_reward, steps, orders, truncated)`` for the whole world
+    (``truncated`` = episode ended on the agent cycle budget, i.e. survival was
+    not cut short by a terminal outcome). Each client privately records its own
+    transitions along the way. With ``frames`` and ``frame_every`` set, an RGB
+    frame is captured every ``frame_every`` steps.
     """
     env.reset()
     total, steps, orders = 0.0, 0, 0
@@ -67,7 +69,7 @@ def run_episode(env: AgentEnv, clients: dict[str, SimClient],
             frames.append(np.asarray(env.render()))
         if t.reward >= ORDER_REWARD:
             orders += 1
-    return total, steps, orders
+    return total, steps, orders, env.truncated
 
 def run_federation(clients: list[SimClient], env: AgentEnv, server: SimServer,
                    rounds: int, top_k: int = 3, trace: bool = False,
@@ -98,11 +100,15 @@ def run_federation(clients: list[SimClient], env: AgentEnv, server: SimServer,
                 if ptrace is not None:
                     ptrace.clear()
             round_frames: list = []
-            total, _steps, orders = run_episode(
+            total, _steps, orders, truncated = run_episode(
                 env, by_agent,
                 frames=round_frames if frame_every else None, frame_every=frame_every)
             server.aggregate({c.name: c.share() for c in clients})
-            per_round.append({"orders": orders, "reward": total, "kg_size": len(server.shared)})
+            per_round.append({
+                "orders": orders, "reward": total, "kg_size": len(server.shared),
+                "truncated": truncated,
+                "orders_per_step": round(orders / _steps, 4) if _steps else 0.0,
+            })
             if frame_every:
                 key = (total, orders)
                 if best is None or key > best[0]:

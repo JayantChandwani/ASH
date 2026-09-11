@@ -5,6 +5,7 @@
 Build a system where heterogeneous LLM agents (different roles, observations, action/tool interfaces) convert private experience into confidence-aware knowledge triples, share them into one **shared semantic world model** (KG), and act on *query-driven retrieval* of the relevant subgraph — never raw data. Evaluate whether this shared semantic interface coordinates agents whose observation/action spaces are incompatible (HeMAC, Environment A), then repeat in a non-RL planning/tool-use setting (Environment B) to show the method is execution-paradigm-agnostic. "Federated" describes the privacy constraint (no raw data leaves an agent), not a federated-learning training claim.
 
 Framing and novelty argument: `docs/heterogeneous_llm_agent_collaboration_research_direction.md`.
+Experiments are governed by `docs/RESEARCH_PLAN.md` (frozen protocol, pre-registered hypotheses H0–H4, decision rules, results ledger) — no run counts as evidence until its numbers are in that ledger.
 
 ## Research Questions
 
@@ -197,6 +198,10 @@ on retrieval.
 
 ### Experiment protocol (both axes)
 
+Runs are governed by the frozen protocol in `docs/RESEARCH_PLAN.md` — config,
+seeds (5, paired), rounds/cycles, metrics, and pre-registered decision rules.
+Every result lands in that doc's ledger before the next step starts.
+
 - **Runs**: N seeds × R rounds per arm; the deterministic-seeding fix makes
   rounds comparable (same map per round; only policy sampling and KG growth vary).
 - **Metrics**: primary = orders/ep (mean ± std over seeds); secondary = failed
@@ -265,5 +270,5 @@ on retrieval.
 - [ ] Semantic dedup: clustering vs. LLM-based merging.
 - [ ] Confidence mechanisms: which of source reliability / stale-fact detection / temporal decay first?
 - [ ] KG completion in scope? (deferred)
-- [ ] Privacy formalism beyond "no raw data leaves the client"? (deferred)
+- [ ] Privacy formalism beyond "no raw data leaves the client"? **Active research thread** — see `docs/RESEARCH_PLAN.md` §6 (mechanism and threat model TBD; measured from Step 0 by the leak audit).
 - [ ] Environment B: exact task/eval design for the tool-use setting.

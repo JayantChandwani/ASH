@@ -48,12 +48,7 @@ class LLMSettings(BaseModel):
     api_key: str = "ollama"
     temperature: float = 0.0
     max_tokens: int = 32
-    system_prompt: str = (
-        "You are a robot agent in a warehouse search mission. Use your "
-        "observation and any KNOWN FACTS learned by other robots to choose the "
-        "best action. Follow the output instructions in the message exactly "
-        "and reply with nothing else."
-    )
+    embedding_model: str = "nomic-embed-text"  # used by semantic retrieval
 
 
 class ExtractionSettings(BaseModel):

@@ -28,8 +28,9 @@ from ash.baseline import run_baseline
 from ash.envs import lazy_load
 from ash.fl.simulation.federation import build_clients, run_federation
 from ash.fl.simulation.sim_server import NoConfidenceServer, SimServer, TextMemoryServer
-from ash.llm.agent import LLMAgent
-from ash.llm.extractor import KGExtractor, TextExtractor
+from ash.core.agent import LLMAgent
+from ash.core.embedder import Embedder
+from ash.core.extractor import KGExtractor, TextExtractor
 from ash.triple import KINDS
 from ash.utils.settings import load_settings
 
@@ -40,7 +41,6 @@ ARM_LABELS = {
     "B4": "kg",
     "B5": "kg + confidence",
 }
-SERVERS = {"B2": TextMemoryServer, "B4": NoConfidenceServer, "B5": SimServer}
 
 
 def _run_arm(s, arm: str, rounds: int, seed: int, trace: bool = False, kinds=None):
@@ -52,7 +52,10 @@ def _run_arm(s, arm: str, rounds: int, seed: int, trace: bool = False, kinds=Non
                                n_episodes=rounds, seed=seed)
         return {"orders": sum(r.orders for r in results),
                 "reward": sum(r.total_reward for r in results), "kg": 0,
-                "best_frames": [], "best_round": 0}
+                "best_frames": [], "best_round": 0,
+                "per_round": [{"orders": r.orders, "reward": r.total_reward}
+                              for r in results],
+                "trace": []}
     env_s.seed = seed
     env = b.make_env(b.env_kwargs_from_settings(env_s), seed=seed)
     clients = build_clients(
@@ -61,14 +64,22 @@ def _run_arm(s, arm: str, rounds: int, seed: int, trace: bool = False, kinds=Non
         extractor=(TextExtractor if arm == "B2" else KGExtractor)(s.llm, s.extraction),
         query_fn=b.obs_query,
     )
-    out = run_federation(clients, env, SERVERS[arm](), rounds=rounds,
+    embedder = Embedder(s.llm)
+    if arm == "B5":
+        server = SimServer(embedder=embedder)
+    elif arm == "B4":
+        server = NoConfidenceServer(embedder=embedder)
+    else:  # B2: plain text memory, no embedder
+        server = TextMemoryServer()
+    out = run_federation(clients, env, server, rounds=rounds,
                          top_k=s.federation.top_k,
                          trace=trace, frame_every=4 if s.hemac.render else 0,
                          kinds=kinds)
     env.close()
     return {"orders": out["fleet_orders"], "reward": out["fleet_reward"],
             "kg": out["shared_triples"], "best_frames": out["best_frames"],
-            "best_round": out["best_round"]}
+            "best_round": out["best_round"], "per_round": out["per_round"],
+            "trace": out["trace"]}
 
 
 def compare(s, arms: list[str], seeds: list[int], rounds: int, trace: bool = False,
@@ -83,8 +94,18 @@ def compare(s, arms: list[str], seeds: list[int], rounds: int, trace: bool = Fal
         for seed in seeds:
             out = _run_arm(s, arm, rounds, seed, trace=trace, kinds=kinds)
             runs.append(out)
+            traj = " ".join(f"{r['orders']}" for r in out["per_round"])
             print(f"  {label} seed={seed}: orders={out['orders']} "
-                  f"reward={out['reward']:.1f} kg={out['kg']}")
+                  f"reward={out['reward']:.1f} kg={out['kg']} "
+                  f"per-round=[{traj}]")
+            if trace:
+                for i, snap in enumerate(out["trace"], 1):
+                    print(f"    -- trace round {i}: {len(snap['shared'])} shared items")
+                    for line in snap["shared"]:
+                        print(f"       shared: {line}")
+                    for agent, ctx in snap["contexts"].items():
+                        if ctx:
+                            print(f"       {agent} <- {'; '.join(ctx)}")
             if out["best_frames"] and (best is None or out["reward"] > best[0]):
                 best = (out["reward"], out["best_frames"], seed, out["best_round"])
         if arm == "B0":
@@ -120,6 +141,8 @@ def main(argv=None):
     ap.add_argument("--rounds", type=int, default=8)
     ap.add_argument("--cycles", type=int, default=None,
                     help="max_cycles per episode (quick runs)")
+    ap.add_argument("--trace", action="store_true",
+                    help="dump shared KG + injected context per round")
     ap.add_argument("--config", default=None)
     ap.add_argument("--kinds", default=None,
                     help="comma list of knowledge kinds to share (Axis 2): "
@@ -144,7 +167,7 @@ def main(argv=None):
         kinds = tuple(k.strip() for k in args.kinds.split(",")) if args.kinds else None
         if kinds and not set(kinds) <= set(KINDS):
             raise SystemExit(f"unknown kinds: {sorted(set(kinds) - set(KINDS))}")
-        compare(s, arms, args.seeds, args.rounds, kinds=kinds)
+        compare(s, arms, args.seeds, args.rounds, trace=args.trace, kinds=kinds)
 
 
 if __name__ == "__main__":

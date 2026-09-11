@@ -1,18 +1,16 @@
 """LLM agent that maps an observation to an action.
 
 Talks to any OpenAI-compatible endpoint (local Ollama by default; point
-``base_url`` at any provider to switch). Two operating modes:
+``base_url`` at any provider to switch). Every agent runs in **semantic
+mode**: a ``semantics_lookup(agent)`` must return the role's semantics — its
+``purpose`` (the system prompt), named observation fields, and a menu of named
+actions (see :data:`ash.envs.hemac.ROLE_SEMANTICS`). The model replies with
+one action line (e.g. ``cruise(-5, 3)``), which is parsed and coerced into the
+agent's action space. KG facts injected by the client (``self.context``)
+appear in the prompt as KNOWN FACTS.
 
-- **Semantic** (default in ``ash.main``): the adapter is given a
-  ``semantics_lookup(agent)`` returning named observation fields and a menu of
-  named actions (see :data:`ash.envs.hemac.ROLE_SEMANTICS`). The model replies
-  with one action line (e.g. ``cruise(-5, 3)``), which is parsed and coerced
-  into the agent's action space.
-- **Numeric** (no lookup): the observation is serialized as a bare number
-  vector and the model replies with raw action values.
-
-Both modes carry ``self.context`` — shared-KG facts injected by the client
-before each call — into the prompt as KNOWN FACTS.
+No numeric fallback: role semantics are mandatory (an agent without defined
+role semantics is a definition gap and fails loudly).
 
 The agent is callable and drop-in compatible with the plain ``policy(...)``
 callables used by :meth:`ash.envs.AgentEnv.roll`.
@@ -33,39 +31,40 @@ class LLMAgent:
     Call it like ``adapter(action_space, obs, agent)``.
     """
 
-    def __init__(self, settings: LLMSettings, semantics_lookup=None):
+    def __init__(self, settings: LLMSettings, semantics_lookup):
         from openai import OpenAI
 
         self._client = OpenAI(base_url=settings.base_url, api_key=settings.api_key)
         self._model = settings.model
         self._temperature = settings.temperature
         self._max_tokens = settings.max_tokens
-        self._system = settings.system_prompt
         self._semantics_lookup = semantics_lookup
         # shared-KG facts injected by the client before each act() call
         self.context: list[str] = []
-        # per-call trace of chosen actions (one short line each), inspected by
-        # the federation trace dump to diagnose policy behaviour
+        # per-call trace of chosen actions (one short line each)
         self.trace: list[str] = []
 
     def __call__(self, action_space, obs, agent):
-        sem = self._semantics_lookup(agent) if self._semantics_lookup else None
-        if sem:
-            reply = self._chat(self._semantic_prompt(agent, obs, sem))
-            name, action = self._parse_named(reply, sem, obs, action_space)
-            self.trace.append(name)
-            return action
-        numbers = re.findall(r"-?\d+(?:\.\d+)?", str(obs))
-        reply = self._chat(self._user_prompt(agent, numbers, action_space))
-        action = self._build_action(reply, action_space)
-        self.trace.append(f"numeric:{reply.strip()[:40]}")
+        sem = self._semantics_lookup(agent)
+        if sem is None:
+            raise KeyError(
+                f"no role semantics defined for {agent!r} — every agent must "
+                "define role semantics (purpose, display_name, obs_fields, actions)")
+        # the role's purpose (static identity knowledge) is the system prompt,
+        # numbered with the agent's instance; the KG supplies only dynamic,
+        # situational facts
+        system = (f'{sem["purpose"]} You are {sem["display_name"]} '
+                  f'{agent.split("_")[-1]} (id: {agent}).')
+        reply = self._chat(self._semantic_prompt(agent, obs, sem), system)
+        name, action = self._parse_named(reply, sem, obs, action_space)
+        self.trace.append(name)
         return action
 
-    def _chat(self, user: str) -> str:
+    def _chat(self, user: str, system: str) -> str:
         reply = self._client.chat.completions.create(
             model=self._model,
             messages=[
-                {"role": "system", "content": self._system},
+                {"role": "system", "content": system},
                 {"role": "user", "content": user},
             ],
             temperature=self._temperature,
@@ -82,7 +81,7 @@ class LLMAgent:
             tail = ", ".join(f"{v:g}" for v in obs[len(fields):])
             vals.append(f'{sem.get("obs_tail", "extra")}=[{tail}]')
         lines = [
-            f"Agent: {agent} (a {agent.split('_')[0]})",
+            f"Agent: {agent} (a {sem.get('display_name', agent.split('_')[0])})",
             "Observation:",
             *(f"  {v}" for v in vals),
             "Available actions (choose exactly ONE):",
@@ -113,29 +112,6 @@ class LLMAgent:
             builder, name, inner = builders[sem["fallback"]], sem["fallback"], ""
         args = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", inner)]
         return name, self._coerce(builder(args, obs), action_space)
-
-    # ---- numeric mode ----
-
-    def _user_prompt(self, agent: str, numbers: list[str], action_space) -> str:
-        """Build the user message, including shared-KG facts when present."""
-        user = (
-            f"Agent: {agent}\n"
-            f"Observation vector: [{', '.join(numbers)}]\n"
-            f"Action space: {action_space}\n"
-        )
-        if self.context:
-            user += "KNOWN FACTS from other robots (use them to act better):\n"
-            user += "\n".join(f"- {line}" for line in self.context)
-            user += "\n"
-        user += "Reply with ONLY the action values (space-separated numbers)."
-        return user
-
-    def _build_action(self, text: str, action_space):
-        """Parse the model's numeric reply into an action in ``action_space``."""
-        values = re.findall(r"-?\d+(?:\.\d+)?", text)
-        if hasattr(action_space, "n"):  # Discrete
-            return int(values[0]) % action_space.n if values else 0
-        return self._coerce([float(v) for v in values], action_space)
 
     def _coerce(self, raw, action_space):
         """Force a raw action (list / scalar) into a valid member of the space."""

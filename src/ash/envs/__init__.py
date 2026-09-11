@@ -34,7 +34,7 @@ class AgentEnv:
     def __init__(self, env_fn: ModuleType, env_kwargs: dict, seed: int = 0):
         self._env = env_fn.env(**env_kwargs)
         self._seed = seed
-        self.agent_roles: dict[str, str] = {}
+        self._truncated = False
 
     @property
     def possible_agents(self):
@@ -46,6 +46,12 @@ class AgentEnv:
     def reset(self) -> None:
         self._env.reset(seed=self._seed)
         self._active = None
+        self._truncated = False
+
+    @property
+    def truncated(self) -> bool:
+        """Whether the last completed episode ended on the agent cycle budget (vs. a terminal outcome)."""
+        return self._truncated
 
     def step(self, action):
         """Execute one action for the currently-selected agent.
@@ -59,6 +65,7 @@ class AgentEnv:
         done = term or trunc
         t = Transition(obs, reward, done, info, self._active, action)
         self._active = None
+        self._truncated = trunc
         return t
 
     def next(self):

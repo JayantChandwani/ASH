@@ -15,7 +15,7 @@ import argparse
 import numpy as np
 from PIL import Image
 
-from ash.llm.agent import LLMAgent
+from ash.core.agent import LLMAgent
 from ash.envs import lazy_load
 from ash.utils.quiet import quiet_stdout
 from ash.utils.settings import load_settings

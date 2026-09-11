@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from ash.envs import AgentEnv, Transition
 from ash.fl.client import Client
-from ash.llm.extractor import rule_based_extract
+from ash.core.extractor import rule_based_extract
 from ash.triple import Triple, render
 
 

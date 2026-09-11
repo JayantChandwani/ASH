@@ -25,8 +25,9 @@ from ash.baseline import run_baseline
 from ash.envs import lazy_load
 from ash.fl.simulation.federation import build_clients, run_federation
 from ash.fl.simulation.sim_server import SimServer
-from ash.llm.agent import LLMAgent
-from ash.llm.extractor import make_extractor
+from ash.core.agent import LLMAgent
+from ash.core.embedder import Embedder
+from ash.core.extractor import make_extractor
 from ash.utils.settings import load_settings
 
 
@@ -66,7 +67,7 @@ def _federation(s, rounds: int, trace: bool = False):
     env = b.make_env(b.env_kwargs_from_settings(env_s), seed=env_s.seed)
     policy = lambda _agent: LLMAgent(s.llm, semantics_lookup=b.semantics_for)  # noqa: E731
     clients = build_clients(env, policy, extractor=make_extractor(s), query_fn=b.obs_query)
-    server = SimServer()
+    server = SimServer(embedder=Embedder(s.llm))
     try:
         out = run_federation(clients, env, server, rounds=rounds,
                              top_k=s.federation.top_k, trace=trace)

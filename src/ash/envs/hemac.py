@@ -22,9 +22,11 @@ from ash.utils.settings import HemacSettings
 logging.getLogger().setLevel(logging.WARNING)
 
 # Each role's action-space shape differs -> the heterogeneous premise.
+# HeMAC names the agents drone_N / observer_N / provisioner_N; in ASH the
+# canonical role name is "quadcopter" (HeMAC's own term for that agent type).
 ROLE_ACTION_HINTS = {
+    "quadcopter": "Box(3,)",
     "observer": "Discrete",
-    "drone": "Box(3,)",
     "provisioner": "Discrete",
 }
 
@@ -67,9 +69,7 @@ class EpisodeResult:
 def make_env(env_kwargs: dict, seed: int = 0) -> AgentEnv:
     """Build a HeMAC-backed :class:`AgentEnv`."""
     obstacle_positions = env_kwargs.pop("obstacle_positions", [])
-    env = _HemacAgentEnv(HeMAC_v0, env_kwargs, seed=seed, obstacle_positions=obstacle_positions)
-    env.agent_roles = {a: a.split("_")[0] for a in env.possible_agents}
-    return env
+    return _HemacAgentEnv(HeMAC_v0, env_kwargs, seed=seed, obstacle_positions=obstacle_positions)
 
 
 class _HemacAgentEnv(AgentEnv):
@@ -115,15 +115,9 @@ class _HemacAgentEnv(AgentEnv):
                 world.obstacles.append(rect)
 
 
-def role_of(agent: str) -> str:
-    return agent.split("_")[0]
-
-
 def summarize(env: AgentEnv, total_reward: float, steps: int, orders: int) -> EpisodeResult:
     """Roll episode numbers into the primary metric (orders delivered/found)."""
-    reward_by_role: dict[str, float] = {}
-    for agent in env.possible_agents:
-        reward_by_role[role_of(agent)] = reward_by_role.get(role_of(agent), 0.0)
+    reward_by_role: dict[str, float] = {a.split("_")[0]: 0.0 for a in env.possible_agents}
     return EpisodeResult(
         total_reward=total_reward,
         steps=steps,
@@ -145,7 +139,14 @@ def _arg(args: list[float], i: int, default: float) -> float:
 
 
 ROLE_SEMANTICS = {
-    "drone": {
+    "quadcopter": {
+        "display_name": "Quadcopter",
+        "purpose": (
+            "You are a quadcopter: chase communicated targets and pick them up, "
+            "then deliver by passing near the base or the provisioner. Avoid "
+            "obstacles and the search-area boundary — a single collision ends "
+            "the mission for everyone. Recharge when the battery runs low."
+        ),
         "obs_fields": [
             "to_goal_x",  # x offset to the communicated goal (-50..50)
             "to_goal_y",  # y offset to the goal
@@ -173,6 +174,12 @@ ROLE_SEMANTICS = {
         "fallback": "hover",
     },
     "observer": {
+        "display_name": "Observer",
+        "purpose": (
+            "You are an observer: sweep the search area continuously and "
+            "communicate target positions to the quadcopters — they cannot "
+            "find targets without you. Stay inside the map at all times."
+        ),
         "obs_fields": [
             "goal_seen",  # 1000 = target in view, -1000 = none seen yet
             "goal_x",  # world x of the spotted target (0 until seen)
@@ -190,6 +197,12 @@ ROLE_SEMANTICS = {
         "fallback": "go_straight",
     },
     "provisioner": {
+        "display_name": "Provisioner",
+        "purpose": (
+            "You are a provisioner: drive the road network and stay near the "
+            "quadcopters — they deliver their targets by passing close to you, "
+            "and you recharge them when they reach you."
+        ),
         "obs_fields": [
             "goal_x",  # communicated goal position
             "goal_y",
@@ -214,7 +227,8 @@ ROLE_SEMANTICS = {
 
 def semantics_for(agent: str):
     """Return the agent's role semantic interface (or None if unknown)."""
-    return ROLE_SEMANTICS.get(role_of(agent))
+    role = {"drone": "quadcopter"}.get(agent.split("_")[0], agent.split("_")[0])
+    return ROLE_SEMANTICS.get(role)
 
 
 def obs_query(agent: str, obs) -> str:
@@ -225,12 +239,12 @@ def obs_query(agent: str, obs) -> str:
     battery field is low, "obstacle" when clearances shrink). HeMAC-specific by
     design — same rule as everything else in this module.
     """
-    role = role_of(agent)
+    role = {"drone": "quadcopter"}.get(agent.split("_")[0], agent.split("_")[0])
     sem = ROLE_SEMANTICS.get(role)
     if not sem:
         return agent
     v = {name: float(val) for name, val in zip(sem["obs_fields"], obs)}
-    if role == "drone":
+    if role == "quadcopter":
         toks = {"goal", "target", "delivery"}
         if v.get("battery", 1.0) < 0.3:
             toks |= {"low_battery", "charge"}

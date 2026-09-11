@@ -1,7 +1,7 @@
 """Knowledge extraction: turning a client's private experience into shareable items.
 
 One :class:`Extractor` interface, two implementations over the same pipeline
-(transcript -> LLM -> parse -> rule fallback):
+(transcript -> LLM -> parse):
 
 - **KGExtractor**: distils the transcript into knowledge triples
   ``(subject, predicate, object, confidence)`` anchored to the shared-goal
@@ -9,8 +9,10 @@ One :class:`Extractor` interface, two implementations over the same pipeline
 - **TextExtractor**: the LLM writes plain-sentence memory notes instead — the
   "shared textual memory" baseline arm (B2).
 
-Both fall back to the rule-based extractor on ANY failure (endpoint offline,
-malformed reply), so a federation round never breaks because of the model.
+No guardrails (research surface): endpoint/API failures raise loudly; a model
+reply that parses to nothing means the client shares nothing that round. The
+rule-based extractor below is a standalone extraction kind (``kind: "rule"``),
+not a hidden fallback.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ from ash.envs import Transition
 from ash.triple import Triple
 from ash.utils.settings import ExtractionSettings, LLMSettings
 
-# --------------------------------------- rule-based extractor (shared fallback)
+# --------------------------------------- rule-based extractor (standalone kind)
 
 
 def _event(t: Transition) -> tuple[str, str]:
@@ -34,8 +36,8 @@ def _event(t: Transition) -> tuple[str, str]:
 def rule_based_extract(transitions: list[Transition], source: str) -> list[Triple]:
     """Deterministic triples from transitions with a non-zero (eventful) reward.
 
-    Deliberately simple and role-agnostic; also the fallback of every
-    LLM-based extractor, so a federation round never breaks on model failure.
+    Deliberately simple and role-agnostic; usable as the extraction kind
+    ``"rule"`` when no LLM is wanted.
     """
     triples: list[Triple] = []
     seen = set()
@@ -78,8 +80,13 @@ class Extractor(ABC):
 
     Call it like ``extractor(transitions, agent_name) -> list`` — a list of
     :class:`~ash.triple.Triple` (KG arms) or plain ``str`` notes (text arm).
-    Subclasses supply the system prompt, the reply parser, and the fallback;
-    this base owns the LLM client and the template flow.
+    Subclasses supply the system prompt and the reply parser; this base owns
+    the LLM client and the template flow.
+
+    No guardrails: extraction is a research surface, so failures (endpoint
+    down, malformed API response) propagate loudly instead of being swapped
+    for fallback data. A model reply that parses to nothing is *not* an error
+    — the client simply shares nothing that round.
     """
 
     def __init__(self, llm: LLMSettings, extraction: ExtractionSettings):
@@ -96,40 +103,30 @@ class Extractor(ABC):
     @abstractmethod
     def _parse(self, text: str, source: str) -> list: ...
 
-    @abstractmethod
-    def _fallback(self, transitions, source: str) -> list: ...
-
     def __call__(self, transitions, source: str) -> list:
         if not transitions:
             return []
-        try:
-            reply = self._client.chat.completions.create(
-                model=self._model,
-                messages=[
-                    {"role": "system", "content": self._system_prompt},
-                    {"role": "user", "content": transcript(
-                        transitions, source, self._extraction.max_events)},
-                ],
-                temperature=self._temperature,
-                max_tokens=self._extraction.max_tokens,
-            )
-            items = self._parse(reply.choices[0].message.content or "", source)
-            if items:
-                return items
-        except Exception:
-            # LLM is best-effort: never let extraction break a federation round.
-            pass
-        return self._fallback(transitions, source)
+        reply = self._client.chat.completions.create(
+            model=self._model,
+            messages=[
+                {"role": "system", "content": self._system_prompt()},
+                {"role": "user", "content": transcript(
+                    transitions, source, self._extraction.max_events)},
+            ],
+            temperature=self._temperature,
+            max_tokens=self._extraction.max_tokens,
+        )
+        return self._parse(reply.choices[0].message.content or "", source)
 
 
 # --------------------------------------- KGExtractor (proposed method)
 
 SYSTEM_PROMPT = (
     "You extract knowledge triples from a warehouse robot's episode experience. "
-    "The warehouse is a search grid: observers scan for targets, drones fly to "
-    "find and deliver them (limited battery), provisioners recharge drones. "
-    "Rewards: +10 target found, +25 delivered, -10 left the search area, "
-    "-20 collision or off the map.\n"
+    "The warehouse is a search grid: observers scan for targets, quadcopters "
+    "fly to find and deliver them (limited battery), provisioners recharge "
+    "quadcopters from the road network. Rewards: +10 target found, +25 "
+    "delivered, -10 left the search area, -20 collision or off the map.\n"
     "Output ONLY lines in this exact format, no prose, no numbering:\n"
     "(subject, predicate, object, confidence)\n"
         "Extract THREE kinds of knowledge:\n"
@@ -143,10 +140,17 @@ SYSTEM_PROMPT = (
         "3. Historical events: record where things happened and what the "
         "outcome was, e.g. (west_corridor, yields, frequent_targets, 0.7), "
         "(narrow_passage, costs, slow_delivery, 0.6).\n"
-    "Strategy predicates: recommends, avoids, requires_first. Keep subject and "
-    "object as short snake_case CONCEPTS (e.g. target, obstacle, low_battery) "
-    "or behaviours — never robot names like drone_0, never button-press "
-    "numbers. Facts and advice must be useful to OTHER robots too.\n"
+    "Strategy predicates: recommends, avoids, requires_first. Keep subject "
+    "and object as short snake_case concepts (e.g. target, obstacle, "
+    "low_battery) or behaviours. Facts about specific robots are fine when "
+    "informative, e.g. (drone_0, found, target_in_west_corridor, 0.9) — but "
+    "never invent target identifiers: this warehouse does not number targets, "
+    "so describe targets by location or situation instead (target_near_base, "
+    "target_in_dense_area).\n"
+    "Quality: only emit facts another robot could act on. Never emit numbers "
+    "as subjects or objects (e.g. 'grid yields 25' is garbage), never restate "
+    "the scoring rules as facts (e.g. 'target yields high_reward' is trivial), "
+    "and never pair a concept with a bare number (e.g. 'battery low 20').\n"
     "confidence is a number between 0.0 and 1.0 reflecting how sure you are "
     "(prefer values above 0.2; near-zero means too uncertain to share)."
 )
@@ -161,16 +165,14 @@ class KGExtractor(Extractor):
     def _parse(self, text: str, source: str) -> list[Triple]:
         return parse_triples(text, source, self._extraction.max_triples)
 
-    def _fallback(self, transitions, source: str) -> list[Triple]:
-        return rule_based_extract(transitions, source)
-
 
 # --------------------------------------- TextExtractor (B2 baseline)
 
 NOTE_PROMPT = (
     "You write memory notes for a warehouse robot to share with OTHER robots.\n"
-    "The warehouse is a search grid: observers scan for targets, drones fly to "
-    "find and deliver them (limited battery), provisioners recharge drones.\n"
+    "The warehouse is a search grid: observers scan for targets, quadcopters "
+    "fly to find and deliver them (limited battery), provisioners recharge "
+    "quadcopters from the road network.\n"
     "Write at most {n} SHORT one-sentence notes: what you observed about the "
     "world (targets, obstacles, battery, roads) and what worked or what "
     "failed — practical advice other robots can act on.\n"
@@ -191,10 +193,6 @@ class TextExtractor(Extractor):
 
     def _parse(self, text: str, source: str) -> list[str]:
         return parse_notes(text, source, self._extraction.max_triples)
-
-    def _fallback(self, transitions, source: str) -> list[str]:
-        return [f"{t.subject} {t.predicate} {t.object}"
-                for t in rule_based_extract(transitions, source)]
 
 
 def parse_notes(text: str, source: str, max_notes: int) -> list[str]:
@@ -219,6 +217,20 @@ def parse_notes(text: str, source: str, max_notes: int) -> list[str]:
 
 
 _TRIPLE_RE = re.compile(r"\(([^()]+)\)")
+
+# Utility filter: triples whose subject/object is a bare number (the model
+# mangling reward events into facts, e.g. "grid yields 25") or a vacuous
+# concept that is true by definition ("target yields high_reward") carry no
+# actionable knowledge and are dropped at parse time.
+_NUMERIC = re.compile(r"^\d+(_points)?$")
+_VACUOUS_OBJECTS = {"reward", "high_reward", "positive_reward", "low_reward",
+                    "points", "more", "less", "good", "bad"}
+
+
+def _useful(s: str, obj: str) -> bool:
+    if _NUMERIC.match(s) or _NUMERIC.match(obj):
+        return False
+    return obj not in _VACUOUS_OBJECTS
 
 
 def _clean(part: str) -> str:
@@ -252,9 +264,11 @@ def parse_triples(text: str, source: str, max_triples: int) -> list[Triple]:
                 confidence = min(max(float(parts[3]), 0.0), 1.0)
             except ValueError:
                 pass
-        # Junk guard: small models echo the agent name, write self-loops, or mark
-        # near-zero confidence on invented facts — none of that is shareable.
-        if s == source or s == obj or confidence <= 0.0:
+        # Junk guard: drop self-loops, zero-confidence inventions, and
+        # low-utility facts (numeric mangles, vacuous concepts). Robot names
+        # as subjects are ALLOWED — role-specific facts like
+        # (drone_0, found, target_in_west_corridor) are useful social knowledge.
+        if s == obj or confidence <= 0.0 or not _useful(s, obj):
             continue
         if (s, pred, obj) in seen:
             continue
@@ -284,16 +298,22 @@ def demo() -> None:
         "(bad line without parens\n"
         "(only, two)\n"
         "(low_battery, reduces, drone_range, 0.5)\n"  # duplicate key
-        "(drone_0, requires, search_area_edge, 0.0)\n"  # agent-echo + conf 0.0
+        "(drone_0, requires, search_area_edge, 0.0)\n"  # conf 0.0
         "(provisioner_0, enables, provisioner_0, 1.0)\n"  # self-loop
+        "(grid, yields, 25, 1.0)\n"  # numeric mangle
+        "(target, yields, high_reward, 0.9)\n"  # vacuous object
+        "(drone_0, found, target_in_west_corridor, 0.9)\n"  # robot fact: kept
     )
     ts = parse_triples(text, "drone_0", max_triples=10)
     keys = [t.key() for t in ts]
     assert ("low_battery", "reduces", "drone_range") in keys
     assert ("low_battery", "increases", "collision_risk") in keys
-    assert ("drone_0", "requires", "search_area_edge") not in keys
-    assert ("provisioner_0", "enables", "provisioner_0") not in keys
-    assert len(ts) == 2  # malformed + duplicate + junk dropped
+    assert ("drone_0", "requires", "search_area_edge") not in keys  # conf 0.0
+    assert ("provisioner_0", "enables", "provisioner_0") not in keys  # self-loop
+    assert ("grid", "yields", "25") not in keys  # numeric mangle dropped
+    assert ("target", "yields", "high_reward") not in keys  # vacuous dropped
+    assert ("drone_0", "found", "target_in_west_corridor") in keys  # robot fact kept
+    assert len(ts) == 3  # malformed + duplicate + junk + low-utility dropped
     assert ts[1].confidence == 1.0  # 2.3 clipped
 
     notes = parse_notes(

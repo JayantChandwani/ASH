@@ -19,12 +19,19 @@ Note on terminology: "federated" describes the *privacy constraints* (local traj
 ## Core Documents
 
 - **`docs/heterogeneous_llm_agent_collaboration_research_direction.md`** — the research direction (framing, novelty argument, baselines, experiments). Start here.
+- **`docs/RESEARCH_PLAN.md`** — the governing experiment protocol: frozen config/seeds/metrics, pre-registered hypotheses H0–H4 with decision rules, results ledger, privacy position. No run counts as evidence until its numbers are there.
 - **`docs/IMPLEMENTATION_PLAN.md`** — phased plan with current progress.
 - **`docs/RFC.md`** — the original design document (superseded in framing by the research direction doc; kept for the warehouse scenario and constraints).
 
 ## Research Questions
 
 **Central question**: Can confidence-aware semantic knowledge sharing provide an action-space-independent coordination interface for heterogeneous LLM agents?
+
+Research constraint (RQ-P): this must hold **without exposing the private
+observations from which shared knowledge was derived** — raw observations,
+trajectories, and action histories never leave a client. Mechanism and threat
+model are open (see `docs/RESEARCH_PLAN.md` §6); compliance is measured from
+Step 0 onward, not assumed.
 
 Sub-questions (fold in the original RQs):
 
@@ -133,7 +140,7 @@ Two ablation axes (see "Ablation Study Design" in the implementation plan):
 - [ ] Semantic dedup: clustering vs. LLM-based merging of equivalent concepts.
 - [ ] Confidence mechanisms in scope: source reliability, stale-fact detection, temporal decay — which first?
 - [ ] KG completion in scope? (deferred so far)
-- [ ] Privacy formalism beyond "no raw data leaves the client"? (deferred)
+- [ ] Privacy formalism beyond "no raw data leaves the client"? **Active** — see `docs/RESEARCH_PLAN.md` §6 (mechanism/threat model TBD; leak audit measures compliance from Step 0).
 - [ ] Environment B: exact task/eval design for the tool-use setting.
 
 ## Conventions
