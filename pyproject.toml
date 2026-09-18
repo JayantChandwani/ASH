@@ -4,11 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ash"
-version = "0.1.0"
-description = "Action Space Heterogeneity in Federated Agentic Learning"
-requires-python = ">=3.11"
+version = "0.2.0"
+description = "Semantic Knowledge Sharing for Heterogeneous LLM Agents — pure FedE (v2)"
+requires-python = ">=3.8"
 dependencies = [
     "numpy",
+    "torch",
 ]
 
 [project.optional-dependencies]

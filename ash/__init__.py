@@ -1,0 +1,1 @@
+# ASH v2 — pure FedE sharing. See docs/FEDE_PLAN.md.

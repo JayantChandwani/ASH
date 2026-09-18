@@ -171,7 +171,10 @@ any next step starts. Empty until H0.
 
 | Hypothesis | Evidence (protocol run) | Result | Decision |
 |---|---|---|---|
-| — | — | — | — |
+| H0 — sharing beats no-sharing (HeMAC, FedE v2) | `outputs/protocol_fede_5s_10r_1789565488.json` vs `outputs/protocol_independent_5s_10r_1789567302.json` (5s × 10r, reused Sep-16 baselines) | FedE 2.00 vs independent 1.84 orders/ep (+0.16); Tier-1 synthetic gate PASS (+0.024 pooled cross MRR, re-run 2026-09-17) | go (latent transfer works; effect small) |
+| H2 precursor — strategic lexicon (synthetic) | `scripts/test_lexicon_gate.py`, 5 seeds, disjoint verb sets | cross-private MRR 0.000 → 0.127 (FedE → FedE+lexicon); cross-shared 0.138 → 0.148; own 0.222 → 0.185 (consensus tax) | go: shared verb rows transfer strategy across disjoint vocabularies |
+| H2-pilot — strategy + lexicon on HeMAC | `outputs/protocol_fede_5s_10r_1789660137.json` (5s × 10r × 60c, --strategy --share_lexicon, log `outputs/run_fede_strategy_lexicon.log`) | **2.46** orders/ep vs FedE 2.00 (+0.46) and independent 1.84; per-seed [3.40, 0.90, 4.80, 1.60, 1.60] vs baseline [1.80, 2.30, 1.40, 2.70, 1.80]; strategy triples confirmed in KGs (drone ~400 by round 0), fallbacks 0 | **inconclusive**: mean +0.46 but paired signs 2/5 (plan requires ≥4/5); seed 2 [10,11,13,10] outlier dominates the mean; LLM sampling (T=0.6) is a known variance source |
+| Re-run at reduced T (protocol change per §9-2) | treatment: `--arm fede --strategy True --share_lexicon True`, baseline: `--arm fede`, both 10s × 10r × 120c, **T=0.2** (was 0.6); logs `outputs/run_strategy_lexicon_temp02.log`, `outputs/run_fede_temp02.log` | **PAUSED 3/10 seeds** (user request); checkpoint `outputs/protocol_fede_10s_10r_1789663762.json`: treatment per-seed means [2.70, 2.50, 3.70] (partial mean 2.97 — not comparable yet); baseline arm not started | *pending — resume both arms to completion before comparing* |
 
 ## 8. Milestones
 
