@@ -3,15 +3,18 @@
 One ``Agent`` per env agent. The LLM picks a *semantic* action ("fly_toward_goal");
 the agent layer translates it to the role's numeric action (e.g. a thrust vector
 computed from the drone's own observation). On LLM failure: fallback policy.
+
+Typed output: every decision call sends a per-role JSON schema (action enum =
+the role's menu) so the backend constrains decoding — invalid actions are
+impossible, not merely unlikely. Serving backend (ollama/vllm) comes from the
+global config via ``ash.llm_providers``.
 """
 from __future__ import annotations
 
 import json
-import urllib.request
 
 from ash.extractor import fields
-
-OLLAMA_URL = "http://localhost:11434/api/chat"
+from ash.llm_providers import chat as provider_chat
 
 # Verified against hemac source. Drone is continuous [vx, vy, recharge]:
 # vx>0 east, vy>0 north; recharge>0 drains/hovers while trying to charge
@@ -61,27 +64,29 @@ def describe(role: str, f: dict) -> str:
             f"Roads open: {', '.join(f['open_directions']) or 'none'}.")
 
 
-def chat(model: str, messages: list[dict], temperature: float = 0.6) -> str:
-    """Minimal ollama /api/chat call (stdlib only)."""
-    req = urllib.request.Request(
-        OLLAMA_URL,
-        data=json.dumps({"model": model, "messages": messages, "stream": False,
-                         "options": {"temperature": temperature}}).encode(),
-        headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return json.loads(r.read())["message"]["content"]
+def action_schema(menu) -> dict:
+    """Per-role decision schema: `action` is enum-constrained to the menu.
+
+    ``reason`` is optional and comes first in the properties so small models
+    can think briefly before committing to the constrained choice.
+    """
+    return {"type": "object",
+            "properties": {"reason": {"type": "string"},
+                           "action": {"type": "string", "enum": list(menu)}},
+            "required": ["action"]}
 
 
 class Agent:
     """One LLM-driven agent in the HeMAC world."""
 
-    def __init__(self, name: str, model: str = "qwen2.5:7b", chat_fn=chat,
+    def __init__(self, name: str, model: str = "qwen2.5:7b", chat_fn=provider_chat,
                  temperature: float = 0.6):
         self.name = name
         self.role = name.split("_")[0]     # observer / drone / provisioner
         self.model = model
         self.chat_fn = chat_fn
         self.temperature = temperature
+        self.schema = action_schema(MENUS[self.role])
         self.menu = MENUS[self.role]
         self.fallbacks = 0                 # count of decisions the LLM failed to make
         self.system = (
@@ -98,9 +103,15 @@ class Agent:
         try:
             reply = self.chat_fn(self.model, [
                 {"role": "system", "content": self.system},
-                {"role": "user", "content": situation}], self.temperature)
-            flat = reply.lower().replace("_", " ")
-            act = next(a for a in self.menu if a.replace("_", " ") in flat)
+                {"role": "user", "content": situation}], self.temperature,
+                self.schema)
+            try:
+                act = json.loads(reply).get("action")     # typed path
+            except Exception:
+                flat = reply.lower().replace("_", " ")    # free-text reply
+                act = next(a for a in self.menu if a.replace("_", " ") in flat)
+            if act not in self.menu:
+                act = None
         except Exception:
             act = None
         if act is None:                    # LLM down / unparseable -> safe fallback
@@ -126,16 +137,17 @@ def demo():
     conversion, fallback on garbage."""
     import numpy as np
 
-    scripted = iter(["I think fly_toward_goal is best.", "charge", "GO STRAIGHT please",
-                     "banana", "stay"])
-    fake = lambda model, messages, temperature=0.6: next(scripted)
+    scripted = iter(['{"action": "fly_toward_goal", "reason": "target is near"}',
+                     "charge", "GO STRAIGHT please", "banana", "stay"])
+    fake = lambda model, messages, temperature=0.6, schema=None: next(scripted)
 
     a = Agent("drone_0", chat_fn=fake)
+    assert a.schema["properties"]["action"]["enum"] == MENUS["drone"]     # typed schema per role
     obs = np.array([10, 20, 0.5, -5, 5, 3, 200, 3, 3, 0, 0], np.float32)
     v = a.decide(obs)
-    assert isinstance(v, list) and len(v) == 3 and v[2] == 0.0, v          # fly_toward_goal
+    assert isinstance(v, list) and len(v) == 3 and v[2] == 0.0, v          # JSON reply -> fly_toward_goal
     v2 = a.decide(obs)
-    assert v2 == [0.0, 0.0, 1.0], v2                                       # charge
+    assert v2 == [0.0, 0.0, 1.0], v2                                       # free-text reply -> charge
 
     o = Agent("observer_0", chat_fn=fake)
     assert o.decide(np.zeros(11, np.float32)) == 2, "go_straight -> 2"

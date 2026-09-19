@@ -151,7 +151,34 @@ Options:
 This must be settled before the Collab-Overcooked adapter is designed, because it determines
 what crosses the wire.
 
-## 8. Artifacts
+## 8. Published HeMAC baselines (arXiv 2509.19512, Dansereau et al. / Thales, 2025)
+
+Numbers read off Figure 4 (average shared reward per episode; +10 per reached
+target, +25 per retrieved target in Complex Fleet, -20 obstacle collisions):
+1M training steps, 10 runs each, BenchMARL, padded obs/action spaces, easiest
+scenario of each challenge.
+
+| Scenario | heuristic | IPPO | MAPPO | QMIX |
+|---|---|---|---|---|
+| Simple Fleet 1q1o | ~165 | ~330 | ~320 | ~0 (fails) |
+| Fleet 3q1o | ~130 | ~140 | ~140 | ~0 |
+| Complex Fleet 3q1o2p | ~190 | ~215 | ~150 | ~0 |
+
+Paper's conclusions: SOTA MARL beats the simple rule-based heuristic only in the
+simplest scenario; in Fleet and Complex Fleet neither IPPO nor MAPPO
+significantly exceeds it (Complex Fleet: MAPPO < IPPO and < heuristic); QMIX
+fails everywhere. High heterogeneity remains unsolved for SOTA MARL.
+
+Comparability caveats vs our runs (do NOT cite as direct comparison):
+- Different scenario: theirs 3q1o / 3q1o2p (easiest of each challenge, default
+  episode length); ours 2 drones + 1 observer + 1 provisioner, max_cycles 60.
+- Different metric: reward/episode (theirs) vs orders/episode = reward_delta/10
+  (ours); their Complex Fleet reward includes +25 retrieval, our rescue is off.
+- Different regime: 1M-step CTDE RL training vs our zero-shot LLM agents over
+  10 federated rounds. Our arms (independent / FedE / +strategy+lexicon) are
+  the controlled comparison; paper numbers are context only.
+
+## 9. Artifacts
 
 - Protocol results: `outputs/protocol_fede_5s_10r_1789565488.json`,
   `outputs/protocol_independent_5s_10r_1789567302.json`, log `outputs/comprehensive_20260916.log`.

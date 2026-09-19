@@ -1,0 +1,6 @@
+{
+  "provider": "ollama",
+  "base_url": "http://localhost:11434",
+  "model": "qwen2.5:7b",
+  "timeout_s": 120
+}

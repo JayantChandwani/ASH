@@ -12,3 +12,5 @@ tensorboard_logs/
 *.gif
 .ropeproject/
 outputs/
+CLAUDE.local.md
+*.gif
