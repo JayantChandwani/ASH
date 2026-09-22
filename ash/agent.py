@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 
 from ash.extractor import fields
-from ash.llm_providers import chat as provider_chat
+from ash.llm_providers import chat as provider_chat, load_config
 
 # Verified against hemac source. Drone is continuous [vx, vy, recharge]:
 # vx>0 east, vy>0 north; recharge>0 drains/hovers while trying to charge
@@ -27,66 +27,81 @@ MENUS = {
 FALLBACK = {"observer": "turn_right", "provisioner": "stay", "drone": "hover"}
 
 ROLE_PURPOSE = {
-    "observer": "You always move forward; your only controls are steering. "
-                "Sweep the area to find targets — a detection is communicated to the drones automatically.",
-    "drone": "You fly to targets to pick them up, then carry them to the base. "
-             "Battery drains while flying. You can recharge near the base or near a provisioner.",
-    "provisioner": "You drive on roads between intersections. Drones can recharge when near you, "
-                   "so position yourself where drones need you (e.g. between base and the search area).",
+    "observer": "Sweep for moving targets; turn before the map edge. "
+                "On a detection, fly near a building — your report only reaches the drones there.",
+    "drone": "Chase the reported target direction; touch it to pick up (one at a time), "
+             "then fly back to the base to deliver. No fresh report -> patrol mid-map, don't crowd "
+             "the other drone. Keep clearance from obstacles; hitting one ends the episode. "
+             "Battery below 40% -> recharge at the base or near the provisioner.",
+    "provisioner": "Stay on roads. Drones recharge and deliver near you — "
+                   "hold on the road closest to where drones fly, usually between base and centre. "
+                   "Reported target positions are stale; do not chase them.",
 }
-TEAM = ("Team goal: find and deliver targets. "
-        "The observer scans for targets and its detections reach the drones. "
-        "The drone picks up targets and delivers them at the base. "
-        "The provisioner is a road vehicle whose presence lets drones recharge.")
+TEAM = "Targets move and respawn; reported positions may be stale."
 
 
-def describe(role: str, f: dict) -> str:
-    """Labeled obs fields -> short English situation report for the LLM."""
+def describe(role: str, f: dict, info: dict | None = None) -> str:
+    """Labeled obs fields -> short English situation report for the LLM.
+
+    Decision-first and honest: clipped/missing offsets are reported as stale
+    or unknown, obstacle clearances as numbers, pickup events as instructions.
+    """
     if role == "observer":
-        seen = (f"Target detected at ({f['target_x']:.0f}, {f['target_y']:.0f})."
+        seen = (f"TARGET at ({f['target_x']:.0f}, {f['target_y']:.0f})."
                 if f["target_detected"] else "No target in view.")
-        return f"{seen} You are at ({f['self_x']:.0f}, {f['self_y']:.0f})."
+        x, y = f["self_x"], f["self_y"]
+        edge = (x < 50 or x > 450 or y < 50 or y > 450)
+        warn = " Map edge close — turn." if edge else ""
+        return f"{seen} Pos ({x:.0f},{y:.0f}).{warn}"
     if role == "drone":
-        dirs = []
-        for name, dx, dy in (("target", f["goal_dx"], f["goal_dy"]),
-                             ("base", f["base_dx"], f["base_dy"])):
-            compass = (f"{abs(dx):.0f} east" if dx > 0 else f"{abs(dx):.0f} west" if dx < 0 else "")
-            compass += (f", {abs(dy):.0f} north" if dy > 0 else f", {abs(dy):.0f} south" if dy < 0 else "")
-            dirs.append(f"{name}: {compass or 'here'}")
-        near = [d for d, v in f["obstacles"].items() if v < 25]
-        other = ("Another drone is nearby." if abs(f["other_drone_dx"]) + abs(f["other_drone_dy"]) < 100
-                 else "No other drone near.")
-        return (f"Battery {f['charge_frac']:.0%}. Target offset — {dirs[0]}. Base offset — {dirs[1]}. "
-                f"Obstacles close: {', '.join(near) or 'none'}. {other}")
+        gx, gy = f["goal_dx"], f["goal_dy"]
+        if abs(gx) + abs(gy) < 2:
+            target = "No target report."
+        else:
+            ew = f"{abs(gx):.0f}E" if gx > 0 else f"{abs(gx):.0f}W" if gx < 0 else ""
+            ns = f"{abs(gy):.0f}N" if gy > 0 else f"{abs(gy):.0f}S" if gy < 0 else ""
+            rough = " (rough, may be stale)" if (abs(gx) >= 50 or abs(gy) >= 50) else ""
+            target = f"Target ~{', '.join(z for z in (ew, ns) if z) or 'here'}{rough}."
+        bx, by = f["base_dx"], f["base_dy"]
+        ew = f"{abs(bx):.0f}E" if bx > 0 else f"{abs(bx):.0f}W" if bx < 0 else ""
+        ns = f"{abs(by):.0f}N" if by > 0 else f"{abs(by):.0f}S" if by < 0 else ""
+        base = f"Base {', '.join(z for z in (ew, ns) if z) or 'here'}."
+        near = sorted(((d, v) for d, v in f["obstacles"].items()), key=lambda kv: kv[1])
+        obstacles = "Obstacles: " + (", ".join(f"{d} {v:.0f}" for d, v in near[:2] if v < 60)
+                                     or "clear") + "."
+        carrying = " Just picked up a target — RETURN TO BASE." if (info or {}).get("success") else ""
+        return (f"Bat {f['charge_frac']:.0%}. {target}{carrying} "
+                f"{base} {obstacles}")
     # provisioner
-    return (f"Target at ({f['target_x']:.0f}, {f['target_y']:.0f}). "
-            f"Closest drone offset: ({f['drone_dx']:.0f}, {f['drone_dy']:.0f}). "
-            f"Roads open: {', '.join(f['open_directions']) or 'none'}.")
+    return (f"Drone {f['drone_dx']:+.0f},{f['drone_dy']:+.0f} rel. "
+            f"Reported target ({f['target_x']:.0f},{f['target_y']:.0f}) (stale). "
+            f"Open roads: {', '.join(f['open_directions']) or 'none'}.")
 
 
 def action_schema(menu) -> dict:
     """Per-role decision schema: `action` is enum-constrained to the menu.
 
-    ``reason`` is optional and comes first in the properties so small models
-    can think briefly before committing to the constrained choice.
+    Action-only (no reasoning field): the reply is ~10 tokens, so decisions
+    are fast; the strategy lives in the system prompt.
     """
     return {"type": "object",
-            "properties": {"reason": {"type": "string"},
-                           "action": {"type": "string", "enum": list(menu)}},
+            "properties": {"action": {"type": "string", "enum": list(menu)}},
             "required": ["action"]}
 
 
 class Agent:
     """One LLM-driven agent in the HeMAC world."""
 
-    def __init__(self, name: str, model: str = "qwen2.5:7b", chat_fn=provider_chat,
-                 temperature: float = 0.6):
+    def __init__(self, name: str, model: str | None = None, chat_fn=provider_chat,
+                 temperature: float = 0.6, typed: bool = True):
         self.name = name
         self.role = name.split("_")[0]     # observer / drone / provisioner
-        self.model = model
+        self.model = model or load_config()["model"]
         self.chat_fn = chat_fn
         self.temperature = temperature
-        self.schema = action_schema(MENUS[self.role])
+        self.typed = typed
+        # typed=False: no schema -> free-text replies parsed heuristically
+        self.schema = action_schema(MENUS[self.role]) if typed else None
         self.menu = MENUS[self.role]
         self.fallbacks = 0                 # count of decisions the LLM failed to make
         self.system = (
@@ -94,29 +109,71 @@ class Agent:
             f"{TEAM}\n\nYour action menu (reply with EXACTLY one of these names, nothing else):\n"
             + "\n".join(f"- {a}" for a in self.menu))
 
-    def decide(self, obs, knowledge: str | None = None) -> object:
+    def step_menu(self, f: dict) -> list:
+        """Per-decision action menu: only actions that make sense right now.
+
+        drone: 'fly_toward_goal' offered only when a real target offset exists
+        (exactly zero means no target was ever communicated). provisioner:
+        only directions the road network currently allows (HeMAC ignores
+        closed directions, but asking for them wastes the decision).
+        Collision guard: a thrust direction that would reduce an obstacle
+        clearance below ~30 px (3 steps of travel) is excluded outright.
+        """
+        if self.role == "drone":
+            menu = ["hover", "charge"]
+            if not self._into_tight(f["goal_dx"], f["goal_dy"], f) \
+                    and abs(f["goal_dx"]) + abs(f["goal_dy"]) >= 10:
+                menu.append("fly_toward_goal")
+            if not self._into_tight(f["base_dx"], f["base_dy"], f):
+                menu.append("fly_to_base")
+            return menu or ["hover"]
+        if self.role == "provisioner":
+            return ["stay"] + [f"go_{d}" for d in f["open_directions"]]
+        x, y = f["self_x"], f["self_y"]
+        if x < 60 or x > 440 or y < 60 or y > 440:      # near edge: must turn
+            return ["turn_right", "turn_left"]
+        return list(self.menu)
+
+    def _into_tight(self, dx: float, dy: float, f: dict) -> bool:
+        """True if moving along (dx, dy) would enter a tight quadrant."""
+        o = f["obstacles"]
+        if dx > 1 and o["right"] < 30: return True
+        if dx < -1 and o["left"] < 30: return True
+        if dy > 1 and o["up"] < 30: return True
+        if dy < -1 and o["down"] < 30: return True
+        return False
+
+    def decide(self, obs, knowledge: str | None = None,
+               info: dict | None = None) -> object:
         """Observation (+ optional recalled knowledge) -> numeric action."""
         f = fields(self.role, obs)
-        situation = describe(self.role, f)
+        situation = describe(self.role, f, info)
         if knowledge:
             situation += f"\n\nWhat the team knows that may help:\n{knowledge}"
+        menu = self.step_menu(f)
+        system = (
+            f"You are {self.name}, the {self.role}. {ROLE_PURPOSE[self.role]} {TEAM}\n"
+            f"Choose exactly one action: {', '.join(menu)}.")
+        schema = action_schema(menu) if self.typed else None
         try:
             reply = self.chat_fn(self.model, [
-                {"role": "system", "content": self.system},
+                {"role": "system", "content": system},
                 {"role": "user", "content": situation}], self.temperature,
-                self.schema)
+                schema)
             try:
                 act = json.loads(reply).get("action")     # typed path
             except Exception:
-                flat = reply.lower().replace("_", " ")    # free-text reply
-                act = next(a for a in self.menu if a.replace("_", " ") in flat)
-            if act not in self.menu:
+                flat = reply.lower().replace("_", " ")    # free-text path
+                act = next((a for a in menu if a.replace("_", " ") in flat), None)
+            if act not in menu:
                 act = None
         except Exception:
             act = None
         if act is None:                    # LLM down / unparseable -> safe fallback
             self.fallbacks += 1
             act = FALLBACK[self.role]
+            if act not in menu:            # fallback must be legal this step
+                act = menu[0]
         return self._numeric(act, f)
 
     def _numeric(self, act: str, f: dict) -> object:
@@ -150,8 +207,9 @@ def demo():
     assert v2 == [0.0, 0.0, 1.0], v2                                       # free-text reply -> charge
 
     o = Agent("observer_0", chat_fn=fake)
-    assert o.decide(np.zeros(11, np.float32)) == 2, "go_straight -> 2"
-    o.decide(np.zeros(11, np.float32))
+    mid = np.array([0, 0, 0, 90, 250, 250, 0, 0, 0, 0, 0], np.float32)
+    assert o.decide(mid) == 2, "go_straight -> 2"
+    o.decide(mid)
     assert o.fallbacks == 1                                                # "banana" -> fallback
 
     p = Agent("provisioner_0", chat_fn=fake)

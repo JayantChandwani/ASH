@@ -35,6 +35,11 @@ def _pois(cfg: HemacConfig) -> list[tuple[str, float, float]]:
             for i, (x, y) in enumerate(cfg.poi_positions or [])]
 
 
+def _zone(cfg: HemacConfig) -> int | None:
+    """Zone grid size: keep a 4x4 grid whatever the map size."""
+    return (cfg.area_size[0] // 4 if cfg.area_size[0] % 4 == 0 else None) or None
+
+
 def _overlap(kgs: dict[str, KnowledgeGraph]) -> float:
     """|entities shared by >=2 clients| / |union| (FEDE_PLAN §6 risk gate)."""
     counts: dict[str, int] = {}
@@ -65,11 +70,12 @@ def run_episode(env, agents: dict, extractor: RuleExtractor,
             env.step(None)
             continue
         role = agent_name.split("_")[0]
-        triples = extractor.extract(role, agent_name, obs)
+        triples = extractor.extract(role, agent_name, obs, info=info)
         if strategy is not None:
             triples += strategy.update(role, agent_name, obs, float(inner.global_reward))
         kgs[role].add(triples)
-        env.step(agents[agent_name].decide(obs, kgs[role].recall(triples)))
+        env.step(agents[agent_name].decide(obs, kgs[role].recall(triples),
+                                           info=info))
         cur = float(inner.global_reward)
         if cur > prev:                       # +10 per found target (rescue off)
             orders += int(round((cur - prev) / 10))
@@ -102,6 +108,7 @@ def run_protocol(cfg: HemacConfig, arm: str = "fede", seeds: int = 5,
                  rounds: int = 10, local_epochs: int = 5, seed0: int = 0,
                  out_dir: str | Path = "outputs", strategy_on: bool = False,
                  share_lexicon: bool = False, temperature: float = 0.6,
+                 typed: bool = True, model: str | None = None,
                  embed_fn=_nomic) -> dict:
     """seeds x rounds protocol; one episode per round; results -> JSON + stdout.
 
@@ -114,7 +121,7 @@ def run_protocol(cfg: HemacConfig, arm: str = "fede", seeds: int = 5,
     """
     assert arm in ("fede", "independent"), arm
     out_dir = Path(out_dir)
-    out_dir.mkdir(exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     results = []
     t0 = time.time()
     path = out_dir / f"protocol_{arm}_{seeds}s_{rounds}r_{int(t0)}.json"
@@ -134,10 +141,11 @@ def run_protocol(cfg: HemacConfig, arm: str = "fede", seeds: int = 5,
         kgs = {r: KnowledgeGraph(embed_fn=embed_fn) for r in ROLES}
         clients = [FedClient(r, kg) for r, kg in kgs.items()]
         server = FedServer()
-        extractor = RuleExtractor(pois=_pois(cfg))
+        extractor = RuleExtractor(pois=_pois(cfg), zone=_zone(cfg))
         strategy = StrategyExtractor() if strategy_on else None
         env = make_env(cfg)
-        agents = {name: Agent(name, temperature=temperature) for name in env.agents}
+        agents = {name: Agent(name, model=model, temperature=temperature, typed=typed)
+                  for name in env.agents}
         round_logs = []
 
         for rd in range(rounds):

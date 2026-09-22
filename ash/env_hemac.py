@@ -36,6 +36,15 @@ class HemacConfig:
     obstacle_positions: list[tuple[int, int, int, int]] | None = None
     # (wx, wy) — passed to HeMAC at construction (native fixed-spawn support)
     poi_positions: list[tuple[int, int]] | None = None
+    poi_speed: float | None = None       # None = HeMAC default (12!); SoTA uses 1.0
+    poi_spawn_mode: Literal["fixed", "random"] = "fixed"
+    n_poi: int | None = None             # count when using random-spawn POIs
+    observer_comm_range: int = 150       # HeMAC default; SoTA eval uses 300
+    min_obstacles: int = 2
+    max_obstacles: int = 3
+    rescuing_targets: bool = False       # True = Complex Fleet: carry + retrieve
+    drone_max_speed: float | None = None
+    drone_max_charge: float | None = None
     # single base position
     base_position: tuple[int, int] | None = None
     render_mode: Literal["rgb_array", "human"] = "human"
@@ -55,11 +64,24 @@ class HemacConfig:
 def make_env(cfg: HemacConfig):
     """Build HeMAC, reset once, apply all fixed positions, return AEC env."""
     poi_config = None
-    if cfg.poi_positions:
-        poi_config = [
-            {"spawn_mode": "fixed", "starting_pos": list(pos)}
-            for pos in cfg.poi_positions
-        ]
+    n_poi = cfg.n_poi or (len(cfg.poi_positions) if cfg.poi_positions else 0)
+    if n_poi:
+        poi_config = []
+        for i in range(n_poi):
+            p: dict = {"spawn_mode": cfg.poi_spawn_mode}
+            if cfg.poi_speed is not None:
+                p["speed"] = cfg.poi_speed
+            if cfg.poi_spawn_mode == "fixed":
+                p["starting_pos"] = list(cfg.poi_positions[i])
+            poi_config.append(p)
+
+    drone_config = None
+    if cfg.drone_max_speed is not None or cfg.drone_max_charge is not None:
+        drone_config = {"drones_starting_pos": []}
+        if cfg.drone_max_speed is not None:
+            drone_config["drone_max_speed"] = cfg.drone_max_speed
+        if cfg.drone_max_charge is not None:
+            drone_config["drone_max_charge"] = cfg.drone_max_charge
 
     env = HeMAC_v0.env(
         max_cycles=cfg.max_cycles,
@@ -68,6 +90,11 @@ def make_env(cfg: HemacConfig):
         n_observers=cfg.n_observers,
         n_provisioners=cfg.n_provisioners,
         poi_config=poi_config,
+        observer_comm_range=cfg.observer_comm_range,
+        min_obstacles=cfg.min_obstacles,
+        max_obstacles=cfg.max_obstacles,
+        rescuing_targets=cfg.rescuing_targets,
+        drone_config=drone_config,
         render_mode=cfg.render_mode,
     )
     env.reset(seed=cfg.seed)

@@ -8,12 +8,16 @@ version = "0.2.0"
 description = "Semantic Knowledge Sharing for Heterogeneous LLM Agents — pure FedE (v2)"
 requires-python = ">=3.8"
 dependencies = [
-    "numpy",
-    "torch",
+    "numpy==1.26.4",       # hemac pins ==1.26.4; vllm 0.29.0 accepts it
+    "torch==2.13.0",
+    "pygame==2.3.0",       # hemac pin
+    "simple-parsing==0.1.9",
+    "vllm==0.29.0",
+    # HeMAC env, installed editable:  uv pip install -e ~/opt/hemac
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest==9.1.1"]
 
 [tool.setuptools.packages.find]
 where = ["."]
