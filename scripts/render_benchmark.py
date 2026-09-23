@@ -16,9 +16,9 @@ import numpy as np
 import torch
 from PIL import Image
 
-from ash.agent import Agent
-from ash.env_hemac import HemacConfig, apply_positions, make_env
-from ash.extractor import fields
+from ash.hemac.agent import Agent
+from ash.hemac.env import HemacConfig, apply_positions, make_env
+from ash.hemac.extractor import fields
 
 
 class RenderProxy:

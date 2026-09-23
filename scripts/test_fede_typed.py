@@ -15,8 +15,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
-from ash.env_hemac import HemacConfig
-from ash.runner import run_protocol
+from ash.hemac.env import HemacConfig
+from ash.hemac.runner import run_protocol
 
 RESULTS = Path(__file__).parent.parent / "outputs" / "fede_typed_ab"
 SEEDS, ROUNDS, CYCLES = 1, 5, 30

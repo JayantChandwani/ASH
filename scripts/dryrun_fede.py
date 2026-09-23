@@ -17,9 +17,9 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 import numpy as np
 import torch
 
-from ash.extractor import RuleExtractor
-from ash.fl.client import FedClient
-from ash.fl.server import FedServer
+from ash.hemac.extractor import RuleExtractor
+from fede.client import FedClient
+from fede.server import FedServer
 from ash.knowledge import KnowledgeGraph
 
 torch.manual_seed(0)

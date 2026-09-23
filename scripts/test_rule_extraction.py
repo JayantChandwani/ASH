@@ -10,8 +10,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
-from ash.env_hemac import HemacConfig, make_env
-from ash.extractor import RuleExtractor
+from ash.hemac.env import HemacConfig, make_env
+from ash.hemac.extractor import RuleExtractor
 
 cfg = HemacConfig(
     max_cycles=20, n_drones=1, n_observers=1, n_provisioners=1,

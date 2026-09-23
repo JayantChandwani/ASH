@@ -74,7 +74,11 @@ _PROVIDERS = {"ollama": OllamaProvider, "vllm": VllmProvider}
 _instance: LLMProvider | None = None
 
 
-def load_config(path=CONFIG_PATH) -> dict:
+def load_config(path=None) -> dict:
+    """Config-selected provider; ASH_LLM_CONFIG pins a specific backend (e.g.
+    a long-running arm must not switch providers mid-experiment)."""
+    import os
+    path = path or os.environ.get("ASH_LLM_CONFIG") or CONFIG_PATH
     cfg = dict(DEFAULT)
     if Path(path).exists():
         cfg.update(json.loads(Path(path).read_text()))

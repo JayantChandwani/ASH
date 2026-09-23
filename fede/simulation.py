@@ -1,12 +1,12 @@
 """Simulation of the FedE round loop.
 
 Round (docs/FEDE_PLAN.md §2): register -> broadcast -> local train -> aggregate.
-Run ``python -m ash.fl.simulation`` for the self-check.
+Run ``python -m fede.simulation`` for the self-check.
 """
 from __future__ import annotations
 
-from ash.fl.client import FedClient
-from ash.fl.server import FedServer
+from fede.client import FedClient
+from fede.server import FedServer
 from ash.knowledge import KnowledgeGraph
 
 
@@ -15,7 +15,7 @@ def run_round(server: FedServer, clients: list[FedClient],
     """One FedE round: register -> broadcast -> local train -> aggregate.
 
     ``share_lexicon`` additionally aggregates and broadcasts the strategic
-    verb rows (ash/strategy.py LEXICON). Off = plain FedE, bit-identical.
+    verb rows (hemac/strategy.py LEXICON). Off = plain FedE, bit-identical.
     """
     for c in clients:
         server.register(c.concepts)

@@ -18,14 +18,14 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
 import torch
 
-from ash.agent import Agent
-from ash.env_hemac import HemacConfig, apply_positions, make_env
-from ash.extractor import RuleExtractor
-from ash.fl.client import FedClient
-from ash.fl.server import FedServer
-from ash.fl.simulation import run_round
+from ash.hemac.agent import Agent
+from ash.hemac.env import HemacConfig, apply_positions, make_env
+from ash.hemac.extractor import RuleExtractor
+from fede.client import FedClient
+from fede.server import FedServer
+from fede.simulation import run_round
 from ash.knowledge import KnowledgeGraph, TransE, _nomic
-from ash.strategy import StrategyExtractor
+from ash.hemac.strategy import StrategyExtractor
 
 ROLES = ("observer", "drone", "provisioner")
 

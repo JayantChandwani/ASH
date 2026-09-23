@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 
-from ash.extractor import fields
+from ash.hemac.extractor import fields
 from ash.llm_providers import chat as provider_chat, load_config
 
 # Verified against hemac source. Drone is continuous [vx, vy, recharge]:

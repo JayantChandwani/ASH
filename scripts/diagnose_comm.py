@@ -11,7 +11,7 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
 import numpy as np
 
-from ash.env_hemac import HemacConfig, apply_positions, make_env
+from ash.hemac.env import HemacConfig, apply_positions, make_env
 
 cfg = HemacConfig.from_json(
     Path(__file__).parent.parent / "ash" / "configs" / "hemac" / "default.json")

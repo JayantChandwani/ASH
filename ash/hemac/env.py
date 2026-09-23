@@ -194,5 +194,5 @@ def test_hemac(cfg: HemacConfig):
 
 
 if __name__ == "__main__":
-    cfg = HemacConfig.from_json(Path(__file__).parent / "configs/hemac/default.json")
+    cfg = HemacConfig.from_json(Path(__file__).parent.parent / "configs" / "hemac" / "default.json")
     test_hemac(cfg)

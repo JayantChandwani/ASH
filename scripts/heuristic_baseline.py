@@ -19,8 +19,8 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 import numpy as np
 from hemac.helpers.helper import world_ref_to_game_ref
 
-from ash.env_hemac import HemacConfig, apply_positions, make_env
-from ash.extractor import fields
+from ash.hemac.env import HemacConfig, apply_positions, make_env
+from ash.hemac.extractor import fields
 
 ROBOT_RADIUS, ATTRACT, REPULSE, REPULSE_THRESHOLD = 20, 3, 35.0, 60.0
 

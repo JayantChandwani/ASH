@@ -9,9 +9,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
-from ash.agent import Agent
-from ash.env_hemac import HemacConfig, apply_positions, make_env
-from ash.extractor import fields
+from ash.hemac.agent import Agent
+from ash.hemac.env import HemacConfig, apply_positions, make_env
+from ash.hemac.extractor import fields
 
 CYCLES = 30
 cfg = HemacConfig.from_json(

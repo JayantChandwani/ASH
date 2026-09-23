@@ -31,9 +31,9 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import torch
 
-from ash.fl.client import FedClient
-from ash.fl.server import FedServer
-from ash.fl.simulation import run_round
+from fede.client import FedClient
+from fede.server import FedServer
+from fede.simulation import run_round
 from ash.knowledge import KnowledgeGraph, TransE
 
 SEEDS = [0, 1, 2, 3, 4]

@@ -2,6 +2,7 @@
 # Watchdog for the long FedE run: keeps ollama up, resumes the script on crash.
 cd /home/users/Jayant/ASH
 LOG=outputs/fede_100.log
+export ASH_LLM_CONFIG=ash/configs/llm/ollama.json   # pin this arm to ollama
 for attempt in $(seq 1 30); do
   if ! curl -s -m 5 http://localhost:11434/api/version >/dev/null; then
     echo "[$(date)] starting ollama daemon" >> "$LOG"

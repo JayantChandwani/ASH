@@ -9,12 +9,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
-from ash.agent import Agent
-from ash.env_hemac import HemacConfig, make_env
-from ash.extractor import RuleExtractor
-from ash.fl.server import FedServer
-from ash.fl.simulation import run_round
-from ash.fl.client import FedClient
+from ash.hemac.agent import Agent
+from ash.hemac.env import HemacConfig, make_env
+from ash.hemac.extractor import RuleExtractor
+from fede.server import FedServer
+from fede.simulation import run_round
+from fede.client import FedClient
 from ash.knowledge import KnowledgeGraph, _nomic
 
 cfg = HemacConfig(

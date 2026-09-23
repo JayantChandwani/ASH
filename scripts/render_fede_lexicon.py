@@ -16,14 +16,14 @@ import numpy as np
 import torch
 from PIL import Image
 
-from ash.env_hemac import HemacConfig, apply_positions, make_env
-from ash.extractor import RuleExtractor
-from ash.fl.client import FedClient
-from ash.fl.server import FedServer
-from ash.fl.simulation import run_round
+from ash.hemac.env import HemacConfig, apply_positions, make_env
+from ash.hemac.extractor import RuleExtractor
+from fede.client import FedClient
+from fede.server import FedServer
+from fede.simulation import run_round
 from ash.knowledge import KnowledgeGraph, _nomic
-from ash.runner import ROLES, _pois, run_episode
-from ash.strategy import StrategyExtractor
+from ash.hemac.runner import ROLES, _pois, run_episode
+from ash.hemac.strategy import StrategyExtractor
 
 
 class RenderProxy:
@@ -68,7 +68,7 @@ extractor = RuleExtractor(pois=_pois(cfg))
 strategy = StrategyExtractor()
 env = make_env(cfg)
 
-from ash.agent import Agent
+from ash.hemac.agent import Agent
 agents = {name: Agent(name) for name in env.agents}
 
 for rd in range(ROUNDS):

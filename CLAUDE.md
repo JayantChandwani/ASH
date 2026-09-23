@@ -142,7 +142,7 @@ Two ablation axes (see "Ablation Study Design" in the implementation plan):
 
 ## Implementation Guidance
 
-- **Environment A**: HeMAC (in use). **`AgentEnv` (ash/envs/__init__.py) is the env interface** — framework modules (`fl/`, `llm/`) depend only on it plus injected callables. `ash/envs/hemac.py` is the HeMAC adapter (construction, `ROLE_SEMANTICS`, `obs_query`); only composition points (`main.py`, `build_clients`, `visualize`) import it. A new env = a new adapter module exposing `make_env` + whatever else it needs.
+- **Environments**: **Environment C — heterogeneous AgentsNet (primary, `agentsnet/` package, M0-het build pending)**; HeMAC (Environment A) retained as dynamics stress case in the `ash/hemac/` package (env adapter `ash/hemac/env.py`, extractors `ash/hemac/extractor.py`, agents `ash/hemac/agent.py`, protocol runner `ash/hemac/runner.py`, configs `ash/configs/hemac/`). **`main.py` is global** (`ash/main.py`, `python -m ash.main --env hemac|agentsnet`) — per-environment config lives in `ash/configs/<env>/`. Framework modules depend only on `ash/knowledge.py` (KG core), `ash/llm_providers/`, and injected callables. The FedE method (retained baseline arm) lives in the top-level `fede/` package; `ash/fl/*` and `ash/extractor.py`/`ash/strategy.py` are unpickle-compatibility shims only. A new env = a new package exposing `make_env` + its adapter; register its frozen protocol in `ash/configs/<env>/` before runs (RESEARCH_PLAN §2).
 - **Language**: Python, Gymnasium/PettingZoo-style envs.
 - **Checks**: self-check `demo()`/`__main__` per non-trivial module (per ponytail convention); `pytest` only if a suite is explicitly requested.
 - **Follow ponytail / minimalism**: prefer stdlib and already-installed deps over new libraries. Add libraries (e.g. FAISS, sentence-transformers) only when measurably needed.
@@ -163,5 +163,5 @@ Two ablation axes (see "Ablation Study Design" in the implementation plan):
 ## Conventions
 
 - **Triple schema**: `(subject, predicate, object, confidence)`.
-- **Role semantics**: per-role named observation fields + named action menus, keyed by role name (observer/drone/provisioner) in `ash/envs/hemac.py`.
+- **Role semantics**: per-role named observation fields + named action menus, keyed by role name (observer/drone/provisioner) in `ash/hemac/env.py`.
 - **Metrics**: task completion = **orders per episode** (primary env A; integer count of found/delivered targets), failed actions, communication cost (bytes, messages, LLM calls, tokens, KG updates, retrieval size), robustness under noisy/conflicting facts.

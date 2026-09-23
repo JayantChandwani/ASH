@@ -30,15 +30,15 @@ import numpy as np
 import torch
 from PIL import Image
 
-from ash.agent import Agent
-from ash.env_hemac import HemacConfig, apply_positions, make_env
-from ash.extractor import RuleExtractor
-from ash.fl.client import FedClient
-from ash.fl.server import FedServer
-from ash.fl.simulation import run_round
+from ash.hemac.agent import Agent
+from ash.hemac.env import HemacConfig, apply_positions, make_env
+from ash.hemac.extractor import RuleExtractor
+from fede.client import FedClient
+from fede.server import FedServer
+from fede.simulation import run_round
 from ash.knowledge import KnowledgeGraph, _nomic
-from ash.runner import ROLES, _pois, _zone, run_episode
-from ash.strategy import StrategyExtractor
+from ash.hemac.runner import ROLES, _pois, _zone, run_episode
+from ash.hemac.strategy import StrategyExtractor
 
 
 class RenderProxy:
@@ -85,6 +85,7 @@ if resume and CKPT.exists():
     start_rd, rewards = state["rd"] + 1, state["rewards"]
     kgs, server, extractor, strategy = (state["kgs"], state["server"],
                                         state["extractor"], state["strategy"])
+    clients = [FedClient(r, kg) for r, kg in kgs.items()]   # wrapper recreated
     print(f"resuming from episode {start_rd} ({len(rewards)} rewards so far)")
 else:
     start_rd, rewards = 0, []
@@ -120,6 +121,7 @@ for rd in range(start_rd, ROUNDS):
     if RENDER:
         proxy.frames = proxy.frames[::4]
         save_gif(proxy.frames, OUT / f"round_{rd}_reward{int(total)}.gif")
+    rewards.append(total)
     print(f"round {rd}: reward={total:.0f} steps={nsteps} collided={inner.collided} "
           f"registry={len(server.registry)}", flush=True)
     run_round(server, clients, local_epochs=5, share_lexicon=True)
