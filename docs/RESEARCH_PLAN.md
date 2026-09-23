@@ -6,8 +6,11 @@ with the scientific method: one small, falsifiable hypothesis at a time, a
 frozen measurement protocol, pre-registered decision rules, and a written
 result note before any next step is built.
 
-Scope: Environment A (HeMAC) is the current testbed; the plan generalizes to
-Environment B later.
+Scope: the evidence portfolio is **multi-environment**. τ²-bench telecom
+(Environment B) is the primary evidence environment; HeMAC (Environment A) is
+retained only as a dynamics stress case (see §2b — the Sep-2026 ledger entry
+records its kill as an evidence environment). Each environment registers its
+own frozen protocol before hosting hypotheses (§2).
 
 ## 1. Research Question
 
@@ -29,29 +32,91 @@ are communicated), not a slogan. Its **mechanism is an open research thread**
 so every experiment from here on is privacy-observable even while the solution
 is unresolved.
 
-## 2. Frozen Protocol
+### Sharpened research threads (2026-09, post HeMAC kill decision)
+
+The HeMAC 100-episode ladder (§7) produced a structural diagnosis that
+sharpens the research into three operative questions:
+
+> **RQ-1 (actionable shareability):** What knowledge can be shared between
+> heterogeneous agents such that it is *useful*, not merely expressible?
+> A fact decomposes into (a) **expressible** — covered by the shared
+> vocabulary, (b) **groundable** — the receiver can relate it to its own
+> observation space, (c) **decision-relevant** — including it changes the
+> receiver's action distribution. Shareable-but-ungroundable facts (the
+> HeMAC failure: absolute zones shared with agents that only see clipped
+> relative offsets) are waste; the measurable object is the
+> **expressible × groundable × decision-relevant** ablation grid over
+> knowledge-type × receiver-role.
+
+> **RQ-2 (scale and contradiction):** How does a shared KG behave as it
+> grows, and how should it resolve **contradicting, stale, and unreliable
+> facts**? Currently conflicts are confidence-averaged (blended, not
+> resolved); mechanisms in scope: recency weighting, source reliability,
+> evidence counts, belief decay, contradiction detection. Requires an
+> environment whose state *legitimately changes over time* with a
+> ground-truth oracle for retrieval scoring (HeMAC had none; τ²'s DB and
+> device simulator are exact oracles, and the state goes stale by design).
+
+> **RQ-3 (relevance):** Which facts are relevant in the first place, and how
+> is retrieval restricted to them? Operative definition: **a fact is relevant
+> to agent A at time t if A's decision would change with it** (counterfactual
+> fact ablation under a frozen policy). Relevance is also the selective
+> sharing mechanism for RQ-P: minimal disclosure = share only decision-relevant
+> facts. One question, utility and privacy payoffs.
+
+Efficiency (fast extraction/decision layers, e.g. calibrated single-pass
+decision engines for extraction scoring and bounded-output agents) is an
+**enabling concern**, not a research question: it buys statistical power for
+the experiments above, and is pursued only where it does not entangle the
+knowledge-sharing variable.
+
+## 2. Frozen Protocol (principle)
 
 Applies to every funded run below. A run that deviates is not comparable and
 must be marked as such.
 
-- **Config**: `ash/config_complex.json` (3 quadcopters, 1 observer, 1
-  provisioner, 6 targets, obstacle field, shared world). Any config change is a
-  pipeline change → invalidates prior evidence.
-- **Arms (Axis 1 ladder)**: B0 independent · B2 text-only · B4 kg · B5
-  kg + confidence (`python -m ash.compare --arms B0,B2,B4,B5`).
-- **Seeds**: 5 (`0..4`), **paired across arms** — same seed ⇒ same shared world
-  per round, so per-seed paired differences are the analysis unit.
-- **Rounds × cycles**: 10 rounds × 60 cycles (config `max_cycles`). Longer when
-  noise demands it (see §4, H1).
-- **LLM**: fixed model/temperature for the whole run set (session 0.6, `qwen2.5:7b`).
-- **Primary metric**: orders per episode (fleet), mean ± std over seeds.
-- **Secondary metrics**: per-round truncation + orders per cycle survived,
-  failed actions, communication cost (retrieval size, KG updates), KG size and
-  kind distribution per round (drift, RQ5).
+- **Per-environment registration**: before an environment hosts hypotheses,
+  it registers a frozen protocol (config file, arms, seeds/pairing scheme,
+  rounds/cycles or task count, LLM + temperature, primary/secondary metrics,
+  statistical bar). The protocol is recorded in this document and in the run
+  header; any change is a pipeline change → invalidates prior evidence.
+- **Arms (Axis 1 ladder, env-agnostic)**: independent · text-only · kg ·
+  kg + confidence — the consumer-facing ladder is identical across
+  environments so effects are attributable to knowledge, not harness.
+- **Cross-arm pairing**: same seed/task per round across arms so paired
+  differences are the analysis unit (per-environment pairing scheme).
+- **LLM**: fixed model/temperature for the whole run set; the serving backend
+  (ollama/vllm) and any learned decision layer (e.g. a distilled fast agent)
+  must be **pinned per arm** — no mid-arm backend switches.
 - **Statistical bar**: pre-registered per hypothesis (§4) — no p-value theater;
-  the bar is mean direction + consistent sign across paired seeds.
+  the bar is mean direction + consistent sign across paired units, with
+  bootstrap/CI checks when N permits.
 - **Results**: every run writes a machine-readable dump to `outputs/`; numbers
   are transcribed into the Results ledger (§7), not left in logs.
+
+*Retired*: the HeMAC protocol (config `complex`, 5s × 10r × 60c orders/ep) —
+superseded by the benchmark-scenario ladder (§7, Sep 2026) which killed HeMAC
+as an evidence environment. Its ledger rows remain the historical record.
+
+## 2b. Environment Portfolio
+
+Requirement checklist derived from RQ-1..3: (1) an **actionability gradient**
+— knowledge must convert to reward; (2) a **ground-truth oracle** for
+retrieval scoring, with state that changes over time (staleness/contradiction
+by design); (3) **information-gated success** — coordination demonstrably
+matters; (4) **tunable heterogeneity** so sharing-vs-no-sharing is controlled.
+
+| Environment | Heterogeneity source | Ground truth / oracle | Actionability gradient | Variance | Serves |
+|---|---|---|---|---|---|
+| **τ²-bench telecom** (primary) | Dual-control: agent-side DB/API tools vs user-side device tools — disjoint interfaces over one state | Exact: DB + device simulator; state changes over a conversation (staleness by design) | High: Sierra et al. show ~25-pt pass¹ drop in dual-control vs solo | Low (deterministic env; LLM sampling only; pass^k metric) | RQ-1, RQ-2, RQ-3 — all core |
+| τ² airline / retail | Same harness, different state structure + policies | Same oracle | High | Low | Cheap cross-domain test of the **task-agnostic** claim (RQ-1) |
+| **Collab-Overcooked** (Env A2) | Chef + assistant, asymmetric recipe/task knowledge | Layout + pot/ingredient state observable | Strategic facts load-bearing | Moderate (turn-based, deterministic transitions) | RQ-1 (strategic knowledge in an LLM-native setting) |
+| **Level-Based Foraging** (PettingZoo) | Heterogeneous foraging skill levels | Full-observability mode → exact oracle | Moderate: item access gated by capability | Very low (deterministic, discrete; thousands of episodes cheap) | RQ-2 at high N (growth curves, contradiction injection), RQ-3 counterfactual ablations |
+| **HeMAC** (stress case only) | Embodied roles, comm gated by building proximity | None for retrieval quality; stochastic respawns | **Measured: near zero** — the repo heuristic beats informed LLM arms (§7) | Very high (±140-class) | Dynamics stress case; smoke-testing harness mechanics only |
+
+Selection rule: an experiment's primary evidence comes from the environment
+whose checklist row fits the question; no environment is asked to answer a
+question it lacks the instrumentation for.
 
 Step 0 (§5) adds the truncation, results-dump, and privacy-audit
 instrumentation that makes these metrics real; until then the protocol is a
@@ -62,9 +127,12 @@ target, not reality.
 Pre-protocol evidence (2 seeds, smaller configs, pre-graph pipeline):
 independent ≈ text ≈ kg ≈ kg+confidence, sharing ≥ independent but with
 run-sized noise. Two lessons carried in: (a) truncation variance (a collision
-kills a round's earning) dominates — survival must be separated from earning;
-(b) nothing downstream is valid until sharing demonstrably beats no-sharing at
-proper n. Hence H0 first.
+kills a round's earning) dominates — survival must be separated from
+earning; (b) nothing downstream is valid until sharing demonstrably beats
+no-sharing at proper n. Superseded lessons from the Sep-2026 benchmark ladder
+(§7): (c) **shareability ≠ actionability** — shared facts that receivers
+cannot ground are waste; (d) environments without an oracle cannot score
+retrieval quality, so conflict/scale mechanisms are untestable there.
 
 ## 4. Hypotheses (one at a time, in this order)
 
@@ -74,28 +142,32 @@ written (§7). "Fix pipeline" = diagnose with extraction/retrieval trace, fix,
 re-reun affected baselines, then retry the same hypothesis — never silently
 change gears to a different hypothesis.
 
-### H0 — Sharing beats no-sharing. *First hypothesis.*
-- **Claim**: with the current pipeline, both sharing arms (text-only, kg)
-  outperform independent agents on orders/ep.
-- **Test**: full ladder, 5 seeds × 10 rounds × 60 cycles, paired by seed.
-- **Decision rule**: passes iff the kg arm's mean orders/ep is higher than
-  independent **and** ≥ 4 of 5 paired per-seed differences are positive (same
-  sign test for text-only).
-- **Gate**: **pass** → H1. **fail** → the pipeline is too weak to build on;
-  fix the extraction/retrieval pipeline first (trace diagnosis), re-run H0.
-  No new architecture (no PPR, no levels) before this passes.
+*Re-registered 2026-09 on the environment portfolio (§2b) after the HeMAC
+kill decision: the HeMAC protocol cannot resolve effects (RQ-1..3 lacked
+oracle/actionability there); hypotheses below bind to τ²-bench telecom unless
+stated otherwise. The τ² frozen protocol is registered before H0-v2 runs.*
 
-### H1 — Semantic structure beats flat text.
-- **Claim**: at matched knowledge, the graph-organized KG arms (kg, kg+confidence)
-  beat shared free-text memory.
-- **Test**: ladders above; if H0's noise warrants, raise to 10 rounds × 5 seeds
-  at 100 cycles or more seeds.
-- **Decision rule**: kg arms beat text-only on mean **and** ≥ 4/5 paired signs.
-- **Gate**: **pass** → structure is load-bearing → build the HippoRAG
-  mechanisms (synonymy edges + PPR retrieval, `kg-v2`), then **H1b**: kg-v2 >
-  text-only (the strong control), not just kg-v1. **fail** → the KG stays a
-  fact list at this scale; revisit structure work (or expand scale) before
-  proceeding.
+### H0-v2 — Sharing beats no-sharing where facts are actionable. *First hypothesis.*
+- **Claim**: in a dual-control environment with an actionability gradient
+  (τ² telecom), shared-kg arms outperform independent agents on task success
+  (pass^1), with paired tasks as the analysis unit.
+- **Test**: ladder on τ² telecom, paired by task seed, N sized for CI
+  exclusion of 0 (target ≥ 100 paired units/arm given the low variance).
+- **Decision rule**: kg arm's pass^1 higher than independent, sign
+  consistency across paired units, bootstrap CI of the median difference
+  excluding 0.
+- **Gate**: **pass** → H1. **fail** → trace-diagnose extraction/retrieval on
+  τ², fix, re-run. No new architecture before this passes.
+
+### H1-v2 — Semantic structure beats flat text (carried from v1).
+- **Claim**: at matched knowledge, graph-organized KG arms beat shared
+  free-text memory.
+- **Test**: same ladder, τ² telecom; scale up rounds/tasks if CI demands.
+- **Decision rule**: kg arms beat text-only on mean + paired signs.
+- **Gate**: **pass** → structure is load-bearing → build HippoRAG mechanisms
+  (synonymy edges + PPR, `kg-v2`), then **H1b**: kg-v2 > text-only.
+  **fail** → the KG stays a fact list at this scale; revisit structure work
+  before proceeding.
 
 ### H2 — Three-level memory (episodic / semantic / strategic) beats flat KG.
 - **Claim** (two-sided): (a) *utility* — separating aggregated local experience
@@ -105,50 +177,71 @@ change gears to a different hypothesis.
   equal utility (leveled memory is the privacy mechanism: raw episodic stays
   local, only consolidated knowledge is shared).
 - **Test**: design doc first (store policies, consolidation cadence, context
-  composition), then leveled-arm vs flat-KG-arm under the frozen protocol.
-- **Decision rule**: (a) leveled ≥ flat KG on orders/ep (mean + paired signs);
-  (b) leak audit / reconstruction (§6) strictly lower for the leveled arm.
+  composition), then leveled-arm vs flat-KG-arm under the registered protocol.
+- **Decision rule**: (a) leveled ≥ flat KG on primary metric (mean + paired
+  signs); (b) leak audit / reconstruction (§6) strictly lower for the leveled arm.
 - **Gate**: **pass** → H3. **fail** → the hierarchical claim dies; publish the
   negative, keep flat KG.
-- **Where it lands**: this is the main build of the term; not started until H0
-  and H1 are settled.
+- **Where it lands**: main build of the term; not started until H0-v2 and
+  H1-v2 are settled.
 
-### H3 — Confidence earns its keep under corruption.
-- **Claim**: confidence-aware fusion (B5) degrades less than plain kg (B4)
-  under noisy, contradictory, and stale facts (Exp 5).
-- **Test**: inject corrupt facts (targets respawn behind stale claims, wrong
-  affordances, unreliable source) into both kg arms; compare degradation.
-- **Decision rule**: B5's orders/ep drop < B4's drop, consistently across
-  seeds, at matched injected corruption.
+### H3-v2 — Confidence earns its keep under corruption *with an oracle*.
+- **Claim**: confidence-aware fusion (kg + confidence) degrades less than
+  plain kg under noisy, contradictory, and **stale** facts — now with a
+  ground-truth oracle to score degradation (τ²: stale account-side knowledge
+  vs changed device state, at controlled injection rates).
+- **Test**: inject corrupt facts (stale device-state claims, contradictions
+  between agent-side and user-side views, unreliable-source facts) into both
+  kg arms at matched rates; retrieval scored against the oracle.
+- **Decision rule**: confidence arm's retrieval-quality drop < plain arm's,
+  consistently, at matched corruption.
 - **Gate**: **pass** → confidence is operational. **fail** → confidence stays
-  neutral in clean runs and doesn't pay under noise → redesign or cut.
+  neutral in clean runs → redesign or cut.
+
+### H3-scale — KG growth mechanics (RQ-2's scale thread).
+- **Claim**: retrieval discrimination degrades as the KG grows, and
+  mechanisms (evidence counts, recency/belief decay, source reliability,
+  contradiction resolution) restore it at bounded cost.
+- **Test**: controlled growth curves (synthetic + live episodes) with oracle
+  scoring; measure PPR discrimination and latency as KG size grows; then
+  mechanism arms vs plain accumulate-everything.
+- **Decision rule**: mechanism arms retain oracle-scored retrieval quality
+  at graph sizes where the flat arm degrades, at acceptable communication cost.
+- **Gate**: informs `kg-v3` design (forgetting/consolidation policies).
 
 ### H4 — The privacy-utility frontier (mechanism TBD, later).
 - **Claim**: sharing policies trade utility against private-observation
   exposure; a frontier exists, and the leveled/privacy-aware policy sits on or
   near it.
 - **Test**: adversary (LLM) given only what an agent shared reconstructs the
-  agent's trajectory; accuracy (we hold ground truth in the sim). Sweep
-  policies {attributed episodic, anonymized episodic, consolidated only,
-  nothing} → plot orders/ep vs reconstruction accuracy.
+  agent's trajectory; accuracy (ground truth held in the sim). Sweep policies
+  {attributed episodic, anonymized episodic, consolidated only,
+  relevance-filtered (RQ-3), nothing} → plot primary metric vs reconstruction
+  accuracy.
 - **Gate**: informs §6 choice of the privacy mechanism.
 
-## 5. Step 0 — Instrumentation (no experimental conclusions yet)
+## 5. Step 0 — Instrumentation for the τ² registration (no experimental conclusions yet)
 
-Only after this is the protocol real:
+Only after this is the τ² protocol real:
 
-1. **Truncation metrics**: `run_episode`/`run_federation` record per-round
-   `truncated` and `orders_per_cycle_survived`, so survival separates from
-   earning (the collision lottery currently dominates orders/ep).
-2. **Machine-readable results**: `compare` writes
-   `outputs/results_<timestamp>.json` — arms × seeds × per-round metrics —
-   so analysis is scripted, not eyeballed from logs.
-3. **Leak audit (privacy measurement)**: per round, every shared item is
+1. **Harness adapter**: run τ² telecom episodes through the same
+   `AgentEnv`-style seam (agent-side tools, user-side tools) so the ladder
+   code is environment-agnostic.
+2. **Oracle-scored retrieval**: per decision, the retrieved facts are checked
+   against the DB/device ground truth — precision of injected knowledge is a
+   first-class metric (impossible in HeMAC).
+3. **Machine-readable results**: every run writes
+   `outputs/results_<timestamp>.json` — arms × paired tasks × per-task
+   metrics (pass^k, tool-call counts, dialogue length) — so analysis is
+   scripted, not eyeballed from logs.
+4. **Leak audit (privacy measurement)**: per round, every shared item is
    checked against the sharing client's raw transitions — no raw obs
    components, action values, or step-level traces may appear in shared
-   content. Logged per client per round; a violation fails loudly (research
-   surface, consistent with the no-silent-errors policy). This measures the
-   constraint while the mechanism is still TBD.
+   content. Logged per client per round; a violation fails loudly. This
+   measures the RQ-P constraint while the mechanism is still TBD.
+5. **Growth/contradiction hooks**: controlled triple-injection points and
+   KG-size telemetry (per-round entity/triple counts, registry growth) so
+   RQ-2 experiments can run without re-plumbing.
 
 ## 6. Privacy — Current Position (open thread)
 
@@ -179,15 +272,19 @@ any next step starts. Empty until H0.
 
 ## 8. Milestones
 
-1. **M0** Step-0 instrumentation (truncation metrics, results JSON, leak audit).
-2. **M1** Run H0 (full ladder, 5 seeds × 10 rounds); write Result note.
-   Decision gate → fix pipeline or proceed.
-3. **M2** Run H1; if structure pays, build synonymy edges + PPR (`kg-v2`);
+1. **M0'** τ² instrumentation per §5 (harness adapter, oracle-scored
+   retrieval, results dump, leak audit, growth hooks).
+2. **M1'** Register the τ² telecom frozen protocol; run H0-v2 (full ladder,
+   paired tasks); write Result note. Gate → fix or proceed.
+3. **M2'** Run H1-v2; if structure pays, build `kg-v2` (synonymy edges + PPR);
    run H1b. Write notes.
 4. **M3** H2 design doc (levels, consolidation, privacy-by-construction);
    approval → build → run H2.
-5. **M4** H3 corruption experiment (Exp 5).
+5. **M4** H3-v2 corruption/staleness experiments (oracle-scored) and
+   H3-scale growth curves (LBF or τ²).
 6. **M5** Privacy mechanism design → H4 frontier sweep.
+7. **M6** Cross-domain generalization check (τ² airline/retail, optional
+   Collab-Overcooked arm) for the task-agnostic claim (RQ-1).
 
 ## 9. Rules of Engagement
 
