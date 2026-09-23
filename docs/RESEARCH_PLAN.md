@@ -6,9 +6,10 @@ with the scientific method: one small, falsifiable hypothesis at a time, a
 frozen measurement protocol, pre-registered decision rules, and a written
 result note before any next step is built.
 
-Scope: the evidence portfolio is **multi-environment**. τ²-bench telecom
-(Environment B) is the primary evidence environment; HeMAC (Environment A) is
-retained only as a dynamics stress case (see §2b — the Sep-2026 ledger entry
+Scope: the evidence portfolio is **multi-environment**. The **heterogeneous
+AgentsNet extension** (Environment C) is the primary evidence environment;
+τ²-bench telecom (Environment B) follows later; HeMAC (Environment A) is
+retained as the dynamics stress case (see §2b — the Sep-2026 ledger entry
 records its kill as an evidence environment). Each environment registers its
 own frozen protocol before hosting hypotheses (§2).
 
@@ -53,9 +54,10 @@ sharpens the research into three operative questions:
 > facts**? Currently conflicts are confidence-averaged (blended, not
 > resolved); mechanisms in scope: recency weighting, source reliability,
 > evidence counts, belief decay, contradiction detection. Requires an
-> environment whose state *legitimately changes over time* with a
-> ground-truth oracle for retrieval scoring (HeMAC had none; τ²'s DB and
-> device simulator are exact oracles, and the state goes stale by design).
+> environment with a ground-truth oracle for retrieval scoring. AgentsNet
+> gives an exact oracle (the true graph) with state advancing every round
+> (sensor reports are naturally one round stale); τ² adds *organic*
+> staleness, where the DB/device state changes outside the agents' control.
 
 > **RQ-3 (relevance):** Which facts are relevant in the first place, and how
 > is retrieval restricted to them? Operative definition: **a fact is relevant
@@ -108,15 +110,21 @@ matters; (4) **tunable heterogeneity** so sharing-vs-no-sharing is controlled.
 
 | Environment | Heterogeneity source | Ground truth / oracle | Actionability gradient | Variance | Serves |
 |---|---|---|---|---|---|
-| **τ²-bench telecom** (primary) | Dual-control: agent-side DB/API tools vs user-side device tools — disjoint interfaces over one state | Exact: DB + device simulator; state changes over a conversation (staleness by design) | High: Sierra et al. show ~25-pt pass¹ drop in dual-control vs solo | Low (deterministic env; LLM sampling only; pass^k metric) | RQ-1, RQ-2, RQ-3 — all core |
+| **Heterogeneous AgentsNet** (primary) | **Role-partitioned nodes**: sensor / colorer / edge-owner / negotiator / voter / teller / relay — disjoint observation slices **and disjoint message schemas** per role | Exact: the true graph; state advances each round, so sensor reports are naturally stale by one round | High *by construction*: role partitioning makes any solution impossible without cross-role knowledge flow | Very low (deterministic; all-or-nothing network scoring; thousands of episodes cheap) | RQ-2, RQ-3 core (oracle-scored retrieval, counterfactual relevance at high N); RQ-1 (knowledge must cross role boundaries to matter) |
+| τ²-bench telecom (secondary, later) | Dual-control: agent-side DB/API tools vs user-side device tools — disjoint interfaces over one state | Exact: DB + device simulator; state changes over a conversation (organic staleness outside agents' control) | High: Sierra et al. show ~25-pt pass¹ drop in dual-control vs solo | Low (deterministic env; LLM sampling only; pass^k metric) | RQ-1 (grounded, task-grounded facts in a natural-language workflow), organic staleness flavor of RQ-2 |
 | τ² airline / retail | Same harness, different state structure + policies | Same oracle | High | Low | Cheap cross-domain test of the **task-agnostic** claim (RQ-1) |
 | **Collab-Overcooked** (Env A2) | Chef + assistant, asymmetric recipe/task knowledge | Layout + pot/ingredient state observable | Strategic facts load-bearing | Moderate (turn-based, deterministic transitions) | RQ-1 (strategic knowledge in an LLM-native setting) |
 | **Level-Based Foraging** (PettingZoo) | Heterogeneous foraging skill levels | Full-observability mode → exact oracle | Moderate: item access gated by capability | Very low (deterministic, discrete; thousands of episodes cheap) | RQ-2 at high N (growth curves, contradiction injection), RQ-3 counterfactual ablations |
 | **HeMAC** (stress case only) | Embodied roles, comm gated by building proximity | None for retrieval quality; stochastic respawns | **Measured: near zero** — the repo heuristic beats informed LLM arms (§7) | Very high (±140-class) | Dynamics stress case; smoke-testing harness mechanics only |
 
 Selection rule: an experiment's primary evidence comes from the environment
-whose checklist row fits the question; no environment is asked to answer a
-question it lacks the instrumentation for.
+whose checklist row fits the question. **AgentsNet-het is the primary**: it
+satisfies all four checklist items and is the only environment where
+knowledge sharing is *structurally load-bearing* (role partitioning makes
+cross-role fact flow necessary for any solution), with exact oracles and
+cheap mass N for the counterfactual measurements RQ-3 requires. τ²-telecom
+is the second binding (organic staleness + natural-language workflows) once
+the AgentsNet extension is built.
 
 Step 0 (§5) adds the truncation, results-dump, and privacy-audit
 instrumentation that makes these metrics real; until then the protocol is a
@@ -143,21 +151,25 @@ re-reun affected baselines, then retry the same hypothesis — never silently
 change gears to a different hypothesis.
 
 *Re-registered 2026-09 on the environment portfolio (§2b) after the HeMAC
-kill decision: the HeMAC protocol cannot resolve effects (RQ-1..3 lacked
-oracle/actionability there); hypotheses below bind to τ²-bench telecom unless
-stated otherwise. The τ² frozen protocol is registered before H0-v2 runs.*
+kill decision. Primary binding: the **heterogeneous AgentsNet extension**
+(§2b) — role-partitioned nodes with disjoint observation slices and message
+schemas; the published benchmark is homogeneous, so the extension (and its
+frozen protocol) is designed and registered before H0-v2 runs. τ²-telecom
+binding follows (organic staleness + natural-language workflows).*
 
 ### H0-v2 — Sharing beats no-sharing where facts are actionable. *First hypothesis.*
-- **Claim**: in a dual-control environment with an actionability gradient
-  (τ² telecom), shared-kg arms outperform independent agents on task success
-  (pass^1), with paired tasks as the analysis unit.
-- **Test**: ladder on τ² telecom, paired by task seed, N sized for CI
-  exclusion of 0 (target ≥ 100 paired units/arm given the low variance).
-- **Decision rule**: kg arm's pass^1 higher than independent, sign
-  consistency across paired units, bootstrap CI of the median difference
+- **Claim**: in an information-partitioned agent network (heterogeneous
+  AgentsNet, role-partitioned nodes), shared-kg arms outperform independent
+  agents on network-level task success (all-or-nothing correctness), with
+  paired graph/task seeds as the analysis unit.
+- **Test**: ladder on the AgentsNet-het extension (sensor/actuator role
+  partitioning), paired by graph seed, N sized for CI exclusion of 0
+  (deterministic rounds → thousands of paired units are cheap).
+- **Decision rule**: kg arm's network success rate higher than independent,
+  sign consistency across paired units, bootstrap CI of the difference
   excluding 0.
-- **Gate**: **pass** → H1. **fail** → trace-diagnose extraction/retrieval on
-  τ², fix, re-run. No new architecture before this passes.
+- **Gate**: **pass** → H1. **fail** → trace-diagnose extraction/retrieval,
+  fix, re-run. No new architecture before this passes.
 
 ### H1-v2 — Semantic structure beats flat text (carried from v1).
 - **Claim**: at matched knowledge, graph-organized KG arms beat shared
@@ -220,28 +232,31 @@ stated otherwise. The τ² frozen protocol is registered before H0-v2 runs.*
   accuracy.
 - **Gate**: informs §6 choice of the privacy mechanism.
 
-## 5. Step 0 — Instrumentation for the τ² registration (no experimental conclusions yet)
+## 5. Step 0 — AgentsNet-het instrumentation (no experimental conclusions yet)
 
-Only after this is the τ² protocol real:
+Only after this is the extension real:
 
-1. **Harness adapter**: run τ² telecom episodes through the same
-   `AgentEnv`-style seam (agent-side tools, user-side tools) so the ladder
-   code is environment-agnostic.
-2. **Oracle-scored retrieval**: per decision, the retrieved facts are checked
-   against the DB/device ground truth — precision of injected knowledge is a
-   first-class metric (impossible in HeMAC).
-3. **Machine-readable results**: every run writes
-   `outputs/results_<timestamp>.json` — arms × paired tasks × per-task
-   metrics (pass^k, tool-call counts, dialogue length) — so analysis is
-   scripted, not eyeballed from logs.
-4. **Leak audit (privacy measurement)**: per round, every shared item is
-   checked against the sharing client's raw transitions — no raw obs
-   components, action values, or step-level traces may appear in shared
-   content. Logged per client per round; a violation fails loudly. This
-   measures the RQ-P constraint while the mechanism is still TBD.
-5. **Growth/contradiction hooks**: controlled triple-injection points and
-   KG-size telemetry (per-round entity/triple counts, registry growth) so
-   RQ-2 experiments can run without re-plumbing.
+1. **Heterogeneous harness extension**: role partitioning over the AgentsNet
+   node graph (sensor / actuator / relay types), per-role observation slices
+   and disjoint JSON message schemas, validated against the vanilla
+   homogeneous benchmark (the extension must not break the published task
+   semantics).
+2. **Oracle-scored retrieval**: per round, every injected fact is checked
+   against the true graph state — precision of injected knowledge is a
+   first-class metric; staleness = facts lagging the round by ≥1.
+3. **Counterfactual relevance hooks**: re-decide with/without a given
+   injected fact under a frozen policy; record Δdecision per fact (RQ-3).
+4. **Machine-readable results**: every run writes
+   `outputs/results_<timestamp>.json` — arms × paired graphs × per-round
+   metrics (network success, message volume, KG size/registry growth) —
+   so analysis is scripted, not eyeballed from logs.
+5. **Leak audit (privacy measurement)**: per round, every shared item is
+   checked against the sharing client's raw local view — no raw neighbor
+   observations or message transcripts may appear in shared content.
+   Logged per client per round; a violation fails loudly.
+6. **Growth/contradiction hooks**: controlled message-corruption and loss
+   injection at chosen rates, plus KG-size telemetry, for RQ-2 without
+   re-plumbing.
 
 ## 6. Privacy — Current Position (open thread)
 
@@ -272,18 +287,21 @@ any next step starts. Empty until H0.
 
 ## 8. Milestones
 
-1. **M0'** τ² instrumentation per §5 (harness adapter, oracle-scored
-   retrieval, results dump, leak audit, growth hooks).
-2. **M1'** Register the τ² telecom frozen protocol; run H0-v2 (full ladder,
-   paired tasks); write Result note. Gate → fix or proceed.
+1. **M0-het** Heterogeneous AgentsNet extension + instrumentation per §5
+   (role partitioning, oracle scoring, counterfactual hooks, corruption
+   injection, leak audit).
+2. **M1-het** Register the AgentsNet-het frozen protocol; run H0-v2 (full
+   ladder, paired graphs); write Result note. Gate → fix or proceed.
 3. **M2'** Run H1-v2; if structure pays, build `kg-v2` (synonymy edges + PPR);
    run H1b. Write notes.
 4. **M3** H2 design doc (levels, consolidation, privacy-by-construction);
    approval → build → run H2.
-5. **M4** H3-v2 corruption/staleness experiments (oracle-scored) and
-   H3-scale growth curves (LBF or τ²).
+5. **M4** H3-v2 corruption/staleness (AgentsNet-het message corruption +
+   τ² organic staleness) and H3-scale growth curves (AgentsNet-het or LBF).
 6. **M5** Privacy mechanism design → H4 frontier sweep.
-7. **M6** Cross-domain generalization check (τ² airline/retail, optional
+7. **M6'** Register the τ² telecom protocol; port the ladder (M0'/M1' shape)
+   — cross-environment replication of H0-v2/H1-v2.
+8. **M7** Cross-domain generalization (τ² airline/retail, optional
    Collab-Overcooked arm) for the task-agnostic claim (RQ-1).
 
 ## 9. Rules of Engagement

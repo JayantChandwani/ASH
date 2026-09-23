@@ -44,9 +44,24 @@ Sub-questions (fold in the original RQs):
 
 ## Environments
 
-Two fundamentally different settings share ONE semantic collaboration architecture; only the execution mechanism changes.
+Three settings share ONE semantic collaboration architecture; only the execution mechanism changes. The evidence-environment portfolio and selection rules live in `docs/RESEARCH_PLAN.md` §2b (updated 2026-09).
 
-### Environment A — Embodied sequential execution (HeMAC, primary)
+### Environment C — Networked coordination (heterogeneous AgentsNet, primary)
+
+Role-partitioned agents on the AgentsNet graph tasks (sensor / colorer /
+edge-owner / negotiator / voter / teller / relay): disjoint observation
+slices **and** disjoint message schemas per role; neighbor-only
+communication; all-or-nothing network scoring with an exact oracle. Role
+partitioning makes cross-role knowledge sharing necessary for any solution —
+the KG is the bridge by construction. Built as an extension of AgentsNet
+(Grötschla et al., arXiv 2507.08616); the published benchmark is homogeneous
+— the extension is ours (plan M0-het).
+
+### Environment A — Embodied sequential execution (HeMAC; dynamics stress case)
+
+Retained for dynamics stress-testing and harness smoke checks; demoted as an
+evidence environment by the Sep-2026 ledger decision (no actionability
+gradient — the repo heuristic beats informed LLM arms; no retrieval oracle).
 
 Actual prototype roles, each with its own action space:
 
@@ -58,12 +73,14 @@ Actual prototype roles, each with its own action space:
 
 Cross-role causality: observer detection → drone goal; drone routing → battery drain; provisioner charging → drone endurance.
 
-### Environment B — LLM planning / tool use (planned)
+### Environment B — LLM planning / tool use (later, second binding)
 
 Candidates (replacing the original disaster-response sketch, kept as fallback):
-- **tau2-bench telecom (dual-control), adapted**: two LLM agents with disjoint tool
+- **tau2-bench telecom (dual-control)**: two LLM agents with disjoint tool
   interfaces (agent-side account/DB tools vs user-side device tools) coordinating
   through the KG — the benchmark's dual-control split *is* our heterogeneous premise.
+  Organic staleness (DB/device state changes outside agent control) gives the
+  τ² flavor of RQ-2; bound after the AgentsNet-het line is established.
 - **Collab-Overcooked** (Env A2, simulated axis): chef+assistant, resource isolation
   + asymmetric task knowledge — strategic knowledge sharing is load-bearing there.
 
@@ -141,7 +158,7 @@ Two ablation axes (see "Ablation Study Design" in the implementation plan):
 - [ ] Confidence mechanisms in scope: source reliability, stale-fact detection, temporal decay — which first?
 - [ ] KG completion in scope? (deferred so far)
 - [ ] Privacy formalism beyond "no raw data leaves the client"? **Active** — see `docs/RESEARCH_PLAN.md` §6 (mechanism/threat model TBD; leak audit measures compliance from Step 0).
-- [ ] Environment B: exact task/eval design for the tool-use setting.
+- [x] Environment strategy: AgentsNet-het primary (Environment C), τ²-telecom second binding (Environment B), HeMAC stress case (see RESEARCH_PLAN §2b + ledger)
 
 ## Conventions
 
