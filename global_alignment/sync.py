@@ -14,25 +14,24 @@ import torch.nn.functional as F
 
 from global_alignment.beliefs import BeliefStore
 from global_alignment.concepts import ConceptTable
-from global_alignment.model import (EntityEncoder, RelationScorer, tokens_of,
-                                    loss_unif)
+from global_alignment.model import EntityEncoder, RelationScorer, tokens_of
 from global_alignment.relations import RELATIONS, Relation, Relation
 
 
 class GlobalFrame:
     """Server-side: anonymous concept table + relation scorer + beliefs."""
 
-    def __init__(self, k: int = 64, d: int = 32, fusion: str = "truth"):
+    def __init__(self, k: int = 64, d: int = 32):
         self.concepts = ConceptTable(k=k, d=d, seed=0)
         self.scorer = RelationScorer(d=d, n_relations=len(RELATIONS))
-        self.beliefs = BeliefStore(policy=fusion)
+        self.beliefs = BeliefStore()
         self.d = d
 
-    def ingest(self, mapped: list[tuple[int, str, int, str, float]]) -> None:
-        """Mapped triples: (concept_s_idx, relation_class, concept_o, source,
-        confidence) — the only thing that leaves a client."""
-        for s, r, o, source, conf in mapped:
-            self.beliefs.add(s, r, o, source, conf)
+    def ingest(self, mapped: list[tuple[int, str, int, str]]) -> None:
+        """Mapped triples: (concept_s_idx, relation_class, concept_o, source)
+        — the only thing that leaves a client."""
+        for s, r, o, source in mapped:
+            self.beliefs.add(s, r, o, source)
 
     def refit(self, epochs: int = 30, lr: float = 1e-2) -> float:
         """M-step: re-fit the scorer on the belief-fused stream; nudge the
@@ -64,13 +63,13 @@ class GlobalFrame:
         """RQ-3 retrieval: facts around a concept, ranked by scorer fit."""
         g = self.concepts.get(concept)
         scores = []
-        for (s, r), (o, conf) in self.beliefs.fuse().items():
+        for (s, r), (o, agreement) in self.beliefs.fuse().items():
             if s == concept:
                 logits = self.scorer(g.unsqueeze(0),
                                      self.concepts.get(o).unsqueeze(0))
                 fit = float(torch.softmax(logits, -1)[0,
                                 RELATIONS.index(Relation(r))])
-                scores.append((o, fit * conf))
+                scores.append((o, fit * agreement))
         return sorted(scores, key=lambda kv: -kv[1])[:top_k]
 
 
@@ -111,8 +110,8 @@ def demo():
 
     placements = {"A": [("low_battery", c0)],
                   "B": [("low_power", c0)]}
-    mapped_a = [(c0, "ASSOCIATED_WITH", c0, "A", 0.9)]
-    mapped_b = [(c0, "CAUSES", c0, "B", 0.9)]
+    mapped_a = [(c0, "ASSOCIATED_WITH", c0, "A")]
+    mapped_b = [(c0, "CAUSES", c0, "B")]
 
     for client, pairs in placements.items():
         first, last = mappers[client].fit(pairs, frame, epochs=20)

@@ -1,14 +1,14 @@
-"""The alignment model: entity encoder fθ + relation scorer
-(docs/kg_v3_design.md §3).
+"""kg-v3 alignment model — FIRST DRAFT (simplified per review).
 
-fθ maps a local entity (name + context text) to a distribution over the
-K global concepts; the scorer reads assigned concept pairs and predicts
-the relation class. Four losses: entity contrastive/CE, pooled relational
-consistency, anti-collapse uniformity, entropy annealing.
+Only two losses, as designed:
+  L_entity   : local entity → correct global concept (anchors / pseudo-pairs)
+  L_relation : pooled relational consistency P(r | q_s, q_o)
+
+Deferred to later drafts: anti-collapse uniformity, entropy annealing,
+confidence weighting (confidence currently adds no signal — same holds in
+FedE; revisit when H3-v2 fusion experiments need it).
 """
 from __future__ import annotations
-
-import math
 
 import torch
 import torch.nn.functional as F
@@ -42,7 +42,7 @@ class EntityEncoder(nn.Module):
 class RelationScorer(nn.Module):
     """P(r | concept_s, concept_o): MLP over concept-pair vectors."""
 
-    def __init__(self, d: int = 64, n_relations: int = len(RELATIONS)):
+    def __init__(self, d: int = 64, n_relations: int = 10):
         super().__init__()
         self.net = nn.Sequential(
             nn.Linear(2 * d, 64), nn.ReLU(), nn.Linear(64, n_relations))
@@ -57,74 +57,49 @@ def tokens_of(text: str, max_len: int = 16) -> torch.Tensor:
     return torch.tensor(ids + [0] * (max_len - len(ids))).unsqueeze(0)
 
 
-def loss_unif(vectors: torch.Tensor) -> torch.Tensor:
-    """Anti-collapse: encourage uniform spread of placed vectors (the FedE
-    mush lesson as an explicit term)."""
-    if vectors.size(0) < 2:
-        return vectors.new_tensor(0.0)
-    normed = F.normalize(vectors, dim=1)
-    sim = normed @ normed.T
-    off = sim[~torch.eye(sim.size(0), dtype=torch.bool)]
-    return off.mean()                                 # mean pairwise cos: lower = better
-
-
-def entropy_bonus(q: torch.Tensor, target_entropy: float = 0.5) -> torch.Tensor:
-    """Entropy annealing: round-0 assignments stay exploratory (add this),
-    then anneal target entropy toward ~0 as evidence accumulates."""
-    p = torch.softmax(q, dim=-1)
-    ent = -(p * torch.log(p + 1e-9)).sum(dim=-1).mean()
-    max_ent = math.log(q.size(-1))
-    return (max_ent - ent) / max_ent - target_entropy
-
-
 def demo():
-    """Tiny federation: two agents, different local names for the same
-    reality; joint training (L_entity anchors + L_relation) must map them
-    to the SAME concept and predict the relation."""
+    """Tiny federation: two agents, different local names, one reality.
+    ONLY L_entity + L_relation: both agents' low-battery concepts must map
+    to the same global row, and the scorer must predict the relation."""
     torch.manual_seed(0)
     from global_alignment.relations import Relation
 
-    enc_a, enc_b = EntityEncoder(k=8, d=16), EntityEncoder(k=8, d=16)
+    enc_a = EntityEncoder(k=8, d=16)
+    enc_b = EntityEncoder(k=8, d=16)
     scorer = RelationScorer(d=16, n_relations=10)
     G = torch.randn(8, 16)                             # concept table (server)
-    r_requires = RELATIONS.index(Relation.REQUIRES)
+    opt = torch.optim.Adam(list(enc_a.parameters()) + list(enc_b.parameters())
+                           + list(scorer.parameters()), lr=1e-2)
 
-    params = list(enc_a.parameters()) + list(enc_b.parameters()) \
-        + list(scorer.parameters())
-    opt = torch.optim.Adam(params, lr=1e-2)
-
-    def q_of(enc, name):
-        return enc(tokens_of(name))                    # [1, K] logits
-
-    first = None
+    triples = [                                        # mapped (attached) facts
+        ("low_battery", 0, "REQUIRES", 1, "A"),
+        ("low_battery", 0, "CAUSES", 2, "A"),
+        ("low_power", 0, "REQUIRES", 1, "B"),
+    ]
+    first = last = None
     for step in range(300):
         loss = 0.0
-        for name, concept_idx, rel_name, obj_c in (
-                ("low_battery", 0, "REQUIRES", 1),
-                ("low_battery", 0, "CAUSES", 2),
-                ("low_power", 0, "REQUIRES", 1)):
-            enc = enc_a if name == "low_battery" else enc_b
-            q = enc(tokens_of(name))                   # [1, K]
-            # entity loss: both agents must map their entity to C0
-            loss = loss + F.cross_entropy(q, torch.tensor([concept_idx]))
-            # relation loss: placed concept pair must predict the relation
-            g_s = q.softmax(-1) @ G
-            g_o = G[torch.tensor([obj_c])]
-            r_idx = RELATIONS.index(Relation(rel_name))
+        for subj, s_concept, rel, o_concept, client in triples:
+            enc = enc_a if client == "A" else enc_b
+            q = enc(tokens_of(subj))                   # [1, K]
+            g_s = q.softmax(-1) @ G                    # placed concept vector
+            g_o = G[o_concept].unsqueeze(0)
+            r_idx = RELATIONS.index(Relation(rel))
             loss = loss + F.cross_entropy(scorer(g_s, g_o),
                                           torch.tensor([r_idx]))
+            # L_entity: both agents' low-battery concept maps to C0
+            loss = loss + F.cross_entropy(q, torch.tensor([s_concept]))
         if step == 0:
             first = float(loss)
         opt.zero_grad(); loss.backward(); opt.step()
         last = float(loss)
 
-    # verify: both agents' entities map to the same concept (argmax)
-    qa = q_of(enc_a, "low_battery").argmax(-1).item()
-    qb = q_of(enc_b, "low_power").argmax(-1).item()
+    qa = enc_a(tokens_of("low_battery")).argmax(-1).item()
+    qb = enc_b(tokens_of("low_power")).argmax(-1).item()
     assert qa == qb == 0, (qa, qb)
     assert last < first, (first, last)
-    print(f"model demo ok: joint loss {first:.3f} -> {last:.3f}; "
-          f"low_battery -> C{qa}, low_power -> C{qb} (agreement)")
+    print(f"model demo ok (L_entity + L_relation only): "
+          f"{first:.3f} -> {last:.3f}; low_battery -> C{qa} = low_power -> C{qb}")
 
 
 if __name__ == "__main__":
