@@ -6,6 +6,7 @@ never in the same group; score = valid answers x fraction of properly
 
 Heterogeneous roles: SENSOR agents report; COMMITTER agents decide colors
 for themselves and their adjacent sensor cluster (grounded in reports).
+Episode running lives in ``ash/agentsnet/runner.py``.
 """
 from __future__ import annotations
 
@@ -82,14 +83,11 @@ class ColoringEnv(HeteroGraphEnv):
 
 
 def run_episode(cfg: EnvConfig) -> dict:
-    env = ColoringEnv(cfg)
-    env.run()
-    answers = env.collect_answers()
-    return {"answers": answers, "score": env.score(answers),
-            "fallbacks": env.fallbacks, "parse_failures": env.parse_failures}
+    from ash.agentsnet.runner import run_episode as _runner
+    return _runner(cfg)
 
 
 if __name__ == "__main__":
     import json
-    result = run_episode(EnvConfig())
-    print(json.dumps(result, indent=1)[:600])
+    from ash.agentsnet.runner import main as _main
+    _main()
