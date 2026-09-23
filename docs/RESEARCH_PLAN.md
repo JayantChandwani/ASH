@@ -198,6 +198,8 @@ binding follows (organic staleness + natural-language workflows).*
   H1-v2 are settled.
 
 ### H3-v2 — Confidence earns its keep under corruption *with an oracle*.
+*Design doc: `docs/kg_v3_design.md` (2026-09-23) — the evolving-KG /
+consensus-alignment design this hypothesis's mechanisms live in.*
 - **Claim**: confidence-aware fusion (kg + confidence) degrades less than
   plain kg under noisy, contradictory, and **stale** facts — now with a
   ground-truth oracle to score degradation (τ²: stale account-side knowledge
