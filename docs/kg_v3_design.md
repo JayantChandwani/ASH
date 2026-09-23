@@ -75,11 +75,11 @@ The two stages alternate (E/M): soft assignments are the E-step; refitting
 `G` + scorer on the fused stream is the M-step. Alignment is not a separate
 stage — it *is* the coupled optimisation.
 
-## 1. Global relation set (v1 proposal)
+## 1. Global relation set (final, v1)
 
 Fixed, closed, environment-agnostic; relations are the scorer's class list
-(protocol constants — never learned, never moved). Base set (proposed
-2026-09-23):
+(protocol constants — never learned, never moved). **Final set — decided
+2026-09-23, no extensions:**
 
 ```
 CAUSES  PREVENTS
@@ -96,32 +96,39 @@ Kind mapping (Axis-2 taxonomy, predicate→kind):
 | REQUIRES, DEPENDS_ON, ENABLES, PART_OF | environmental | task structure, affordances |
 | CAUSES, PREVENTS | environmental / strategic | world dynamics; how-to consequences |
 | RECOMMENDS, AVOIDS | strategic | the shared-lexicon verbs (already federated in kg-v2) |
-| ASSOCIATED_WITH | generic | fallback co-occurrence; episodic anchors |
+| ASSOCIATED_WITH | generic | the copula: co-occurrence, episodic anchors |
 | CONFLICTS_WITH | meta | first-class contradiction assertion between *claims* |
 
-**Gap analysis against current HeMAC extractors** (predicates emitted today:
-`detects, located_in, charge, near/at/far, sees_obstacle, can_go, heading,
-carries`): the base set has no home for **episodic instance facts** —
-detections, positions, states. Proposed v1 additions (open decision):
+**Mapping the current extractors into the 10 (states-as-entities).** With
+no state/location/episodic relations, the semantic richness that used to
+live in predicates moves into the *entity layer* — states are concepts:
 
-```
-OBSERVED  (episodic: X observed Y at round t)       ← historical workhorse
-LOCATED_IN  (zone/state membership)
-HAS_STATE  (value/state assertion: drone_0 HAS_STATE low_battery)
-NEAR       (metric proximity, replaces near/at/far)
-```
+| old HeMAC predicate | kg-v3 encoding |
+|---|---|
+| `located_in` (target, zone_2_2) | `(target, PART_OF, zone_2_2)` |
+| `charge` (drone_0, half) | state-as-concept: `(drone_0, ASSOCIATED_WITH, low_battery)` — and strategic edges attach to it: `(low_battery, REQUIRES, return_to_base)` |
+| `heading` (target, north) | `(target, ASSOCIATED_WITH, heading_north)` |
+| `detects` (observer_0, target) | `(observer_0, ASSOCIATED_WITH, target)` — episodic-ness lives in the belief store's round-stamped evidence, not the relation name |
+| `near`/`at`/`far` | `(X, ASSOCIATED_WITH, Y)` with confidence carrying the distance gradation |
+| `can_go` (road, east) | `(road_segment, ENABLES, go_east)` |
+| `carries` | `(drone_0, ASSOCIATED_WITH, carrying_target)` |
+| `recommends`/`avoids`/`requires_first` | `RECOMMENDS`/`AVOIDS`/`REQUIRES` (unchanged) |
 
-Mapping: `charge → HAS_STATE`, `located_in → LOCATED_IN`, `heading →
-HAS_STATE(north)` or an episodic OBSERVED, `detects → OBSERVED`,
-`can_go → ENABLES`, `carries → HAS_STATE`, `near/at/far → NEAR ( coarse)`.
-**Open decision**: accept the 14-relation set, or keep the 10 and map
-episodic facts to OBSERVED/ASSOCIATED_WITH only (loses state semantics).
-Leaning: adopt the 4 additions — episodic facts are the KG's raw material
-and RQ-2's staleness experiments need them.
+Consequences to note: (a) the belief store carries the temporal dimension
+(every claim is round-stamped) — the relation names can afford to be
+timeless; (b) `ASSOCIATED_WITH` is the copula and will be the
+highest-frequency class — the scorer must handle class imbalance; (c)
+concept-minting pressure increases (states-as-entities grow the table
+faster), which strengthens the minting/splitting policy requirements
+(§2).
 
 ## 2. Concept table (K, minting, splitting)
 
 - Over-parameterised start: K rows, most unoccupied (e.g. K = 128 at d = 64).
+  **Note**: states-as-entities (§1) raise minting pressure — the table
+  grows with every distinct state a client names, so the minting policy
+  and occupancy telemetry are not optional polish here; they are
+  load-bearing for the growth experiments (H3-scale).
 - **Minting**: an entity whose best-row fit is above the assignment bar but
   whose row is unoccupied claims the row (new concept).
 - **Occupancy telemetry**: rows with no attached evidence for R rounds are
