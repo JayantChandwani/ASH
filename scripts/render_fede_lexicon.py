@@ -18,9 +18,9 @@ from PIL import Image
 
 from ash.hemac.env import HemacConfig, apply_positions, make_env
 from ash.hemac.extractor import RuleExtractor
-from fede.client import FedClient
-from fede.server import FedServer
-from fede.simulation import run_round
+from ash.fede.client import FedClient
+from ash.fede.server import FedServer
+from ash.fede.simulation import run_round
 from ash.knowledge import KnowledgeGraph, _nomic
 from ash.hemac.runner import ROLES, _pois, run_episode
 from ash.hemac.strategy import StrategyExtractor

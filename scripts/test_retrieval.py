@@ -12,9 +12,9 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 from ash.hemac.agent import Agent
 from ash.hemac.env import HemacConfig, make_env
 from ash.hemac.extractor import RuleExtractor
-from fede.server import FedServer
-from fede.simulation import run_round
-from fede.client import FedClient
+from ash.fede.server import FedServer
+from ash.fede.simulation import run_round
+from ash.fede.client import FedClient
 from ash.knowledge import KnowledgeGraph, _nomic
 
 cfg = HemacConfig(

@@ -5,8 +5,8 @@ Run ``python -m fede.simulation`` for the self-check.
 """
 from __future__ import annotations
 
-from fede.client import FedClient
-from fede.server import FedServer
+from ash.fede.client import FedClient
+from ash.fede.server import FedServer
 from ash.knowledge import KnowledgeGraph
 
 

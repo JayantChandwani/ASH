@@ -18,8 +18,8 @@ import numpy as np
 import torch
 
 from ash.hemac.extractor import RuleExtractor
-from fede.client import FedClient
-from fede.server import FedServer
+from ash.fede.client import FedClient
+from ash.fede.server import FedServer
 from ash.knowledge import KnowledgeGraph
 
 torch.manual_seed(0)
