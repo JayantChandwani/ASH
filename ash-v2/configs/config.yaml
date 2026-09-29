@@ -1,0 +1,16 @@
+# Primary config: the simulation knobs live here; methods and datasets
+# arrive as config groups in later phases (dataset: ..., method: ...).
+defaults:
+  - base_config
+  - _self_
+
+simulation:
+  global_rounds: 10
+  local_epochs: 5
+  seed: 0
+
+hydra:
+  run:
+    dir: "outputs/v2/${now:%Y-%m-%d_%H-%M-%S}"
+  job:
+    chdir: false

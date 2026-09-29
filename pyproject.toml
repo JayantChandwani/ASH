@@ -11,6 +11,9 @@ dependencies = [
     "numpy>=1.26",
     "torch==2.13.0",
     "pygame==2.6.1",       # hemac pin
+    "hydra-core==1.3.7",
+    "litellm==1.82.6",
+    "sentence-transformers==6.1.0",
     "simple-parsing==0.1.9",
     "vllm==0.29.0",
     # HeMAC env, installed editable:  uv pip install -e ~/opt/hemac

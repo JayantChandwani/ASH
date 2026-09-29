@@ -2,13 +2,19 @@
 
 The server never sees a triple or a relation — only latent vectors aligned by
 exact concept string (FedE, IJCKG 2021).
+
+Implements ``ash.fl.server.FLServer`` (``aggregate``/``broadcast``).
+``register`` and the strategic-lexicon second channel are FedE-specific and
+stay here, outside the generic interface.
 """
 from __future__ import annotations
 
 import torch
 
+from ash.fl.server import FLServer
 
-class FedServer:
+
+class FedServer(FLServer):
     """Global concept registry + entity table (+ optional strategic lexicon).
 
     Stores no triples. Relations never leave clients except the fixed
