@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-16
 **Status:** Environment A (HeMAC) paused. Decision: move to Collab-Overcooked (Env A2).
-**Context:** v2 pure-FedE stack (`docs/FEDE_PLAN.md`) with the HeMAC adapter.
+**Context:** v2 pure-FedE stack with the HeMAC adapter.
 
 ---
 

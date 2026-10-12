@@ -1,6 +1,0 @@
-{
-  "provider": "vllm",
-  "base_url": "http://localhost:8100/v1",
-  "model": "Qwen/Qwen2.5-7B-Instruct",
-  "timeout_s": 120
-}

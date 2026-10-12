@@ -6,6 +6,10 @@ build/
 dist/
 .pytest_cache/
 .venv/
+.env
+.env.local
+*.env
+!.env.example
 tensorboard_logs/
 *.zip
 *.log
@@ -13,4 +17,5 @@ tensorboard_logs/
 .ropeproject/
 outputs/
 CLAUDE.local.md
+AGENTS.md
 *.gif

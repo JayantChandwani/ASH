@@ -1,14 +1,3 @@
-"""LLM agents for HeMAC: role-bound action menu + mission brief + LLM decision.
-
-One ``Agent`` per env agent. The LLM picks a *semantic* action ("fly_toward_goal");
-the agent layer translates it to the role's numeric action (e.g. a thrust vector
-computed from the drone's own observation). On LLM failure: fallback policy.
-
-Typed output: every decision call sends a per-role JSON schema (action enum =
-the role's menu) so the backend constrains decoding — invalid actions are
-impossible, not merely unlikely. Serving backend (ollama/vllm) comes from the
-global config via ``ash.llm_providers``.
-"""
 from __future__ import annotations
 
 import json
@@ -16,9 +5,6 @@ import json
 from ash.hemac.extractor import fields
 from ash.llm_providers import chat as provider_chat, load_config
 
-# Verified against hemac source. Drone is continuous [vx, vy, recharge]:
-# vx>0 east, vy>0 north; recharge>0 drains/hovers while trying to charge
-# (works within charging_distance of base or any provisioner).
 MENUS = {
     "observer": {"turn_right": 0, "turn_left": 1, "go_straight": 2},
     "provisioner": {"stay": 0, "go_east": 1, "go_north": 2, "go_west": 3, "go_south": 4},
@@ -41,11 +27,6 @@ TEAM = "Targets move and respawn; reported positions may be stale."
 
 
 def describe(role: str, f: dict, info: dict | None = None) -> str:
-    """Labeled obs fields -> short English situation report for the LLM.
-
-    Decision-first and honest: clipped/missing offsets are reported as stale
-    or unknown, obstacle clearances as numbers, pickup events as instructions.
-    """
     if role == "observer":
         seen = (f"TARGET at ({f['target_x']:.0f}, {f['target_y']:.0f})."
                 if f["target_detected"] else "No target in view.")
@@ -72,25 +53,18 @@ def describe(role: str, f: dict, info: dict | None = None) -> str:
         carrying = " Just picked up a target — RETURN TO BASE." if (info or {}).get("success") else ""
         return (f"Bat {f['charge_frac']:.0%}. {target}{carrying} "
                 f"{base} {obstacles}")
-    # provisioner
     return (f"Drone {f['drone_dx']:+.0f},{f['drone_dy']:+.0f} rel. "
             f"Reported target ({f['target_x']:.0f},{f['target_y']:.0f}) (stale). "
             f"Open roads: {', '.join(f['open_directions']) or 'none'}.")
 
 
 def action_schema(menu) -> dict:
-    """Per-role decision schema: `action` is enum-constrained to the menu.
-
-    Action-only (no reasoning field): the reply is ~10 tokens, so decisions
-    are fast; the strategy lives in the system prompt.
-    """
     return {"type": "object",
             "properties": {"action": {"type": "string", "enum": list(menu)}},
             "required": ["action"]}
 
 
 class Agent:
-    """One LLM-driven agent in the HeMAC world."""
 
     def __init__(self, name: str, model: str | None = None, chat_fn=provider_chat,
                  temperature: float = 0.6, typed: bool = True):
@@ -100,7 +74,6 @@ class Agent:
         self.chat_fn = chat_fn
         self.temperature = temperature
         self.typed = typed
-        # typed=False: no schema -> free-text replies parsed heuristically
         self.schema = action_schema(MENUS[self.role]) if typed else None
         self.menu = MENUS[self.role]
         self.fallbacks = 0                 # count of decisions the LLM failed to make
@@ -110,15 +83,6 @@ class Agent:
             + "\n".join(f"- {a}" for a in self.menu))
 
     def step_menu(self, f: dict) -> list:
-        """Per-decision action menu: only actions that make sense right now.
-
-        drone: 'fly_toward_goal' offered only when a real target offset exists
-        (exactly zero means no target was ever communicated). provisioner:
-        only directions the road network currently allows (HeMAC ignores
-        closed directions, but asking for them wastes the decision).
-        Collision guard: a thrust direction that would reduce an obstacle
-        clearance below ~30 px (3 steps of travel) is excluded outright.
-        """
         if self.role == "drone":
             menu = ["hover", "charge"]
             if not self._into_tight(f["goal_dx"], f["goal_dy"], f) \
@@ -135,7 +99,6 @@ class Agent:
         return list(self.menu)
 
     def _into_tight(self, dx: float, dy: float, f: dict) -> bool:
-        """True if moving along (dx, dy) would enter a tight quadrant."""
         o = f["obstacles"]
         if dx > 1 and o["right"] < 30: return True
         if dx < -1 and o["left"] < 30: return True
@@ -145,7 +108,6 @@ class Agent:
 
     def decide(self, obs, knowledge: str | None = None,
                info: dict | None = None) -> object:
-        """Observation (+ optional recalled knowledge) -> numeric action."""
         f = fields(self.role, obs)
         situation = describe(self.role, f, info)
         if knowledge:
@@ -177,7 +139,6 @@ class Agent:
         return self._numeric(act, f)
 
     def _numeric(self, act: str, f: dict) -> object:
-        """Semantic action -> env action (int, or drone thrust vector)."""
         if self.role == "drone":
             if act == "hover":
                 return [0.0, 0.0, 0.0]
@@ -190,8 +151,6 @@ class Agent:
 
 
 def demo():
-    """Self-check with a scripted LLM (no network): menu parsing, numeric
-    conversion, fallback on garbage."""
     import numpy as np
 
     scripted = iter(['{"action": "fly_toward_goal", "reason": "target is near"}',

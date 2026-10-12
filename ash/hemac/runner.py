@@ -1,12 +1,3 @@
-"""Episode and protocol runner: the composition point (FEDE_PLAN.md Step 5).
-
-Arms:
-  fede         -- server on: episode -> federated round (register/broadcast/train/aggregate)
-  independent  -- server off: identical episodes, local-only geometry (no transfer)
-
-Primary metric: orders per episode (targets found; HeMAC accumulates 10/found).
-Run via ``python -m ash.main --arm ...`` or import ``run_protocol``.
-"""
 from __future__ import annotations
 
 import json
@@ -36,12 +27,10 @@ def _pois(cfg: HemacConfig) -> list[tuple[str, float, float]]:
 
 
 def _zone(cfg: HemacConfig) -> int | None:
-    """Zone grid size: keep a 4x4 grid whatever the map size."""
     return (cfg.area_size[0] // 4 if cfg.area_size[0] % 4 == 0 else None) or None
 
 
 def _overlap(kgs: dict[str, KnowledgeGraph]) -> float:
-    """|entities shared by >=2 clients| / |union| (FEDE_PLAN §6 risk gate)."""
     counts: dict[str, int] = {}
     for kg in kgs.values():
         for e in set(kg.entities):
@@ -54,14 +43,6 @@ def _overlap(kgs: dict[str, KnowledgeGraph]) -> float:
 def run_episode(env, agents: dict, extractor: RuleExtractor,
                 kgs: dict[str, KnowledgeGraph],
                 strategy: StrategyExtractor | None = None) -> dict:
-    """One HeMAC episode; each agent acts via LLM with its role's recalled knowledge.
-
-    Orders are counted from ``global_reward`` *deltas*: HeMAC resets the
-    accumulator at the start of every cycle (HeMAC.py:435) and broadcasts it
-    to all agents, so the end-of-episode value only holds the last cycle.
-    ``strategy`` (optional): appends strategic triples extracted from the
-    acting client's own outcome transitions before they enter its KG.
-    """
     inner = env.unwrapped.env
     prev, orders, total_reward = 0.0, 0, 0.0
     for agent_name in env.agent_iter():
@@ -85,11 +66,6 @@ def run_episode(env, agents: dict, extractor: RuleExtractor,
 
 
 def _local_round(kgs: dict[str, KnowledgeGraph], epochs: int) -> dict[str, list[float]]:
-    """Independent-arm update: local-only geometry, no aggregation.
-
-    Registry covers own entities only; already-trained rows are preserved
-    when new entities append (same FedE machinery, minus the server).
-    """
     losses: dict[str, list[float]] = {}
     for role, kg in kgs.items():
         reg = {e: i for i, e in enumerate(kg.entities)}
@@ -110,15 +86,6 @@ def run_protocol(cfg: HemacConfig, arm: str = "fede", seeds: int = 5,
                  share_lexicon: bool = False, temperature: float = 0.6,
                  typed: bool = True, model: str | None = None,
                  embed_fn=_nomic) -> dict:
-    """seeds x rounds protocol; one episode per round; results -> JSON + stdout.
-
-    ``strategy_on``: extract strategic triples from own transitions (local).
-    ``share_lexicon``: additionally share the strategic verb rows (fede arm
-    only; independent has no server). ``temperature``: LLM sampling temp for
-    the agents. ``embed_fn``: entity-name embedder for synonymy edges
-    (default live nomic; None = offline, no synonymy edges).
-    Flags off -> bit-identical to the frozen protocol.
-    """
     assert arm in ("fede", "independent"), arm
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

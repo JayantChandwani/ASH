@@ -1,9 +1,8 @@
-# Prototype-grounded alignment — as built (ash-v2)
+# Prototype-grounded alignment — as built
 
 **Date:** 2026-09-30 · **Sources:** the code, not the design docs.
-Read together: `ash-v2/global_alignment/{concepts,client,server,relations,ppr}.py`,
-`ash-v2/{kg,retrieval}.py`, `experiments/syn_alignment.py`,
-`experiments/ash -> ../ash-v2` (import shim; run scripts from repo root).
+Read together: `ash/global_alignment/{concepts,client,server,relations,ppr}.py`,
+`ash/{kg,retrieval}.py`, `experiments/syn_alignment.py`.
 
 > **What this replaces.** The anonymous E/M loop (per-client trainable heads,
 > `concept_map`, soft-target `fit`/`distill`, agreement mining) collapsed on
@@ -65,6 +64,15 @@ Record: `prototype` (running-mean embedding), `mass` (member weight),
   move), `aliases[word] += 1`. Attachers never rename.
 - **Relabel:** when the prototype drifts farther than τ from `label_emb`,
   the most frequent alias takes over. Frequency is the vote; deterministic.
+- **Relational veto** (`server.py`: pass 2 of `aggregate`): a same-call mint
+  is re-examined against the *pre-round* matrices — support flows from
+  triples with already-grounded neighbors (`G[r][X, o]` as subject,
+  `G[r][s, X]` as object). If an existing slot wins with support ≥ κ
+  (default 0.3) *and* sits within `tau_wide` (default 2τ) semantically, the
+  mint is undone (`detach`: mass/aliases reversed, ghost slot reclaimed if
+  trailing) and the word folds into the winner instead. Relations propose,
+  distance disposes. Veto stays off until pre-round evidence ≥
+  `min_evidence` (default 2): round-0 structure is noise, not signal.
 - **Idempotency** (`server.py:44`): re-sent `(source, word)` pairs skip
   re-folding; re-sent `(source, s, r, o)` triples skip evidence/`G`. Static
   rounds change nothing (verified: slot mass stays 3.0 across rounds).
@@ -72,7 +80,7 @@ Record: `prototype` (running-mean embedding), `mass` (member weight),
 ## 5. Retrieval
 
 `server.labeled_triples()` renders grounded slot triples with slot labels;
-the result feeds the unchanged `PPRRetriever` over a `MemoryStore`
+the result feeds the unchanged `PPRRetriever` over a `KGStore`
 (`retrieval.py`, `ppr.py` — untouched by this redesign; the `KGStore` seam
 paid off). Slot ids ride along so clients can re-render locally.
 
@@ -88,13 +96,18 @@ concept (0.558) than `battery` (0.583) — unseparable by any threshold;
 `cell` (0.358 vs 0.535) replaces it.
 
 Loop: send → ground → broadcast → render → measure, 2 rounds (round 2
-tests idempotency), τ sweep:
+tests idempotency), τ sweep, plus a phased-join test: A+B establish the
+ontology in round 1; a newcomer speaking the orphaned synonym
+`accumulator` (0.583 from `battery`, nearer a foreign concept) joins in
+round 2. Pure distance mints it solo; the veto attaches it to `battery`
+(slots stay 4, aliases gain `accumulator`):
 
 | τ | slots | Hits@1 | MRR | consistency | purity | reading |
 |---|-------|--------|-----|-------------|--------|---------|
 | 0.3 | 5 | 0.917 | 0.958 | 0.833 | 1.000 | clean split (`objective` solo) |
 | 0.4 | 4 | 1.000 | 1.000 | 1.000 | 1.000 | exact: aliases, rendering, retrieval all correct |
 | 0.55 | 1 | 1.000* | 1.000* | 1.000* | 0.250 | full merge; starred metrics vacuous |
+| join | 4 | — | — | — | 1.000 | orphan rescued by veto (see above) |
 
 Calibrated window: every correct attach ≤0.368 apart, every must-separate
 pair ≥0.49 (`battery`–`drone` at 0.49 is the tight edge). At τ=0.4 the run
@@ -109,9 +122,10 @@ retrieval check passes including the token-less 3-hop fact
 
 ## 7. Limits and next steps
 
-1. **τ window is vocab+encoder-specific.** No clean window is guaranteed in
-   general — the standing case for relational attach scoring (semantic
-   distance + `G`-compatibility, gated on matrix maturity). Unbuilt.
+1. **Veto is one-directional.** It rescues over-splits (orphan → home via
+   relations). The reverse — splitting a semantic merge the relations
+   dispute (`battery`–`drone` at 0.49 currently lands correctly by τ luck,
+   not by referee) — is unbuilt and needs its own failing test.
 2. **No mid-run dynamics tested.** Mint-under-drift, relabel triggers,
    velocity decay, extractor-driven novelty — implemented, unexercised.
 3. **Scorer unevaluated.** It trains on prototype pairs; no test yet shows

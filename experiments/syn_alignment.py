@@ -5,7 +5,6 @@ broadcast -> clients render -> measure. Plus a tau sweep (split/merge
 behavior) and a retrieval check over labeled triples.
 
 Run from repo root:  conda run -n qmul python experiments/syn_alignment.py
-`import ash` resolves via experiments/ash -> ../ash-v2.
 """
 import json
 import urllib.request
@@ -14,7 +13,7 @@ import torch
 
 from ash.global_alignment import AlignmentClient, AlignmentServer
 from ash.global_alignment.ppr import PPRRetriever
-from ash.kg import MemoryStore
+from ash.kg import KGStore
 
 VOCAB = {
     "DRONE": ["drone", "quadcopter", "uav"],
@@ -58,7 +57,7 @@ def build_clients():
     clients = []
     for ci, cname in enumerate(CLIENTS):
         triples = [(VOCAB[s][ci], r, VOCAB[o][ci]) for s, r, o in REL_TRIPLES]
-        clients.append(AlignmentClient(cname, MemoryStore(triples), encode_fn))
+        clients.append(AlignmentClient(cname, KGStore(triples), encode_fn))
     return clients
 
 
@@ -105,7 +104,7 @@ def evaluate(server, tag):
 
 
 def retrieval_check(server):
-    store = MemoryStore(server.labeled_triples())
+    store = KGStore(server.labeled_triples())
     hits = PPRRetriever(store).retrieve(["drone"], k=8)
     keys = [h.key() for h in hits]
     assert set(keys[:2]) == {("drone", "REQUIRES", "battery"),
@@ -133,6 +132,26 @@ def main():
             b = clients[1]
             print("  B renders:", [b.render(i) for i in range(n)])
             retrieval_check(server)
+
+    # phased join: A+B establish the ontology; a newcomer speaking a rare
+    # synonym (accumulator: semantically orphaned) joins later. Pure distance
+    # would mint it solo; the relational veto should attach it to battery.
+    torch.manual_seed(0)
+    server = AlignmentServer(tau=0.4)
+    server.aggregate([c.send() for c in build_clients()[:2]])  # A+B
+    joiner_words = {"DRONE": "uav", "ROAD": "street", "TARGET": "objective",
+                    "BATTERY": "accumulator"}
+    triples = [(joiner_words[s], r, joiner_words[o]) for s, r, o in REL_TRIPLES]
+    joiner = AlignmentClient("J", KGStore(triples), encode_fn)
+    server.aggregate([joiner.send()])
+    n = len(server.concepts.slots)
+    bat = next(i for i, s in enumerate(server.concepts.slots)
+               if s.label == "battery")
+    assert n == 4, [server.concepts.render(i) for i in range(n)]
+    assert "accumulator" in server.concepts.slots[bat].aliases, \
+        server.concepts.render(bat)
+    print(f"[join] slots={n}, accumulator -> '{server.concepts.slots[bat].label}':",
+          server.concepts.render(bat))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ASH knowledge graph viewer</title>
+<style>
+  :root {
+    --bg: #14161a; --panel: #1b1e24; --line: #2c2f36; --text: #d8dbe2;
+    --muted: #8a8f99; --accent: #9ecbff;
+    --added: #7fd18a; --changed: #f0bd7f; --removed: #e69ba2;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font-family: monospace;
+         font-size: 13px; display: flex; flex-direction: column; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
+           padding: 8px 12px; background: var(--panel);
+           border-bottom: 1px solid var(--line); }
+  h1 { font-size: 15px; color: var(--accent); margin: 0 8px 0 0; }
+  .group { display: flex; align-items: center; gap: 6px; }
+  button, .file-button, select { background: #23262d; color: var(--text);
+        border: 1px solid #3a3f4a; padding: 4px 10px; border-radius: 4px;
+        font-family: monospace; font-size: 13px; cursor: pointer; }
+  button:hover, .file-button:hover { border-color: var(--accent); }
+  input[type=range] { width: 220px; }
+  label.option { display: flex; align-items: center; gap: 4px; color: var(--muted);
+                 cursor: pointer; }
+  #file-name, #round-label { color: var(--muted); }
+  #round-label { min-width: 150px; color: var(--text); }
+  #error { display: none; background: #3a1d22; color: var(--removed);
+           padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  main { flex: 1; display: flex; min-height: 0; }
+  #stage { flex: 1; position: relative; min-width: 0; }
+  svg { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  svg:active { cursor: grabbing; }
+  #empty-state { position: absolute; inset: 0; display: flex; align-items: center;
+                 justify-content: center; text-align: center; color: var(--muted);
+                 pointer-events: none; padding: 40px; line-height: 1.6; }
+  aside { width: 320px; background: var(--panel); border-left: 1px solid var(--line);
+          overflow-y: auto; padding: 12px; }
+  aside h2 { font-size: 13px; color: var(--accent); margin: 14px 0 6px; }
+  aside h2:first-child { margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 2px 0; vertical-align: top; }
+  td:first-child { color: var(--muted); padding-right: 10px; white-space: nowrap; }
+  .legend-row { display: flex; align-items: center; gap: 8px; padding: 2px 0;
+                cursor: pointer; }
+  .legend-row.hidden { opacity: 0.4; text-decoration: line-through; }
+  .swatch { width: 14px; height: 4px; border-radius: 2px; flex: none; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .count { margin-left: auto; color: var(--muted); }
+  .link { background: none; border: none; padding: 0; color: var(--accent);
+          text-decoration: underline; cursor: pointer; font-size: 13px; }
+  .incident { padding: 2px 0; }
+  .hint { color: var(--muted); line-height: 1.5; }
+  .added-text { color: var(--added); } .changed-text { color: var(--changed); }
+  .removed-text { color: var(--removed); }
+
+  .edge .line { fill: none; stroke-width: 1.8; }
+  .edge .halo { fill: none; stroke-width: 9; opacity: 0; }
+  .edge .hit { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }
+  .edge.added .halo { stroke: var(--added); opacity: 0.4; }
+  .edge.changed .halo { stroke: var(--changed); opacity: 0.4; }
+  .edge.removed .halo { stroke: var(--removed); opacity: 0.4; }
+  .edge.removed .line { stroke-dasharray: 6 5; opacity: 0.7; }
+  .edge-label { font-size: 10px; fill: var(--text); text-anchor: middle;
+                paint-order: stroke; stroke: var(--bg); stroke-width: 3px;
+                pointer-events: none; }
+  .hide-edge-labels .edge-label { display: none; }
+  .node { cursor: pointer; }
+  .node .body { stroke: #0d0e11; stroke-width: 1.5; }
+  .node .ring { fill: none; stroke-width: 3; opacity: 0; }
+  .node.added .ring { stroke: var(--added); opacity: 1; }
+  .node.changed .ring { stroke: var(--changed); opacity: 1; }
+  .node.removed .ring { stroke: var(--removed); opacity: 1; }
+  .node.removed .body, .node.empty-slot .body { stroke-dasharray: 3 3; opacity: 0.55; }
+  .node-label { font-size: 11px; fill: var(--text); pointer-events: none;
+                paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+  .has-selection .dim { opacity: 0.12; }
+  .node.pinned .body { stroke: var(--accent); stroke-width: 2.5; }
+  .node.selected .body { stroke: #fff; stroke-width: 3; }
+  .edge.selected .line { stroke-width: 3.2; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ASH knowledge graph viewer</h1>
+  <div class="group">
+    <label class="file-button">Choose log file<input id="file-input" type="file" hidden></label>
+    <span id="file-name">no file loaded</span>
+  </div>
+  <div class="group">
+    <button id="prev-round" title="previous round (left arrow)">&#9664;</button>
+    <input id="round-slider" type="range" min="0" max="0" value="0">
+    <button id="next-round" title="next round (right arrow)">&#9654;</button>
+    <span id="round-label"></span>
+  </div>
+  <div class="group">
+    <span>graph</span>
+    <select id="graph-select"></select>
+  </div>
+  <div class="group">
+    <label class="option"><input id="option-changes" type="checkbox" checked>highlight changes</label>
+    <label class="option"><input id="option-labels" type="checkbox" checked>edge labels</label>
+    <label class="option"><input id="option-isolated" type="checkbox">hide isolated nodes</label>
+    <button id="fit-button">Fit</button>
+  </div>
+</header>
+<div id="error"></div>
+<main>
+  <div id="stage">
+    <svg id="canvas">
+      <defs id="markers"></defs>
+      <g id="viewport"><g id="edge-layer"></g><g id="node-layer"></g></g>
+    </svg>
+    <div id="empty-state"></div>
+  </div>
+  <aside>
+    <h2>this round</h2>
+    <div id="summary" class="hint">Nothing loaded.</div>
+    <h2>relations</h2>
+    <div id="legend" class="hint">Click a relation to hide or show it.</div>
+    <h2>selection</h2>
+    <div id="details" class="hint"></div>
+  </aside>
+</main>
+<script>
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const RELATION_COLORS = ['#7aa2f7', '#f7768e', '#9ece6a', '#e0af68', '#bb9af7',
+                         '#7dcfff', '#ff9e64', '#73daca', '#f6c177', '#c0caf5'];
+const SOURCE_COLORS = ['#3b6ea8', '#a85b3b', '#4f8a5b', '#8a5b9a', '#a89a3b',
+                       '#3b9aa8', '#a83b6e', '#6e6e6e'];
+const NEUTRAL_NODE_COLOR = '#4a5163';
+const HIDDEN_NODE_KEYS = new Set(['id', 'label']);
+const MANY_EDGES = 120;
+const LAYOUT = { repulsion: 5000, springLength: 120, springStrength: 0.05,
+                 gravity: 0.015, damping: 0.78, cooling: 0.985, stopAt: 0.02 };
+
+const state = {
+  rounds: [],
+  roundIndex: 0,
+  graphName: null,
+  relationOrder: [],
+  sourceOrder: [],
+  options: { highlightChanges: true, hideIsolated: false },
+  hiddenRelations: new Set(),
+  selection: null,
+  positions: new Map(),
+  view: { x: 0, y: 0, scale: 1 },
+  scene: null,
+  alpha: 0,
+  animationFrame: null,
+};
+
+const el = id => document.getElementById(id);
+const canvas = el('canvas');
+let gesture = null;
+
+function h(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (name === 'class') node.className = value;
+    else if (name.startsWith('on')) node.addEventListener(name.slice(2), value);
+    else node.setAttribute(name, value);
+  }
+  node.append(...children);
+  return node;
+}
+
+function svgElement(tag, attributes = {}) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  return node;
+}
+
+function clamp(value, low, high) {
+  return Math.min(high, Math.max(low, value));
+}
+
+function showError(message) {
+  el('error').textContent = message;
+  el('error').style.display = 'block';
+}
+
+function hideError() {
+  el('error').style.display = 'none';
+}
+
+function parseLog(text) {
+  const rounds = [];
+  text.split('\n').forEach((line, index) => {
+    if (!line.trim()) return;
+    const where = `line ${index + 1}`;
+    let record;
+    try {
+      record = JSON.parse(line);
+    } catch (error) {
+      throw new Error(`${where} is not valid JSON`);
+    }
+    if (typeof record.round !== 'number' || !record.graphs || typeof record.graphs !== 'object') {
+      throw new Error(`${where} has no "round" and "graphs"`);
+    }
+    for (const [name, graph] of Object.entries(record.graphs)) {
+      if (!Array.isArray(graph.nodes) || !Array.isArray(graph.edges)) {
+        throw new Error(`${where}: graph "${name}" needs "nodes" and "edges" lists`);
+      }
+    }
+    rounds.push(record);
+  });
+  if (rounds.length === 0) throw new Error('the file has no rounds');
+  return rounds;
+}
+
+function graphNames(rounds) {
+  const names = [];
+  for (const round of rounds) {
+    for (const name of Object.keys(round.graphs)) if (!names.includes(name)) names.push(name);
+  }
+  return names.includes('global') ? ['global', ...names.filter(n => n !== 'global')] : names;
+}
+
+function indexLog(rounds) {
+  const relations = new Set();
+  const sources = new Set();
+  for (const round of rounds) {
+    for (const graph of Object.values(round.graphs)) {
+      graph.edges.forEach(edge => relations.add(edge.relation));
+      graph.nodes.forEach(node => { if (node.source) sources.add(node.source); });
+    }
+  }
+  state.relationOrder = [...relations].sort();
+  state.sourceOrder = [...sources].sort();
+}
+
+function relationColor(relation) {
+  const index = Math.max(0, state.relationOrder.indexOf(relation));
+  return RELATION_COLORS[index % RELATION_COLORS.length];
+}
+
+function nodeColor(node) {
+  const source = node.data.source;
+  if (!source) return NEUTRAL_NODE_COLOR;
+  return SOURCE_COLORS[state.sourceOrder.indexOf(source) % SOURCE_COLORS.length];
+}
+
+function edgeKey(edge) {
+  return `${edge.source}\u0001${edge.relation}\u0001${edge.target}`;
+}
+
+function collapseEdges(edges) {
+  const collapsed = new Map();
+  for (const edge of edges) {
+    const key = edgeKey(edge);
+    if (collapsed.has(key)) collapsed.get(key).count += 1;
+    else collapsed.set(key, { ...edge, count: 1 });
+  }
+  return collapsed;
+}
+
+function diffGraphs(previous, current) {
+  const before = new Map(previous.nodes.map(node => [node.id, JSON.stringify(node)]));
+  const nodeStatus = new Map();
+  for (const node of current.nodes) {
+    if (!before.has(node.id)) nodeStatus.set(node.id, 'added');
+    else if (before.get(node.id) !== JSON.stringify(node)) nodeStatus.set(node.id, 'changed');
+  }
+  const previousEdges = collapseEdges(previous.edges);
+  const currentEdges = collapseEdges(current.edges);
+  const edgeStatus = new Map();
+  for (const [key, edge] of currentEdges) {
+    if (!previousEdges.has(key)) edgeStatus.set(key, 'added');
+    else if (JSON.stringify(previousEdges.get(key)) !== JSON.stringify(edge)) edgeStatus.set(key, 'changed');
+  }
+  const currentIds = new Set(current.nodes.map(node => node.id));
+  return {
+    nodeStatus,
+    edgeStatus,
+    removedNodes: previous.nodes.filter(node => !currentIds.has(node.id)),
+    removedEdges: [...previousEdges].filter(([key]) => !currentEdges.has(key)).map(([, edge]) => edge),
+  };
+}
+
+function countStatus(statusMap, status) {
+  return [...statusMap.values()].filter(value => value === status).length;
+}
+
+function buildScene() {
+  const current = state.rounds[state.roundIndex].graphs[state.graphName];
+  if (!current) {
+    state.scene = null;
+    return;
+  }
+  const previousRound = state.rounds[state.roundIndex - 1];
+  const previous = previousRound ? previousRound.graphs[state.graphName] : undefined;
+  const diff = state.options.highlightChanges && previous ? diffGraphs(previous, current) : null;
+
+  const allEdges = [];
+  for (const [key, edge] of collapseEdges(current.edges)) {
+    allEdges.push({ key, source: edge.source, target: edge.target, relation: edge.relation,
+                    count: edge.count, data: edge, status: diff?.edgeStatus.get(key) ?? 'same' });
+  }
+  for (const edge of diff?.removedEdges ?? []) {
+    allEdges.push({ key: edgeKey(edge), source: edge.source, target: edge.target,
+                    relation: edge.relation, count: edge.count, data: edge, status: 'removed' });
+  }
+  const relationCounts = new Map();
+  allEdges.forEach(edge => relationCounts.set(edge.relation, (relationCounts.get(edge.relation) ?? 0) + 1));
+  const edges = allEdges.filter(edge => !state.hiddenRelations.has(edge.relation));
+
+  let nodes = current.nodes.map(node => ({ id: node.id, label: node.label ?? node.id, data: node,
+                                           status: diff?.nodeStatus.get(node.id) ?? 'same' }));
+  for (const node of diff?.removedNodes ?? []) {
+    nodes.push({ id: node.id, label: node.label ?? node.id, data: node, status: 'removed' });
+  }
+  const nodeById = new Map(nodes.map(node => [node.id, node]));
+  for (const edge of edges) {
+    for (const id of [edge.source, edge.target]) {
+      if (!nodeById.has(id)) {
+        const node = { id, label: id, data: { id }, status: 'same' };
+        nodes.push(node);
+        nodeById.set(id, node);
+      }
+    }
+  }
+
+  nodes.forEach(node => { node.degree = 0; });
+  edges.forEach(edge => {
+    nodeById.get(edge.source).degree += 1;
+    nodeById.get(edge.target).degree += 1;
+  });
+  if (state.options.hideIsolated) nodes = nodes.filter(node => node.degree > 0);
+  nodes.forEach(node => { node.radius = clamp(7 + 2.2 * Math.sqrt(node.degree), 7, 20); });
+
+  const pairs = new Map();
+  for (const edge of edges) {
+    const pair = [edge.source, edge.target].sort().join('\u0001');
+    if (!pairs.has(pair)) pairs.set(pair, []);
+    pairs.get(pair).push(edge);
+  }
+  for (const group of pairs.values()) {
+    group.forEach((edge, index) => { edge.curveIndex = index; edge.curveCount = group.length; });
+  }
+  edges.forEach(edge => {
+    edge.sourceNode = nodeById.get(edge.source);
+    edge.targetNode = nodeById.get(edge.target);
+  });
+
+  state.scene = {
+    nodes, edges, relationCounts, diff,
+    nodeById: new Map(nodes.map(node => [node.id, node])),
+    edgeByKey: new Map(edges.map(edge => [edge.key, edge])),
+    hasPrevious: Boolean(previous),
+  };
+}
+
+function positionStore() {
+  if (!state.positions.has(state.graphName)) state.positions.set(state.graphName, new Map());
+  return state.positions.get(state.graphName);
+}
+
+function placeNodes() {
+  const store = positionStore();
+  const firstTime = store.size === 0;
+  let created = 0;
+  for (const node of state.scene.nodes) {
+    if (!store.has(node.id)) {
+      const anchorId = state.scene.edges
+        .map(edge => edge.source === node.id ? edge.target : edge.target === node.id ? edge.source : null)
+        .find(id => id !== null && store.has(id));
+      const base = anchorId === undefined ? { x: 0, y: 0 } : store.get(anchorId);
+      const spread = anchorId === undefined ? 300 : 80;
+      store.set(node.id, { x: base.x + (Math.random() - 0.5) * spread,
+                           y: base.y + (Math.random() - 0.5) * spread, vx: 0, vy: 0, pinned: false });
+      created += 1;
+    }
+    node.body = store.get(node.id);
+  }
+  return { created, firstTime };
+}
+
+function step() {
+  const { nodes, edges } = state.scene;
+  const alpha = state.alpha;
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i].body, b = nodes[j].body;
+      let dx = b.x - a.x, dy = b.y - a.y;
+      if (dx === 0 && dy === 0) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; }
+      const squared = Math.max(dx * dx + dy * dy, 100);
+      const distance = Math.sqrt(squared);
+      const push = LAYOUT.repulsion * alpha / squared;
+      a.vx -= dx / distance * push; a.vy -= dy / distance * push;
+      b.vx += dx / distance * push; b.vy += dy / distance * push;
+    }
+  }
+  for (const edge of edges) {
+    const a = edge.sourceNode.body, b = edge.targetNode.body;
+    if (a === b) continue;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const distance = Math.hypot(dx, dy) || 1;
+    const pull = (distance - LAYOUT.springLength) * LAYOUT.springStrength * alpha;
+    a.vx += dx / distance * pull; a.vy += dy / distance * pull;
+    b.vx -= dx / distance * pull; b.vy -= dy / distance * pull;
+  }
+  for (const node of nodes) {
+    const body = node.body;
+    if (body.pinned) { body.vx = 0; body.vy = 0; continue; }
+    body.vx -= body.x * LAYOUT.gravity * alpha;
+    body.vy -= body.y * LAYOUT.gravity * alpha;
+    body.vx *= LAYOUT.damping; body.vy *= LAYOUT.damping;
+    body.x += body.vx; body.y += body.vy;
+  }
+  state.alpha *= LAYOUT.cooling;
+}
+
+function settle(steps) {
+  state.alpha = 1;
+  for (let i = 0; i < steps; i++) step();
+  state.alpha = 0;
+}
+
+function animate() {
+  state.animationFrame = null;
+  if (!state.scene || state.alpha <= LAYOUT.stopAt) return;
+  step();
+  step();
+  updatePositions();
+  state.animationFrame = requestAnimationFrame(animate);
+}
+
+function reheat(alpha) {
+  state.alpha = Math.max(state.alpha, alpha);
+  if (!state.animationFrame) state.animationFrame = requestAnimationFrame(animate);
+}
+
+function edgeGeometry(edge) {
+  const a = edge.sourceNode.body, b = edge.targetNode.body;
+  if (edge.source === edge.target) {
+    const r = edge.sourceNode.radius;
+    return { d: `M ${a.x - r * 0.6} ${a.y - r * 0.8} C ${a.x - 45} ${a.y - 70}, ${a.x + 45} ${a.y - 70}, ${a.x + r * 0.6} ${a.y - r * 0.8}`,
+             labelX: a.x, labelY: a.y - 58 };
+  }
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const length = Math.hypot(dx, dy) || 1;
+  const sign = edge.source < edge.target ? 1 : -1;
+  const offset = (edge.curveIndex - (edge.curveCount - 1) / 2) * 36;
+  const controlX = (a.x + b.x) / 2 + sign * (-dy / length) * offset * 2;
+  const controlY = (a.y + b.y) / 2 + sign * (dx / length) * offset * 2;
+  const towardControlA = Math.hypot(controlX - a.x, controlY - a.y) || 1;
+  const towardControlB = Math.hypot(b.x - controlX, b.y - controlY) || 1;
+  const startX = a.x + (controlX - a.x) / towardControlA * (edge.sourceNode.radius + 2);
+  const startY = a.y + (controlY - a.y) / towardControlA * (edge.sourceNode.radius + 2);
+  const endX = b.x - (b.x - controlX) / towardControlB * (edge.targetNode.radius + 5);
+  const endY = b.y - (b.y - controlY) / towardControlB * (edge.targetNode.radius + 5);
+  return { d: `M ${startX} ${startY} Q ${controlX} ${controlY} ${endX} ${endY}`,
+           labelX: 0.25 * startX + 0.5 * controlX + 0.25 * endX,
+           labelY: 0.25 * startY + 0.5 * controlY + 0.25 * endY - 3 };
+}
+
+function setPinned(node, pinned) {
+  node.body.pinned = pinned;
+  node.element.classList.toggle('pinned', pinned);
+}
+
+function updatePositions() {
+  if (!state.scene) return;
+  for (const edge of state.scene.edges) {
+    const { d, labelX, labelY } = edgeGeometry(edge);
+    edge.element.line.setAttribute('d', d);
+    edge.element.halo.setAttribute('d', d);
+    edge.element.hit.setAttribute('d', d);
+    edge.element.label.setAttribute('x', labelX);
+    edge.element.label.setAttribute('y', labelY);
+  }
+  for (const node of state.scene.nodes) {
+    node.element.setAttribute('transform', `translate(${node.body.x} ${node.body.y})`);
+  }
+}
+
+function formatValue(value) {
+  if (Array.isArray(value)) return value.join(', ');
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value);
+    return entries.every(([, v]) => typeof v === 'number')
+      ? entries.map(([k, v]) => `${k}\u00d7${v}`).join(', ')
+      : JSON.stringify(value);
+  }
+  return String(value);
+}
+
+function tooltip(title, data, skip) {
+  const lines = [title];
+  for (const [key, value] of Object.entries(data)) {
+    if (!skip.has(key)) lines.push(`${key}: ${formatValue(value)}`);
+  }
+  return lines.join('\n');
+}
+
+function renderScene() {
+  el('edge-layer').replaceChildren();
+  el('node-layer').replaceChildren();
+  const scene = state.scene;
+  el('empty-state').style.display = 'none';
+  if (!scene) {
+    const round = state.rounds[state.roundIndex].round;
+    showEmpty(`Graph "${state.graphName}" is not in round ${round}.`);
+    return;
+  }
+  if (scene.nodes.length === 0) showEmpty('This graph has no nodes yet.');
+
+  for (const edge of scene.edges) {
+    const color = relationColor(edge.relation);
+    const group = svgElement('g', { class: `edge ${edge.status}` });
+    group.dataset.key = edge.key;
+    const halo = svgElement('path', { class: 'halo' });
+    const line = svgElement('path', { class: 'line', stroke: color,
+                                      'marker-end': `url(#arrow-${color.slice(1)})` });
+    const hit = svgElement('path', { class: 'hit' });
+    const label = svgElement('text', { class: 'edge-label' });
+    label.textContent = edge.count > 1 ? `${edge.relation} \u00d7${edge.count}` : edge.relation;
+    const title = svgElement('title');
+    title.textContent = tooltip(`${edge.sourceNode.label} ${edge.relation} ${edge.targetNode.label}`,
+                                edge.data, new Set(['source', 'relation', 'target']));
+    group.append(halo, line, hit, label, title);
+    el('edge-layer').append(group);
+    edge.element = { group, halo, line, hit, label };
+  }
+
+  for (const node of scene.nodes) {
+    const classes = ['node', node.status];
+    if (node.data.mass === 0) classes.push('empty-slot');
+    if (node.body.pinned) classes.push('pinned');
+    const group = svgElement('g', { class: classes.join(' ') });
+    group.dataset.id = node.id;
+    const ring = svgElement('circle', { class: 'ring', r: node.radius + 4 });
+    const body = svgElement('circle', { class: 'body', r: node.radius, fill: nodeColor(node) });
+    const label = svgElement('text', { class: 'node-label', x: node.radius + 5, y: 4 });
+    label.textContent = node.label.length > 26 ? `${node.label.slice(0, 25)}\u2026` : node.label;
+    const title = svgElement('title');
+    title.textContent = tooltip(node.label, node.data, HIDDEN_NODE_KEYS);
+    group.append(ring, body, label, title);
+    el('node-layer').append(group);
+    node.element = group;
+  }
+  updatePositions();
+  applySelection();
+}
+
+function showEmpty(message) {
+  el('empty-state').textContent = message;
+  el('empty-state').style.display = 'flex';
+}
+
+function applySelection() {
+  const scene = state.scene;
+  const selection = state.selection;
+  canvas.classList.toggle('has-selection', Boolean(selection));
+  if (!scene) return;
+  const focusNodes = new Set();
+  const focusEdges = new Set();
+  if (selection?.type === 'node') {
+    focusNodes.add(selection.id);
+    for (const edge of scene.edges) {
+      if (edge.source === selection.id || edge.target === selection.id) {
+        focusEdges.add(edge.key);
+        focusNodes.add(edge.source);
+        focusNodes.add(edge.target);
+      }
+    }
+  } else if (selection?.type === 'edge') {
+    const edge = scene.edgeByKey.get(selection.key);
+    focusEdges.add(selection.key);
+    focusNodes.add(edge.source);
+    focusNodes.add(edge.target);
+  }
+  for (const node of scene.nodes) {
+    node.element.classList.toggle('dim', Boolean(selection) && !focusNodes.has(node.id));
+    node.element.classList.toggle('selected', selection?.type === 'node' && selection.id === node.id);
+  }
+  for (const edge of scene.edges) {
+    edge.element.group.classList.toggle('dim', Boolean(selection) && !focusEdges.has(edge.key));
+    edge.element.group.classList.toggle('selected', selection?.type === 'edge' && selection.key === edge.key);
+  }
+}
+
+function select(selection) {
+  state.selection = selection;
+  applySelection();
+  renderDetails();
+}
+
+function statusText(status) {
+  return status === 'same' ? '' : status;
+}
+
+function renderSummary() {
+  const scene = state.scene;
+  const round = state.rounds[state.roundIndex];
+  const rows = [['round', `${round.round}  (${state.roundIndex + 1} of ${state.rounds.length})`],
+                ['graph', state.graphName]];
+  if (round.time) rows.push(['logged', round.time]);
+  if (scene) {
+    rows.push(['nodes', String(scene.nodes.filter(n => n.status !== 'removed').length)]);
+    rows.push(['edges', String(scene.edges.filter(e => e.status !== 'removed').length)]);
+  }
+  const table = h('table', {}, ...rows.map(([name, value]) => h('tr', {}, h('td', {}, name), h('td', {}, value))));
+  const summary = el('summary');
+  summary.replaceChildren(table);
+  if (!scene) return;
+  if (!state.options.highlightChanges) return;
+  if (!scene.hasPrevious) {
+    summary.append(h('div', { class: 'hint' }, 'First round: nothing to compare with.'));
+    return;
+  }
+  const diff = scene.diff;
+  const parts = [
+    h('span', { class: 'added-text' }, `+${countStatus(diff.nodeStatus, 'added')} nodes, +${countStatus(diff.edgeStatus, 'added')} edges`),
+    h('span', { class: 'changed-text' }, `~${countStatus(diff.nodeStatus, 'changed')} nodes, ~${countStatus(diff.edgeStatus, 'changed')} edges changed`),
+    h('span', { class: 'removed-text' }, `-${diff.removedNodes.length} nodes, -${diff.removedEdges.length} edges removed`),
+  ];
+  summary.append(h('div', { class: 'hint' }, 'since the previous round:'),
+                 ...parts.flatMap(part => [part, h('br')]));
+}
+
+function renderLegend() {
+  const legend = el('legend');
+  legend.replaceChildren();
+  const scene = state.scene;
+  if (!scene || scene.relationCounts.size === 0) {
+    legend.append(h('div', { class: 'hint' }, 'No edges in this graph.'));
+    return;
+  }
+  for (const relation of [...scene.relationCounts.keys()].sort()) {
+    const row = h('div', { class: state.hiddenRelations.has(relation) ? 'legend-row hidden' : 'legend-row',
+                           onclick: () => toggleRelation(relation) },
+                  h('span', { class: 'swatch', style: `background:${relationColor(relation)}` }),
+                  h('span', {}, relation),
+                  h('span', { class: 'count' }, String(scene.relationCounts.get(relation))));
+    legend.append(row);
+  }
+  const sources = [...new Set(scene.nodes.map(node => node.data.source).filter(Boolean))].sort();
+  if (sources.length > 0) {
+    legend.append(h('div', { class: 'hint', style: 'margin-top:8px' }, 'node colour = first client to name it'));
+    for (const source of sources) {
+      const color = SOURCE_COLORS[state.sourceOrder.indexOf(source) % SOURCE_COLORS.length];
+      legend.append(h('div', { class: 'legend-row', style: 'cursor:default' },
+                      h('span', { class: 'dot', style: `background:${color}` }), h('span', {}, source)));
+    }
+  }
+}
+
+function toggleRelation(relation) {
+  if (state.hiddenRelations.has(relation)) state.hiddenRelations.delete(relation);
+  else state.hiddenRelations.add(relation);
+  rebuild({ fit: false });
+}
+
+function detailRows(data, skip) {
+  return Object.entries(data)
+    .filter(([key]) => !skip.has(key))
+    .map(([key, value]) => h('tr', {}, h('td', {}, key), h('td', {}, formatValue(value))));
+}
+
+function nodeButton(node) {
+  return h('button', { class: 'link', onclick: () => select({ type: 'node', id: node.id }) }, node.label);
+}
+
+function renderDetails() {
+  const details = el('details');
+  const scene = state.scene;
+  const selection = state.selection;
+  details.replaceChildren();
+  if (!scene || !selection) {
+    details.append(h('div', { class: 'hint' }, 'Click a node or an edge. Drag a node to move it (it stays where you drop it, double-click to release it), drag the background to pan, scroll to zoom, left and right arrows change round.'));
+    return;
+  }
+  if (selection.type === 'node') {
+    const node = scene.nodeById.get(selection.id);
+    details.append(h('div', {}, h('b', {}, node.label)),
+                   h('table', {}, ...detailRows(node.data, HIDDEN_NODE_KEYS),
+                     h('tr', {}, h('td', {}, 'id'), h('td', {}, node.id)),
+                     h('tr', {}, h('td', {}, 'connections'), h('td', {}, String(node.degree))),
+                     h('tr', {}, h('td', {}, 'this round'), h('td', {}, statusText(node.status) || 'unchanged'))));
+    const incident = scene.edges.filter(edge => edge.source === node.id || edge.target === node.id);
+    if (incident.length > 0) details.append(h('h2', {}, 'edges'));
+    for (const edge of incident) {
+      const outgoing = edge.source === node.id;
+      const other = outgoing ? edge.targetNode : edge.sourceNode;
+      details.append(h('div', { class: 'incident' },
+        h('span', { class: 'swatch', style: `display:inline-block;background:${relationColor(edge.relation)}` }),
+        ` ${outgoing ? '\u2192' : '\u2190'} ${edge.relation} ${outgoing ? '\u2192' : '\u2190'} `, nodeButton(other)));
+    }
+    return;
+  }
+  const edge = scene.edgeByKey.get(selection.key);
+  details.append(h('div', {}, nodeButton(edge.sourceNode), ` ${edge.relation} `, nodeButton(edge.targetNode)),
+                 h('table', {}, ...detailRows(edge.data, new Set(['source', 'relation', 'target'])),
+                   h('tr', {}, h('td', {}, 'this round'), h('td', {}, statusText(edge.status) || 'unchanged'))));
+}
+
+function applyView() {
+  const { x, y, scale } = state.view;
+  el('viewport').setAttribute('transform', `translate(${x} ${y}) scale(${scale})`);
+}
+
+function toWorld(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: (clientX - rect.left - state.view.x) / state.view.scale,
+           y: (clientY - rect.top - state.view.y) / state.view.scale };
+}
+
+function zoomAt(clientX, clientY, factor) {
+  const rect = canvas.getBoundingClientRect();
+  const px = clientX - rect.left, py = clientY - rect.top;
+  const view = state.view;
+  const scale = clamp(view.scale * factor, 0.05, 6);
+  view.x = px - (px - view.x) * (scale / view.scale);
+  view.y = py - (py - view.y) * (scale / view.scale);
+  view.scale = scale;
+  applyView();
+}
+
+function fitView() {
+  const scene = state.scene;
+  if (!scene || scene.nodes.length === 0) return;
+  const xs = scene.nodes.map(node => node.body.x);
+  const ys = scene.nodes.map(node => node.body.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const padding = 90;
+  const rect = canvas.getBoundingClientRect();
+  const scale = clamp(Math.min((rect.width - 2 * padding) / Math.max(maxX - minX, 1),
+                               (rect.height - 2 * padding) / Math.max(maxY - minY, 1)), 0.05, 1.5);
+  state.view = { scale, x: rect.width / 2 - (minX + maxX) / 2 * scale,
+                 y: rect.height / 2 - (minY + maxY) / 2 * scale };
+  applyView();
+}
+
+function rebuild({ fit }) {
+  buildScene();
+  if (state.selection && state.scene) {
+    const gone = state.selection.type === 'node'
+      ? !state.scene.nodeById.has(state.selection.id)
+      : !state.scene.edgeByKey.has(state.selection.key);
+    if (gone) state.selection = null;
+  } else if (!state.scene) {
+    state.selection = null;
+  }
+  const placement = state.scene ? placeNodes() : { created: 0, firstTime: false };
+  renderScene();
+  renderSummary();
+  renderLegend();
+  renderDetails();
+  if (!state.scene) return;
+  if (placement.firstTime) settle(300);
+  else if (placement.created > 0) reheat(0.6);
+  else reheat(0.1);
+  updatePositions();
+  if (fit || placement.firstTime) fitView();
+}
+
+function setRound(index, { fit = false } = {}) {
+  state.roundIndex = clamp(index, 0, state.rounds.length - 1);
+  el('round-slider').value = state.roundIndex;
+  el('round-label').textContent = `round ${state.rounds[state.roundIndex].round}  (${state.roundIndex + 1}/${state.rounds.length})`;
+  rebuild({ fit });
+}
+
+function setGraph(name) {
+  state.graphName = name;
+  state.selection = null;
+  el('graph-select').value = name;
+  rebuild({ fit: true });
+}
+
+function loadLog(text, fileName) {
+  let rounds;
+  try {
+    rounds = parseLog(text);
+  } catch (error) {
+    showError(`${fileName}: ${error.message}`);
+    return;
+  }
+  hideError();
+  state.rounds = rounds;
+  indexLog(rounds);
+  state.positions.clear();
+  state.hiddenRelations.clear();
+  state.selection = null;
+  const names = graphNames(rounds);
+  state.graphName = names[0];
+  el('graph-select').replaceChildren(...names.map(name => h('option', { value: name }, name)));
+  el('graph-select').value = state.graphName;
+  el('round-slider').max = rounds.length - 1;
+  const largest = Math.max(...rounds.flatMap(round => Object.values(round.graphs).map(graph => graph.edges.length)));
+  el('option-labels').checked = largest <= MANY_EDGES;
+  canvas.classList.toggle('hide-edge-labels', largest > MANY_EDGES);
+  el('file-name').textContent = fileName;
+  setRound(0, { fit: true });
+}
+
+function createMarkers() {
+  for (const color of RELATION_COLORS) {
+    const marker = svgElement('marker', { id: `arrow-${color.slice(1)}`, viewBox: '0 0 10 10',
+                                          refX: 9, refY: 5, markerWidth: 7, markerHeight: 7,
+                                          orient: 'auto' });
+    marker.append(svgElement('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: color }));
+    el('markers').append(marker);
+  }
+}
+
+canvas.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || !state.scene) return;
+  const nodeGroup = event.target.closest('.node');
+  const edgeGroup = event.target.closest('.edge');
+  gesture = {
+    pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
+    lastX: event.clientX, lastY: event.clientY, moved: false,
+    node: nodeGroup ? state.scene.nodeById.get(nodeGroup.dataset.id) : null,
+    edge: !nodeGroup && edgeGroup ? state.scene.edgeByKey.get(edgeGroup.dataset.key) : null,
+  };
+  canvas.setPointerCapture(event.pointerId);
+});
+
+canvas.addEventListener('pointermove', event => {
+  if (!gesture || event.pointerId !== gesture.pointerId) return;
+  if (Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) > 3) gesture.moved = true;
+  const dx = event.clientX - gesture.lastX, dy = event.clientY - gesture.lastY;
+  gesture.lastX = event.clientX;
+  gesture.lastY = event.clientY;
+  if (!gesture.moved) return;
+  if (gesture.node) {
+    const world = toWorld(event.clientX, event.clientY);
+    Object.assign(gesture.node.body, { x: world.x, y: world.y, vx: 0, vy: 0 });
+    setPinned(gesture.node, true);
+    updatePositions();
+    reheat(0.3);
+  } else {
+    state.view.x += dx;
+    state.view.y += dy;
+    applyView();
+  }
+});
+
+function endGesture(event) {
+  if (!gesture || event.pointerId !== gesture.pointerId) return;
+  const finished = gesture;
+  gesture = null;
+  if (finished.moved) return;
+  if (finished.node) select({ type: 'node', id: finished.node.id });
+  else if (finished.edge) select({ type: 'edge', key: finished.edge.key });
+  else select(null);
+}
+canvas.addEventListener('pointerup', endGesture);
+canvas.addEventListener('pointercancel', endGesture);
+
+canvas.addEventListener('dblclick', event => {
+  const nodeGroup = document.elementFromPoint(event.clientX, event.clientY)?.closest('.node');
+  if (!nodeGroup || !state.scene) return;
+  setPinned(state.scene.nodeById.get(nodeGroup.dataset.id), false);
+  reheat(0.5);
+});
+
+canvas.addEventListener('wheel', event => {
+  event.preventDefault();
+  zoomAt(event.clientX, event.clientY, Math.exp(-event.deltaY * 0.0015));
+}, { passive: false });
+
+el('file-input').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (file) loadLog(await file.text(), file.name);
+});
+window.addEventListener('dragover', event => event.preventDefault());
+window.addEventListener('drop', async event => {
+  event.preventDefault();
+  const file = event.dataTransfer.files[0];
+  if (file) loadLog(await file.text(), file.name);
+});
+
+el('prev-round').addEventListener('click', () => state.rounds.length && setRound(state.roundIndex - 1));
+el('next-round').addEventListener('click', () => state.rounds.length && setRound(state.roundIndex + 1));
+el('round-slider').addEventListener('input', event => setRound(Number(event.target.value)));
+el('graph-select').addEventListener('change', event => setGraph(event.target.value));
+el('fit-button').addEventListener('click', fitView);
+el('option-changes').addEventListener('change', event => {
+  state.options.highlightChanges = event.target.checked;
+  if (state.rounds.length) rebuild({ fit: false });
+});
+el('option-labels').addEventListener('change', event => {
+  canvas.classList.toggle('hide-edge-labels', !event.target.checked);
+});
+el('option-isolated').addEventListener('change', event => {
+  state.options.hideIsolated = event.target.checked;
+  if (state.rounds.length) rebuild({ fit: false });
+});
+
+window.addEventListener('keydown', event => {
+  if (event.target.matches('input[type=range], select') || !state.rounds.length) return;
+  if (event.key === 'ArrowLeft') setRound(state.roundIndex - 1);
+  else if (event.key === 'ArrowRight') setRound(state.roundIndex + 1);
+  else if (event.key === 'Escape') select(null);
+});
+
+createMarkers();
+renderDetails();
+showEmpty('Choose the kg_log.jsonl written by a run with log_kg=true, or drop it here.');
+</script>
+</body>
+</html>

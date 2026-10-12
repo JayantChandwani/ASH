@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>kg-v3 alignment inspector</title>
+<style>
+  body { background: #14161a; color: #d8dbe2; font-family: monospace;
+         margin: 16px; font-size: 14px; }
+  h1 { font-size: 18px; color: #9ecbff; }
+  h2 { font-size: 15px; color: #9ecbff; margin: 14px 0 6px; }
+  .meta { color: #8a8f99; font-size: 12px; margin-bottom: 8px; }
+  select { background: #23262d; color: #d8dbe2; border: 1px solid #3a3f4a;
+           padding: 4px 8px; font-family: monospace; }
+  .metrics span { display: inline-block; background: #23262d;
+                  margin: 2px 10px 8px 0; padding: 4px 8px;
+                  border-radius: 4px; font-size: 13px; }
+  table { border-collapse: collapse; margin: 8px 0 18px; width: 100%; }
+  th, td { border: 1px solid #2c2f36; padding: 3px 8px;
+           font-size: 13px; text-align: left; }
+  th { background: #1d2026; color: #9ecbff; }
+  .heldout { color: #f0bd7f; }
+  .MATCH { color: #7fd18a; }
+  .CONSISTENT-WRONG { color: #f0bd7f; }
+  .MISMATCH { color: #e69ba2; }
+  .rowlabel { color: #8a8f99; }
+</style>
+</head>
+<body>
+<h1>kg-v3 alignment inspector</h1>
+
+<div>
+  sync round: <select id="roundSel"></select>
+</div>
+<div id="metrics" class="metrics"></div>
+
+<h2>entity alignment (per round)</h2>
+<div class="meta">MATCH: all clients placed the entity on its ground-truth
+row — CONSISTENT-WRONG: clients agree with each other but on the wrong row
+— MISMATCH: clients disagree. Ground-truth labels are test-harness
+annotations; the real pipeline never sees them.</div>
+<table id="placeTable">
+  <tr><th>entity</th><th>ground-truth row</th>
+      <th colspan="4">per-client placements</th><th>verdict</th></tr>
+  <tbody id="placementsBody"></tbody>
+</table>
+
+<h2>global aligned graph</h2>
+<div class="meta">pooled edges over concept rows; concept labels shown for
+inspection only</div>
+<table id="globalEdges"></table>
+
+<h2>local KGs per client</h2>
+<div id="clientTabs"></div>
+<table id="localKGTable"></table>
+
+<script>
+const DATA = {"rounds": [{"round": 1, "metrics": {"entity_hits1": 0.0, "entity_hits10": 0.2, "entity_mrr": 0.045415499533146594, "consistency": 1.0, "relation_hits1": 0.2, "relation_mrr": 0.36428571428571427}, "local_kgs": {"observer": [["observer_0", "PART_OF", "zone mid_north east"], ["observer_0", "PART_OF", "zone mid_south mid_east"], ["observer_0", "PART_OF", "zone north mid_west"], ["observer_0", "PART_OF", "zone south west"], ["target", "ASSOCIATED_WITH", "west_road"], ["target", "PART_OF", "zone mid_south east"], ["target", "PART_OF", "zone north mid_east"]], "drone": [["drone_1", "ASSOCIATED_WITH", "obstacle_left"], ["drone_2", "ASSOCIATED_WITH", "obstacle_above"]], "provisioner": [["provisioner_0", "RECOMMENDS", "stay_near_drone"]]}, "global_edges": [["drone_1", "ASSOCIATED_WITH", "obstacle_left"], ["drone_2", "ASSOCIATED_WITH", "obstacle_above"], ["observer_0", "PART_OF", "zone mid_north east"], ["observer_0", "PART_OF", "zone mid_south mid_east"], ["observer_0", "PART_OF", "zone north mid_west"], ["observer_0", "PART_OF", "zone south west"], ["provisioner_0", "RECOMMENDS", "stay_near_drone"], ["target", "ASSOCIATED_WITH", "west_road"], ["target", "PART_OF", "zone mid_south east"], ["target", "PART_OF", "zone north mid_east"]], "concept_labels": {"0": "base", "1": "charge", "2": "drone", "3": "drone_0", "4": "drone_1", "5": "drone_2", "6": "east_road", "7": "full", "8": "near_base", "9": "north_road", "10": "observer_0", "11": "obstacle_above", "12": "obstacle_below", "13": "obstacle_left", "14": "obstacle_right", "15": "provisioner_0", "16": "south_road", "17": "stay_near_drone", "18": "target", "19": "west_road", "20": "zone mid_north east", "21": "zone mid_north mid_east", "22": "zone mid_north mid_west", "23": "zone mid_north west", "24": "zone mid_south east", "25": "zone mid_south mid_east", "26": "zone mid_south mid_west", "27": "zone mid_south west", "28": "zone north east", "29": "zone north mid_east", "30": "zone north mid_west", "31": "zone north west", "32": "zone south east", "33": "zone south mid_east", "34": "zone south mid_west", "35": "zone south west"}, "placements": {"drone": {"drone": {"placed": 3, "expected": 2, "heldout": true}}, "provisioner": {"drone": {"placed": 3, "expected": 2, "heldout": true}, "east_road": {"placed": 16, "expected": 6, "heldout": true}}, "observer": {"east_road": {"placed": 16, "expected": 6, "heldout": true}, "north_road": {"placed": 19, "expected": 9, "heldout": true}}}, "heldout": {"observer": ["east_road", "north_road"], "drone": ["drone"], "provisioner": ["drone", "east_road"]}}, {"round": 2, "metrics": {"entity_hits1": 0.0, "entity_hits10": 0.0, "entity_mrr": 0.037089381207028274, "consistency": 0.6666666666666666, "relation_hits1": 0.8, "relation_mrr": 0.861111111111111}, "local_kgs": {"observer": [["observer_0", "PART_OF", "zone mid_north east"], ["observer_0", "PART_OF", "zone mid_north mid_east"], ["observer_0", "PART_OF", "zone mid_south mid_east"], ["observer_0", "PART_OF", "zone mid_south mid_west"], ["observer_0", "PART_OF", "zone north mid_west"], ["observer_0", "PART_OF", "zone north west"], ["observer_0", "PART_OF", "zone south west"], ["target", "ASSOCIATED_WITH", "west_road"], ["target", "PART_OF", "zone mid_north east"], ["target", "PART_OF", "zone mid_south east"], ["target", "PART_OF", "zone mid_south mid_east"], ["target", "PART_OF", "zone north mid_east"], ["target", "PART_OF", "zone north mid_west"]], "drone": [["drone_1", "ASSOCIATED_WITH", "obstacle_left"], ["drone_1", "ASSOCIATED_WITH", "obstacle_right"], ["drone_2", "ASSOCIATED_WITH", "obstacle_above"], ["drone_2", "ASSOCIATED_WITH", "obstacle_below"]], "provisioner": [["provisioner_0", "ASSOCIATED_WITH", "drone"], ["provisioner_0", "ENABLES", "west_road"], ["provisioner_0", "RECOMMENDS", "stay_near_drone"]]}, "global_edges": [["drone_1", "ASSOCIATED_WITH", "obstacle_left"], ["drone_1", "ASSOCIATED_WITH", "obstacle_right"], ["drone_2", "ASSOCIATED_WITH", "obstacle_above"], ["drone_2", "ASSOCIATED_WITH", "obstacle_below"], ["observer_0", "PART_OF", "zone mid_north east"], ["observer_0", "PART_OF", "zone mid_north mid_east"], ["observer_0", "PART_OF", "zone mid_south mid_east"], ["observer_0", "PART_OF", "zone mid_south mid_west"], ["observer_0", "PART_OF", "zone north mid_west"], ["observer_0", "PART_OF", "zone north west"], ["observer_0", "PART_OF", "zone south west"], ["provisioner_0", "ASSOCIATED_WITH", "drone"], ["provisioner_0", "ENABLES", "west_road"], ["provisioner_0", "RECOMMENDS", "stay_near_drone"], ["target", "ASSOCIATED_WITH", "west_road"], ["target", "PART_OF", "zone mid_north east"], ["target", "PART_OF", "zone mid_south east"], ["target", "PART_OF", "zone mid_south mid_east"], ["target", "PART_OF", "zone north mid_east"], ["target", "PART_OF", "zone north mid_west"]], "concept_labels": {"0": "base", "1": "charge", "2": "drone", "3": "drone_0", "4": "drone_1", "5": "drone_2", "6": "east_road", "7": "full", "8": "near_base", "9": "north_road", "10": "observer_0", "11": "obstacle_above", "12": "obstacle_below", "13": "obstacle_left", "14": "obstacle_right", "15": "provisioner_0", "16": "south_road", "17": "stay_near_drone", "18": "target", "19": "west_road", "20": "zone mid_north east", "21": "zone mid_north mid_east", "22": "zone mid_north mid_west", "23": "zone mid_north west", "24": "zone mid_south east", "25": "zone mid_south mid_east", "26": "zone mid_south mid_west", "27": "zone mid_south west", "28": "zone north east", "29": "zone north mid_east", "30": "zone north mid_west", "31": "zone north west", "32": "zone south east", "33": "zone south mid_east", "34": "zone south mid_west", "35": "zone south west"}, "placements": {"drone": {"drone": {"placed": 3, "expected": 2, "heldout": true}}, "provisioner": {"drone": {"placed": 15, "expected": 2, "heldout": true}, "east_road": {"placed": 14, "expected": 6, "heldout": true}}, "observer": {"east_road": {"placed": 14, "expected": 6, "heldout": true}, "north_road": {"placed": 14, "expected": 9, "heldout": true}}}, "heldout": {"observer": ["east_road", "north_road"], "drone": ["drone"], "provisioner": ["drone", "east_road"]}}, {"round": 3, "metrics": {"entity_hits1": 0.0, "entity_hits10": 0.2, "entity_mrr": 0.07478397862472272, "consistency": 0.3333333333333333, "relation_hits1": 0.9, "relation_mrr": 0.95}, "local_kgs": {"observer": [["observer_0", "PART_OF", "zone mid_north east"], ["observer_0", "PART_OF", "zone mid_north mid_east"], ["observer_0", "PART_OF", "zone mid_north mid_west"], ["observer_0", "PART_OF", "zone mid_south mid_east"], ["observer_0", "PART_OF", "zone mid_south mid_west"], ["observer_0", "PART_OF", "zone mid_south west"], ["observer_0", "PART_OF", "zone north mid_west"], ["observer_0", "PART_OF", "zone north west"], ["observer_0", "PART_OF", "zone south east"], ["observer_0", "PART_OF", "zone south west"], ["target", "ASSOCIATED_WITH", "east_road"], ["target", "ASSOCIATED_WITH", "west_road"], ["target", "PART_OF", "zone mid_north east"], ["target", "PART_OF", "zone mid_north mid_east"], ["target", "PART_OF", "zone mid_south east"], ["target", "PART_OF", "zone mid_south mid_east"], ["target", "PART_OF", "zone mid_south mid_west"], ["target", "PART_OF", "zone north mid_east"], ["target", "PART_OF", "zone north mid_west"], ["target", "PART_OF", "zone south east"]], "drone": [["drone_1", "ASSOCIATED_WITH", "obstacle_left"], ["drone_1", "ASSOCIATED_WITH", "obstacle_right"], ["drone_2", "ASSOCIATED_WITH", "base"], ["drone_2", "ASSOCIATED_WITH", "obstacle_above"], ["drone_2", "ASSOCIATED_WITH", "obstacle_below"], ["drone_2", "ASSOCIATED_WITH", "obstacle_left"]], "provisioner": [["provisioner_0", "ASSOCIATED_WITH", "drone"], ["provisioner_0", "ENABLES", "east_road"], ["provisioner_0", "ENABLES", "west_road"], ["provisioner_0", "RECOMMENDS", "stay_near_drone"]]}, "global_edges": [["drone_1", "ASSOCIATED_WITH", "obstacle_left"], ["drone_1", "ASSOCIATED_WITH", "obstacle_right"], ["drone_2", "ASSOCIATED_WITH", "base"], ["drone_2", "ASSOCIATED_WITH", "obstacle_above"], ["drone_2", "ASSOCIATED_WITH", "obstacle_below"], ["drone_2", "ASSOCIATED_WITH", "obstacle_left"], ["observer_0", "PART_OF", "zone mid_north east"], ["observer_0", "PART_OF", "zone mid_north mid_east"], ["observer_0", "PART_OF", "zone mid_north mid_west"], ["observer_0", "PART_OF", "zone mid_south mid_east"], ["observer_0", "PART_OF", "zone mid_south mid_west"], ["observer_0", "PART_OF", "zone mid_south west"], ["observer_0", "PART_OF", "zone north mid_west"], ["observer_0", "PART_OF", "zone north west"], ["observer_0", "PART_OF", "zone south east"], ["observer_0", "PART_OF", "zone south west"], ["provisioner_0", "ASSOCIATED_WITH", "drone"], ["provisioner_0", "ENABLES", "east_road"], ["provisioner_0", "ENABLES", "west_road"], ["provisioner_0", "RECOMMENDS", "stay_near_drone"], ["target", "ASSOCIATED_WITH", "east_road"], ["target", "ASSOCIATED_WITH", "west_road"], ["target", "PART_OF", "zone mid_north east"], ["target", "PART_OF", "zone mid_north mid_east"], ["target", "PART_OF", "zone mid_south east"], ["target", "PART_OF", "zone mid_south mid_east"], ["target", "PART_OF", "zone mid_south mid_west"], ["target", "PART_OF", "zone north mid_east"], ["target", "PART_OF", "zone north mid_west"], ["target", "PART_OF", "zone south east"]], "concept_labels": {"0": "base", "1": "charge", "2": "drone", "3": "drone_0", "4": "drone_1", "5": "drone_2", "6": "east_road", "7": "full", "8": "near_base", "9": "north_road", "10": "observer_0", "11": "obstacle_above", "12": "obstacle_below", "13": "obstacle_left", "14": "obstacle_right", "15": "provisioner_0", "16": "south_road", "17": "stay_near_drone", "18": "target", "19": "west_road", "20": "zone mid_north east", "21": "zone mid_north mid_east", "22": "zone mid_north mid_west", "23": "zone mid_north west", "24": "zone mid_south east", "25": "zone mid_south mid_east", "26": "zone mid_south mid_west", "27": "zone mid_south west", "28": "zone north east", "29": "zone north mid_east", "30": "zone north mid_west", "31": "zone north west", "32": "zone south east", "33": "zone south mid_east", "34": "zone south mid_west", "35": "zone south west"}, "placements": {"drone": {"drone": {"placed": 3, "expected": 2, "heldout": true}}, "provisioner": {"drone": {"placed": 15, "expected": 2, "heldout": true}, "east_road": {"placed": 19, "expected": 6, "heldout": true}}, "observer": {"east_road": {"placed": 18, "expected": 6, "heldout": true}, "north_road": {"placed": 14, "expected": 9, "heldout": true}}}, "heldout": {"observer": ["east_road", "north_road"], "drone": ["drone"], "provisioner": ["drone", "east_road"]}}, {"round": 4, "metrics": {"entity_hits1": 0.0, "entity_hits10": 0.2, "entity_mrr": 0.060053418803418815, "consistency": 0.3333333333333333, "relation_hits1": 1.0, "relation_mrr": 1.0}, "local_kgs": {"observer": [["observer_0", "PART_OF", "zone mid_north east"], ["observer_0", "PART_OF", "zone mid_north mid_east"], ["observer_0", "PART_OF", "zone mid_north mid_west"], ["observer_0", "PART_OF", "zone mid_north west"], ["observer_0", "PART_OF", "zone mid_south mid_east"], ["observer_0", "PART_OF", "zone mid_south mid_west"], ["observer_0", "PART_OF", "zone mid_south west"], ["observer_0", "PART_OF", "zone north east"], ["observer_0", "PART_OF", "zone north mid_west"], ["observer_0", "PART_OF", "zone north west"], ["observer_0", "PART_OF", "zone south east"], ["observer_0", "PART_OF", "zone south mid_east"], ["observer_0", "PART_OF", "zone south west"], ["target", "ASSOCIATED_WITH", "east_road"], ["target", "ASSOCIATED_WITH", "north_road"], ["target", "ASSOCIATED_WITH", "west_road"], ["target", "PART_OF", "zone mid_north east"], ["target", "PART_OF", "zone mid_north mid_east"], ["target", "PART_OF", "zone mid_north mid_west"], ["target", "PART_OF", "zone mid_south east"], ["target", "PART_OF", "zone mid_south mid_east"], ["target", "PART_OF", "zone mid_south mid_west"], ["target", "PART_OF", "zone mid_south west"], ["target", "PART_OF", "zone north mid_east"], ["target", "PART_OF", "zone north mid_west"], ["target", "PART_OF", "zone south east"], ["target", "PART_OF", "zone south mid_east"]], "drone": [["drone_1", "ASSOCIATED_WITH", "obstacle_left"], ["drone_1", "ASSOCIATED_WITH", "obstacle_right"], ["drone_2", "ASSOCIATED_WITH", "base"], ["drone_2", "ASSOCIATED_WITH", "drone"], ["drone_2", "ASSOCIATED_WITH", "obstacle_above"], ["drone_2", "ASSOCIATED_WITH", "obstacle_below"], ["drone_2", "ASSOCIATED_WITH", "obstacle_left"], ["drone_2", "ASSOCIATED_WITH", "obstacle_right"]], "provisioner": [["provisioner_0", "ASSOCIATED_WITH", "drone"], ["provisioner_0", "ENABLES", "east_road"], ["provisioner_0", "ENABLES", "north_road"], ["provisioner_0", "ENABLES", "west_road"], ["provisioner_0", "RECOMMENDS", "stay_near_drone"]]}, "global_edges": [["drone_1", "ASSOCIATED_WITH", "obstacle_left"], ["drone_1", "ASSOCIATED_WITH", "obstacle_right"], ["drone_2", "ASSOCIATED_WITH", "base"], ["drone_2", "ASSOCIATED_WITH", "drone"], ["drone_2", "ASSOCIATED_WITH", "obstacle_above"], ["drone_2", "ASSOCIATED_WITH", "obstacle_below"], ["drone_2", "ASSOCIATED_WITH", "obstacle_left"], ["drone_2", "ASSOCIATED_WITH", "obstacle_right"], ["observer_0", "PART_OF", "zone mid_north east"], ["observer_0", "PART_OF", "zone mid_north mid_east"], ["observer_0", "PART_OF", "zone mid_north mid_west"], ["observer_0", "PART_OF", "zone mid_north west"], ["observer_0", "PART_OF", "zone mid_south mid_east"], ["observer_0", "PART_OF", "zone mid_south mid_west"], ["observer_0", "PART_OF", "zone mid_south west"], ["observer_0", "PART_OF", "zone north east"], ["observer_0", "PART_OF", "zone north mid_west"], ["observer_0", "PART_OF", "zone north west"], ["observer_0", "PART_OF", "zone south east"], ["observer_0", "PART_OF", "zone south mid_east"], ["observer_0", "PART_OF", "zone south west"], ["provisioner_0", "ASSOCIATED_WITH", "drone"], ["provisioner_0", "ENABLES", "east_road"], ["provisioner_0", "ENABLES", "north_road"], ["provisioner_0", "ENABLES", "west_road"], ["provisioner_0", "RECOMMENDS", "stay_near_drone"], ["target", "ASSOCIATED_WITH", "east_road"], ["target", "ASSOCIATED_WITH", "north_road"], ["target", "ASSOCIATED_WITH", "west_road"], ["target", "PART_OF", "zone mid_north east"], ["target", "PART_OF", "zone mid_north mid_east"], ["target", "PART_OF", "zone mid_north mid_west"], ["target", "PART_OF", "zone mid_south east"], ["target", "PART_OF", "zone mid_south mid_east"], ["target", "PART_OF", "zone mid_south mid_west"], ["target", "PART_OF", "zone mid_south west"], ["target", "PART_OF", "zone north mid_east"], ["target", "PART_OF", "zone north mid_west"], ["target", "PART_OF", "zone south east"], ["target", "PART_OF", "zone south mid_east"]], "concept_labels": {"0": "base", "1": "charge", "2": "drone", "3": "drone_0", "4": "drone_1", "5": "drone_2", "6": "east_road", "7": "full", "8": "near_base", "9": "north_road", "10": "observer_0", "11": "obstacle_above", "12": "obstacle_below", "13": "obstacle_left", "14": "obstacle_right", "15": "provisioner_0", "16": "south_road", "17": "stay_near_drone", "18": "target", "19": "west_road", "20": "zone mid_north east", "21": "zone mid_north mid_east", "22": "zone mid_north mid_west", "23": "zone mid_north west", "24": "zone mid_south east", "25": "zone mid_south mid_east", "26": "zone mid_south mid_west", "27": "zone mid_south west", "28": "zone north east", "29": "zone north mid_east", "30": "zone north mid_west", "31": "zone north west", "32": "zone south east", "33": "zone south mid_east", "34": "zone south mid_west", "35": "zone south west"}, "placements": {"drone": {"drone": {"placed": 5, "expected": 2, "heldout": true}}, "provisioner": {"drone": {"placed": 15, "expected": 2, "heldout": true}, "east_road": {"placed": 19, "expected": 6, "heldout": true}}, "observer": {"east_road": {"placed": 14, "expected": 6, "heldout": true}, "north_road": {"placed": 30, "expected": 9, "heldout": true}}}, "heldout": {"observer": ["east_road", "north_road"], "drone": ["drone"], "provisioner": ["drone", "east_road"]}}]};
+const el = id => document.getElementById(id);
+
+const roundSel = el("roundSel");
+DATA.rounds.forEach((rec, i) => {
+  const o = document.createElement("option");
+  o.value = i; o.text = "round " + rec.round;
+  roundSel.appendChild(o);
+});
+
+function onward() { render(); }
+roundSel.addEventListener("change", render);
+
+function render() {
+  const rec = DATA.rounds[Number(roundSel.value)];
+  const m = rec.metrics;
+  el("metrics").innerHTML =
+      "<span>entity hits@1: " + m.entity_hits1.toFixed(2) + "</span>" +
+      "<span>entity hits@10: " + m.entity_hits10.toFixed(2) + "</span>" +
+      "<span>entity MRR: " + m.entity_mrr.toFixed(2) + "</span>" +
+      "<span>consistency: " + m.consistency.toFixed(2) + "</span>" +
+      "<span>relation hits@1: " + m.relation_hits1.toFixed(2) + "</span>" +
+      "<span>relation MRR: " + m.relation_mrr.toFixed(2) + "</span>";
+
+  // placements table over all entities (union across clients)
+  const entities = {};
+  for (const [client, per] of Object.entries(rec.placements)) {
+    for (const [name, p] of Object.entries(per)) {
+      (entities[name] = entities[name] || {})[client] = p;
+    }
+  }
+  const body = el("placementsBody");
+  body.innerHTML = "";
+  for (const name of Object.keys(entities).sort()) {
+    const clients = Object.keys(entities[name]).sort();
+    const placed = clients.map(c => entities[name][c].placed);
+    const expected = entities[name][clients[0]].expected;
+    const heldout = clients.some(c => entities[name][c].heldout);
+    let verdict = "MISMATCH";
+    if (placed.every(x => x === placed[0])) {
+      verdict = (placed[0] === expected) ? "MATCH" : "CONSISTENT-WRONG";
+    }
+    const expectedLabel = (rec.concept_labels[String(expected)] ?? "?") +
+      " [row " + expected + "]";
+    let row = "<td>" + name +
+      (heldout ? " <span class='heldout'>(held-out)</span>" : "") + "</td>" +
+      "<td class='meta'>" + expectedLabel + "</td>";
+    for (const c of clients) {
+      row += "<td>" + c + ": row " + entities[name][c].placed + "</td>";
+    }
+    row += "<td class='" + verdict + "'>" + verdict + "</td>";
+    const tr = document.createElement("tr");
+    tr.innerHTML = row;
+    body.appendChild(tr);
+  }
+
+  // global graph table
+  const ge = el("globalEdges");
+  ge.innerHTML = "<tr><th>concept</th><th>relation</th><th>concept</th></tr>" +
+    rec.global_edges.map(e =>
+      "<tr><td>C" + e[0] + " (" + (rec.concept_labels[String(e[0])] ?? "?") +
+      ")</td><td>" + e[1] + "</td><td>C" + e[2] + " (" +
+      (rec.concept_labels[String(e[2])] ?? "?") + ")</td></tr>").join("");
+
+  // per-client local KG tabs
+  const tabs = el("clientTabs");
+  tabs.innerHTML = "";
+  const clients = Object.keys(rec.local_kgs);
+  clients.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.text = c;
+    b.onclick = () => showKG(c);
+    tabs.appendChild(b);
+  });
+  window.showKG = function showKG(client) {
+    const t = el("localKGTable");
+    const triples = rec.local_kgs[client] ?? [];
+    t.innerHTML = "<tr><th>subject</th><th>relation</th><th>object</th></tr>" +
+      triples.map(t =>
+        "<tr><td>" + t[0] + "</td><td>" + t[1] + "</td><td>"
+        + t[2] + "</td></tr>").join("");
+  };
+  if (clients.length) showKG(clients[0]);
+}
+
+render();
+</script>
+</body>
+</html>

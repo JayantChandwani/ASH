@@ -1,5 +1,8 @@
-"""kg-v3: global alignment — rebuilt slowly, step by step (2026-09-24).
+from ash.global_alignment.client import AlignmentClient
+from ash.global_alignment.concepts import ConceptStore, Slot
+from ash.global_alignment.ppr import PPRRetriever
+from ash.global_alignment.relations import RELATIONS
+from ash.global_alignment.server import AlignmentConfig, AlignmentServer
 
-Step 1 (this version): the global concept table + the entity-alignment
-loss. Nothing else — no scorer, no beliefs, no sync loop.
-"""
+__all__ = ["AlignmentClient", "AlignmentConfig", "AlignmentServer", "ConceptStore",
+           "Slot", "PPRRetriever", "RELATIONS"]

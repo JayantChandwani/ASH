@@ -1,21 +1,3 @@
-"""Rule-based experience -> triples for HeMAC observations. No LLM.
-
-Shared vocabulary (used by any extraction arm):
-  canon()   canonicalize an entity string (alias map = Phase-1 synonymy stand-in)
-  zone_of() quantize absolute coords into a shared 4x4 grid zone entity
-  clean()   junk guard: drop self-loops, empties, duplicates
-  fields()  HeMAC raw obs vector -> labeled fields
-
-Observation schemas (verified against the hemac package):
-
-- observer  (11): [target_detected (+-1000), target_x, target_y, orientation,
-                   self_x, self_y, 0, 0, 0, 0, 0]
-- drone     (11): [goal_dx, goal_dy, charge_frac, base_dx, base_dy,
-                   obstacle_right, obstacle_up, obstacle_left, obstacle_down,
-                   other_drone_dx, other_drone_dy]   (offsets clipped +-50)
-- provisioner (8): [target_x, target_y, drone_dx, drone_dy (clipped +-100),
-                   open_east, open_north, open_west, open_south]
-"""
 from __future__ import annotations
 
 import re
@@ -32,18 +14,15 @@ ZONE = 250  # 1000x1000 world -> 4x4 grid
 
 
 def canon(name: str) -> str:
-    """Canonicalize an entity string: lowercase, collapse space, alias."""
     s = re.sub(r"\s+", " ", name.strip().lower())
     return ALIASES.get(s, s)
 
 
 def zone_of(x: float, y: float, zone: int = ZONE) -> str:
-    """Quantize absolute world coords into a shared zone entity."""
     return f"zone_{int(x // zone)}_{int(y // zone)}"
 
 
 def clean(triples: list[Triple]) -> list[Triple]:
-    """Junk guard: drop self-loops, empties, duplicates."""
     seen: set[tuple[str, str, str]] = set()
     out = []
     for t in triples:
@@ -57,7 +36,6 @@ def clean(triples: list[Triple]) -> list[Triple]:
 
 
 def fields(role: str, obs) -> dict:
-    """HeMAC raw observation vector -> labeled fields (one dict per role)."""
     o = [float(v) for v in obs]
     if role == "observer":
         return {"target_detected": o[0] > 0, "target_x": o[1], "target_y": o[2],
@@ -67,33 +45,15 @@ def fields(role: str, obs) -> dict:
                 "base_dx": o[3], "base_dy": o[4],
                 "obstacles": {"right": o[5], "up": o[6], "left": o[7], "down": o[8]},
                 "other_drone_dx": o[9], "other_drone_dy": o[10]}
-    # provisioner
     return {"target_x": o[0], "target_y": o[1], "drone_dx": o[2], "drone_dy": o[3],
             "open_directions": [d for d, v in
                                 zip(("east", "north", "west", "south"), o[4:8]) if v > 0.5]}
 
 
 class RuleExtractor:
-    """Arm 1: direct structured-obs -> triples. Zero LLM cost.
-
-    Extraction quality notes (benchmark-tuned):
-    - ``zone_size`` adapts to the map (4x4 grid whatever the area size).
-    - the OBSERVER is the only agent with absolute coordinates, so its
-      detections also carry a motion estimate: two consecutive sightings of
-      the same POI emit ``(poi, heading, dir)`` conf 0.8.
-    - the drone's ``near``/``far`` target facts are dropped: they are echoes
-      of the possibly-stale broadcast, not measurements. ``at`` (r<20) is
-      kept: the drone really is at the broadcast position.
-    - a pickup (``info["success"]``) emits the social fact
-      ``(agent, carries, target)`` for the provisioner/observer to see.
-    """
 
     def __init__(self, pois: list[tuple[str, float, float]] | None = None,
                  zone: int | None = None):
-        """``pois``: named target anchors [(name, x, y)] for position->id lookup.
-
-        ``zone``: zone grid size; None = the module default (250).
-        """
         self.pois = pois or []
         self.zone = zone or ZONE
         self._last_seen: dict[str, tuple[float, float]] = {}   # poi -> pos
@@ -101,7 +61,6 @@ class RuleExtractor:
 
     def extract(self, role: str, agent: str, obs,
                 action=None, info: dict | None = None) -> list[Triple]:
-        """One observation step -> cleaned triples (confidence 1.0: measured)."""
         f = fields(role, obs)
         t: list[Triple] = []
 
@@ -149,7 +108,6 @@ class RuleExtractor:
 
 
 def demo():
-    """Self-check: one hand-built observation per role + junk-guard cases."""
     ex = RuleExtractor(pois=[("target_1", 700.0, 600.0)], zone=125)
 
     d = ex.extract("drone", "drone_0", np.array([10, 20, 0.5, -5, 5, 3, 200, 3, 3, 15, -10], np.float32))
@@ -171,7 +129,6 @@ def demo():
     assert ("target_1", "located_in", zone_of(700, 600, 125)) in okeys, okeys
     assert ("observer_0", "located_in", zone_of(200, 200, 125)) in okeys, okeys
 
-    # second sighting, target moved north -> heading fact with conf 0.8
     o2 = ex.extract("observer", "observer_0",
                     np.array([1000, 700, 640, 90, 200, 200] + [0] * 5, np.float32))
     assert any(t.key() == ("target_1", "heading", "north") for t in o2), o2

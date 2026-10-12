@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="800" viewBox="0 0 1240 800" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3b4252"/>
+    </marker>
+    <marker id="arr-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b36b00"/>
+    </marker>
+    <marker id="arr-down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2c7fb8"/>
+    </marker>
+    <marker id="arr-thin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3a8f80"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c44e52"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4c72b0"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#55a868"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8172b2"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1240" height="800" fill="#ffffff"/>
+
+  <text x="620" y="38" text-anchor="middle" font-size="19" font-weight="bold" fill="#1f2333">
+    Federated Knowledge Sharing with Heterogeneous Agents
+  </text>
+  <text x="620" y="58" text-anchor="middle" font-size="12" fill="#5c6370">
+    private experience &#8594; shared frozen encoder &#8594; alignment to global concept prototypes &#8594; federated synchronization
+  </text>
+
+  <!-- == PRIVATE panel ================================================ -->
+  <rect x="40" y="88" width="360" height="462" rx="10" fill="#f7f5f1" stroke="#b8b2a7" stroke-width="1.3"/>
+  <text x="56" y="110" font-size="12.5" font-weight="bold" fill="#7a6f5d" letter-spacing="1">PRIVATE &#183; AGENT-LOCAL</text>
+  <text x="56" y="126" font-size="9.5" fill="#9a9184">nothing but entity embeddings leaves this panel</text>
+
+  <!-- Agent card 1 : Observer -->
+  <g>
+    <rect x="56" y="140" width="328" height="118" rx="7" fill="#ffffff" stroke="#c9c2b5" stroke-width="1"/>
+    <g transform="translate(76,166)">
+      <path d="M0,7 Q11,-6 22,7 Q11,20 0,7 z" fill="none" stroke="#7a6f5d" stroke-width="1.6"/>
+      <circle cx="11" cy="7" r="3.4" fill="#7a6f5d"/>
+    </g>
+    <text x="108" y="164" font-size="11.5" font-weight="bold" fill="#2e3440">Observer agent</text>
+    <text x="108" y="177" font-size="8.5" fill="#9a9184">private experience corpus</text>
+    <g fill="#e4e0d7">
+      <rect x="76" y="190" width="96" height="5" rx="2.5"/>
+      <rect x="76" y="200" width="80" height="5" rx="2.5"/>
+      <rect x="76" y="210" width="90" height="5" rx="2.5"/>
+    </g>
+    <g stroke="#c9b98f" stroke-width="1.3" fill="none">
+      <path d="M210,208 L246,190"/>
+      <path d="M210,208 L248,222"/>
+      <path d="M246,190 L248,222"/>
+      <path d="M248,222 L280,204"/>
+    </g>
+    <g fill="#8a7f6a">
+      <circle cx="210" cy="208" r="5"/>
+      <circle cx="246" cy="190" r="5"/>
+      <circle cx="248" cy="222" r="5"/>
+      <circle cx="280" cy="204" r="5"/>
+    </g>
+    <text x="218" y="240" font-size="8.5" fill="#9a9184">local knowledge graph</text>
+    <text x="76" y="252" font-size="8.5" fill="#9a9184">TransE entity embeddings</text>
+    <g fill="#8a7f6a">
+      <circle cx="252" cy="249" r="3.5"/><circle cx="266" cy="249" r="3.5"/><circle cx="280" cy="249" r="3.5"/><circle cx="294" cy="249" r="3.5"/><circle cx="308" cy="249" r="3.5"/>
+    </g>
+  </g>
+
+  <!-- Agent card 2 : Drone -->
+  <g>
+    <rect x="56" y="276" width="328" height="118" rx="7" fill="#ffffff" stroke="#c9c2b5" stroke-width="1"/>
+    <g transform="translate(76,296)" stroke="#7a6f5d" stroke-width="1.6" fill="none">
+      <circle cx="4" cy="4" r="4.2"/>
+      <circle cx="20" cy="4" r="4.2"/>
+      <circle cx="4" cy="18" r="4.2"/>
+      <circle cx="20" cy="18" r="4.2"/>
+      <rect x="9" y="7" width="6" height="8" rx="2" fill="#7a6f5d" stroke="none"/>
+    </g>
+    <text x="108" y="300" font-size="11.5" font-weight="bold" fill="#2e3440">Drone agent</text>
+    <text x="108" y="313" font-size="8.5" fill="#9a9184">private experience corpus</text>
+    <g fill="#e4e0d7">
+      <rect x="76" y="326" width="88" height="5" rx="2.5"/>
+      <rect x="76" y="336" width="98" height="5" rx="2.5"/>
+      <rect x="76" y="346" width="72" height="5" rx="2.5"/>
+    </g>
+    <g stroke="#c9b98f" stroke-width="1.3" fill="none">
+      <path d="M214,344 L252,328"/>
+      <path d="M214,344 L250,358"/>
+      <path d="M252,328 L284,346"/>
+    </g>
+    <g fill="#8a7f6a">
+      <circle cx="214" cy="344" r="5"/>
+      <circle cx="252" cy="328" r="5"/>
+      <circle cx="250" cy="358" r="5"/>
+      <circle cx="284" cy="346" r="5"/>
+    </g>
+    <text x="222" y="376" font-size="8.5" fill="#9a9184">local knowledge graph</text>
+    <text x="76" y="388" font-size="8.5" fill="#9a9184">TransE entity embeddings</text>
+    <g fill="#8a7f6a">
+      <circle cx="256" cy="385" r="3.5"/><circle cx="270" cy="385" r="3.5"/><circle cx="284" cy="385" r="3.5"/><circle cx="298" cy="385" r="3.5"/><circle cx="312" cy="385" r="3.5"/>
+    </g>
+  </g>
+
+  <!-- Agent card 3 : Provisioner -->
+  <g>
+    <rect x="56" y="412" width="328" height="118" rx="7" fill="#ffffff" stroke="#c9c2b5" stroke-width="1"/>
+    <g transform="translate(76,436)" stroke="#7a6f5d" stroke-width="1.6" fill="none">
+      <path d="M2,8 L12,2 L22,8 L22,18 L12,24 L2,18 z"/>
+      <path d="M2,8 L12,13 L22,8 M12,13 L12,24"/>
+    </g>
+    <text x="108" y="436" font-size="11.5" font-weight="bold" fill="#2e3440">Provisioner agent</text>
+    <text x="108" y="449" font-size="8.5" fill="#9a9184">private experience corpus</text>
+    <g fill="#e4e0d7">
+      <rect x="76" y="462" width="92" height="5" rx="2.5"/>
+      <rect x="76" y="472" width="78" height="5" rx="2.5"/>
+    </g>
+    <g stroke="#c9b98f" stroke-width="1.3" fill="none">
+      <path d="M212,482 L248,466"/>
+      <path d="M212,482 L250,494"/>
+      <path d="M248,466 L282,486"/>
+      <path d="M250,494 L282,486"/>
+    </g>
+    <g fill="#8a7f6a">
+      <circle cx="212" cy="482" r="5"/>
+      <circle cx="248" cy="466" r="5"/>
+      <circle cx="250" cy="494" r="5"/>
+      <circle cx="282" cy="486" r="5"/>
+    </g>
+    <text x="220" y="512" font-size="8.5" fill="#9a9184">local knowledge graph</text>
+    <text x="76" y="524" font-size="8.5" fill="#9a9184">TransE entity embeddings</text>
+    <g fill="#8a7f6a">
+      <circle cx="256" cy="521" r="3.5"/><circle cx="270" cy="521" r="3.5"/><circle cx="284" cy="521" r="3.5"/><circle cx="298" cy="521" r="3.5"/><circle cx="312" cy="521" r="3.5"/>
+    </g>
+  </g>
+
+  <!-- arrows: agents to encoder -->
+  <g stroke="#8a7f6a" stroke-width="1.4" fill="none">
+    <path d="M384,199 C410,199 414,178 428,172" marker-end="url(#arr)"/>
+    <path d="M384,335 C410,335 414,192 428,192" marker-end="url(#arr)"/>
+    <path d="M384,471 C412,471 414,208 428,212" marker-end="url(#arr)"/>
+  </g>
+  <text x="398" y="266" font-size="8.5" fill="#8a7f6a">extracted</text>
+  <text x="394" y="276" font-size="8.5" fill="#8a7f6a">entities</text>
+
+  <!-- == SHARED encoder tower ========================================= -->
+  <rect x="430" y="140" width="222" height="90" rx="9" fill="#eef3fa" stroke="#4c72b0" stroke-width="1.6"/>
+  <text x="547" y="163" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#2c4770">Shared BERT encoder</text>
+  <text x="547" y="177" text-anchor="middle" font-size="8.5" fill="#6d7f9c">frozen &#183; jointly pretrained &#183; agent-agnostic</text>
+  <g transform="translate(447,156)" stroke="#4c72b0" stroke-width="1.4">
+    <path d="M0,-7 L0,7 M-6,-4 L6,4 M-6,4 L6,-4" fill="none"/>
+  </g>
+  <g fill="#ffffff" stroke="#4c72b0" stroke-width="1">
+    <rect x="468" y="212" width="146" height="7" rx="3.5" opacity="0.9"/>
+    <rect x="480" y="200" width="122" height="7" rx="3.5" opacity="0.75"/>
+    <rect x="492" y="188" width="98" height="7" rx="3.5" opacity="0.6"/>
+  </g>
+
+  <g stroke="#4c72b0" stroke-width="1.4" fill="none">
+    <path d="M541,230 L541,266" marker-end="url(#arr-thin)"/>
+  </g>
+  <rect x="470" y="272" width="142" height="16" rx="8" fill="#ffffff" stroke="#4c72b0" stroke-width="1"/>
+  <text x="541" y="283.5" text-anchor="middle" font-size="8.5" fill="#4c72b0">semantic embeddings</text>
+  <g stroke="#4c72b0" stroke-width="1.4" fill="none">
+    <path d="M541,288 L541,324" marker-end="url(#arr-thin)"/>
+  </g>
+
+  <!-- == Alignment network ============================================ -->
+  <rect x="446" y="328" width="190" height="74" rx="9" fill="#eaf4f2" stroke="#3a8f80" stroke-width="1.4"/>
+  <text x="541" y="350" text-anchor="middle" font-size="11" font-weight="bold" fill="#22554c">Alignment network</text>
+  <text x="541" y="363" text-anchor="middle" font-size="8.5" fill="#5b8c84">small trainable head</text>
+  <text x="541" y="376" text-anchor="middle" font-size="8.5" fill="#5b8c84">softmax over K prototypes</text>
+  <text x="541" y="392" text-anchor="middle" font-size="8.5" fill="#5b8c84">384 &#8594; K &#183; soft placement</text>
+
+  <!-- fan of arrows: head to prototypes -->
+  <g stroke="#3a8f80" stroke-width="1" fill="none" opacity="0.85">
+    <path d="M636,348 C690,330 720,205 800,190" marker-end="url(#arr-thin)"/>
+    <path d="M636,356 C686,330 706,272 747,262" marker-end="url(#arr-thin)"/>
+    <path d="M636,366 C700,370 720,384 776,390" marker-end="url(#arr-thin)"/>
+    <path d="M636,376 C750,374 850,296 934,284" marker-end="url(#arr-thin)"/>
+    <path d="M636,388 C800,344 980,320 1134,252" marker-end="url(#arr-thin)"/>
+  </g>
+
+  <!-- == GLOBAL concept space ========================================= -->
+  <rect x="692" y="88" width="508" height="360" rx="10" fill="#f2f7fd" stroke="#4c72b0" stroke-width="1.5"/>
+  <text x="708" y="110" font-size="12.5" font-weight="bold" fill="#2c4770" letter-spacing="1">SHARED &#183; GLOBAL CONCEPT SPACE</text>
+  <text x="708" y="126" font-size="9.5" fill="#6d7f9c">K fixed concept prototypes &#183; fixed global relations (closed enum)</text>
+
+  <!-- global concept nodes -->
+  <g text-anchor="middle">
+    <!-- Target -->
+    <circle cx="810" cy="182" r="17" fill="#ffffff" stroke="#2c4770" stroke-width="1.6"/>
+    <circle cx="810" cy="182" r="7" fill="none" stroke="#2c4770" stroke-width="1.2"/>
+    <circle cx="810" cy="182" r="2.5" fill="#2c4770"/>
+    <text x="810" y="214" font-size="10.5" font-weight="bold" fill="#2c4770">Target</text>
+    <!-- Hazard -->
+    <circle cx="905" cy="205" r="17" fill="#ffffff" stroke="#2c4770" stroke-width="1.6"/>
+    <path d="M908,194 L897,207 L903,207 L900,218 L913,204 L906,204 L908,194 z" fill="#2c4770"/>
+    <text x="905" y="239" font-size="10.5" font-weight="bold" fill="#2c4770">Hazard</text>
+    <!-- Base -->
+    <circle cx="1032" cy="158" r="17" fill="#ffffff" stroke="#2c4770" stroke-width="1.6"/>
+    <path d="M1024,165 L1024,155 L1032,149 L1040,155 L1040,165 z" fill="none" stroke="#2c4770" stroke-width="1.6"/>
+    <text x="1032" y="192" font-size="10.5" font-weight="bold" fill="#2c4770">Base</text>
+    <!-- Zone -->
+    <circle cx="1148" cy="240" r="17" fill="#ffffff" stroke="#2c4770" stroke-width="1.6"/>
+    <g stroke="#2c4770" stroke-width="1.2" fill="none">
+      <rect x="1140" y="232" width="17" height="17"/>
+      <path d="M1148.5,232 L1148.5,249 M1140,240.5 L1157,240.5"/>
+    </g>
+    <text x="1148" y="274" font-size="10.5" font-weight="bold" fill="#2c4770">Zone</text>
+    <!-- Obstacle -->
+    <circle cx="730" cy="272" r="17" fill="#ffffff" stroke="#2c4770" stroke-width="1.6"/>
+    <path d="M722,278 L727,264 L733,272 L739,260 L741,278 z" fill="none" stroke="#2c4770" stroke-width="1.6"/>
+    <text x="730" y="248" font-size="10.5" font-weight="bold" fill="#2c4770">Obstacle</text>
+    <!-- Battery -->
+    <circle cx="950" cy="290" r="17" fill="#ffffff" stroke="#2c4770" stroke-width="1.6"/>
+    <g stroke="#2c4770" stroke-width="1.5" fill="none">
+      <rect x="943" y="285" width="12" height="9" rx="1.5"/>
+      <path d="M957,288 L957,291" stroke-width="2.6"/>
+      <path d="M949,288 L949,291 M946.5,289.5 L946.5,287" stroke-width="1.1"/>
+    </g>
+    <text x="950" y="324" font-size="10.5" font-weight="bold" fill="#2c4770">Battery</text>
+    <!-- Supply -->
+    <circle cx="1090" cy="365" r="17" fill="#ffffff" stroke="#2c4770" stroke-width="1.6"/>
+    <g stroke="#2c4770" stroke-width="1.5" fill="none">
+      <rect x="1082" y="361" width="16" height="10" rx="1.5"/>
+      <path d="M1082,364.5 L1090,368.5 L1098,364.5"/>
+    </g>
+    <text x="1090" y="399" font-size="10.5" font-weight="bold" fill="#2c4770">Supply</text>
+    <!-- Route -->
+    <circle cx="795" cy="392" r="17" fill="#ffffff" stroke="#2c4770" stroke-width="1.6"/>
+    <path d="M786,398 C786,384 805,398 805,385" fill="none" stroke="#2c4770" stroke-width="1.6" stroke-dasharray="3,2.5"/>
+    <text x="795" y="426" font-size="10.5" font-weight="bold" fill="#2c4770">Route</text>
+    <!-- faint additional prototypes -->
+    <g fill="#a9bcd4">
+      <circle cx="762" cy="336" r="5"/>
+      <circle cx="800" cy="348" r="5"/>
+      <circle cx="948" cy="212" r="5"/>
+      <circle cx="1092" cy="300" r="5"/>
+      <circle cx="1156" cy="316" r="5"/>
+      <circle cx="880" cy="352" r="5"/>
+      <circle cx="1020" cy="404" r="5"/>
+      <circle cx="716" cy="392" r="5"/>
+    </g>
+  </g>
+  <text x="1180" y="380" font-size="10" font-style="italic" fill="#6d7f9c" text-anchor="middle" transform="rotate(-90 1180,380)">&#8942;  K prototypes</text>
+
+  <!-- fixed global relations (clean corridors) -->
+  <g font-size="8" fill="none" stroke-width="1.8">
+    <!-- Hazard CAUSES Target -->
+    <path d="M888,197 Q856,166 829,180" stroke="#c44e52" marker-end="url(#arr-red)"/>
+    <rect x="846" y="164" width="42" height="11" rx="5.5" fill="#ffffff" stroke="none" opacity="0.92"/>
+    <text x="867" y="172.5" text-anchor="middle" fill="#c44e52" stroke="none">CAUSES</text>
+
+    <!-- Base PREVENTS Hazard -->
+    <path d="M1020,170 Q962,170 923,199" stroke="#8172b2" marker-end="url(#arr-purple)"/>
+    <rect x="952" y="180" width="52" height="11" rx="5.5" fill="#ffffff" stroke="none" opacity="0.92"/>
+    <text x="978" y="188.5" text-anchor="middle" fill="#8172b2" stroke="none">PREVENTS</text>
+
+    <!-- Route RECOMMENDS Target -->
+    <path d="M792,382 Q744,290 794,194" stroke="#55a868" marker-end="url(#arr-green)"/>
+    <rect x="748" y="288" width="60" height="11" rx="5.5" fill="#ffffff" stroke="none" opacity="0.92"/>
+    <text x="778" y="296.5" text-anchor="middle" fill="#55a868" stroke="none">RECOMMENDS</text>
+
+    <!-- Battery REQUIRES Base -->
+    <path d="M960,276 Q990,210 1020,174" stroke="#4c72b0" marker-end="url(#arr-blue)"/>
+    <!-- Base REQUIRES Supply -->
+    <path d="M1040,176 Q1066,240 1082,348" stroke="#4c72b0" marker-end="url(#arr-blue)"/>
+    <rect x="1040" y="252" width="52" height="11" rx="5.5" fill="#ffffff" stroke="none" opacity="0.92"/>
+    <text x="1066" y="260.5" text-anchor="middle" fill="#4c72b0" stroke="none">REQUIRES</text>
+  </g>
+
+  <!-- relation legend at bottom of panel -->
+  <g font-size="8.5" fill="none" stroke-width="2">
+    <path d="M714,440 L736,440" stroke="#55a868" marker-end="url(#arr-green)"/>
+    <text x="742" y="443" fill="#55a868" stroke="none">RECOMMENDS</text>
+    <path d="M828,440 L850,440" stroke="#4c72b0" marker-end="url(#arr-blue)"/>
+    <text x="856" y="443" fill="#4c72b0" stroke="none">REQUIRES</text>
+    <path d="M922,440 L944,440" stroke="#c44e52" marker-end="url(#arr-red)"/>
+    <text x="950" y="443" fill="#c44e52" stroke="none">CAUSES</text>
+    <path d="M1016,440 L1038,440" stroke="#8172b2" marker-end="url(#arr-purple)"/>
+    <text x="1044" y="443" fill="#8172b2" stroke="none">PREVENTS</text>
+  </g>
+
+  <!-- == Alignment objective ========================================== -->
+  <rect x="692" y="462" width="508" height="130" rx="10" fill="#ffffff" stroke="#3a8f80" stroke-width="1.4"/>
+  <text x="710" y="484" font-size="12" font-weight="bold" fill="#22554c">Alignment objective</text>
+  <text x="946" y="484" font-size="10.5" fill="#5b8c84" text-anchor="middle">L = L<tspan baseline-shift="sub" font-size="7">entity</tspan> + L<tspan baseline-shift="sub" font-size="7">relation</tspan></text>
+
+  <!-- (a) entity alignment -->
+  <g>
+    <rect x="704" y="494" width="238" height="84" rx="7" fill="#f7fbfa" stroke="#bcd9d3" stroke-width="1"/>
+    <text x="716" y="511" font-size="10.5" font-weight="bold" fill="#22554c">&#9312; Entity alignment</text>
+    <circle cx="748" cy="544" r="6" fill="#8a7f6a"/>
+    <text x="758" y="548" font-size="9" fill="#5c6370">"target"</text>
+    <circle cx="748" cy="562" r="6" fill="#8a7f6a"/>
+    <text x="758" y="566" font-size="9" fill="#5c6370">"goal"</text>
+    <g stroke="#3a8f80" stroke-width="1.3" fill="none">
+      <path d="M754,542 Q804,522 866,548" marker-end="url(#arr-thin)"/>
+      <path d="M754,564 Q804,584 866,558" marker-end="url(#arr-thin)"/>
+    </g>
+    <circle cx="880" cy="553" r="9" fill="#ffffff" stroke="#22554c" stroke-width="1.8"/>
+    <circle cx="880" cy="553" r="3" fill="#22554c"/>
+    <text x="880" y="576" text-anchor="middle" font-size="9" fill="#22554c">concept</text>
+    <text x="716" y="589" font-size="8.5" fill="#6d7f9c" font-style="italic">equivalent local entities &#8594; same prototype</text>
+  </g>
+
+  <!-- (b) relational consistency -->
+  <g font-size="9" fill="#5c6370">
+    <rect x="950" y="494" width="238" height="84" rx="7" fill="#f7fbfa" stroke="#bcd9d3" stroke-width="1"/>
+    <text x="962" y="511" font-size="10.5" font-weight="bold" fill="#22554c">&#9313; Relational consistency</text>
+
+    <circle cx="972" cy="536" r="5" fill="#8a7f6a"/>
+    <circle cx="1016" cy="536" r="5" fill="#8a7f6a"/>
+    <path d="M978,536 L1009,536" stroke="#8a7f6a" stroke-width="1.2" fill="none" marker-end="url(#arr)"/>
+    <text x="994" y="530" text-anchor="middle" font-size="7.5">local relations</text>
+
+    <text x="1040" y="540" text-anchor="middle" font-size="12" fill="#9a9184">&#8776;</text>
+
+    <circle cx="1068" cy="536" r="5" fill="#ffffff" stroke="#22554c" stroke-width="1.5"/>
+    <circle cx="1112" cy="536" r="5" fill="#ffffff" stroke="#22554c" stroke-width="1.5"/>
+    <path d="M1074,536 L1105,536" stroke="#22554c" stroke-width="1.2" fill="none" marker-end="url(#arr)"/>
+    <text x="1090" y="530" text-anchor="middle" font-size="7.5" fill="#22554c">fixed relations</text>
+
+    <circle cx="972" cy="556" r="5" fill="#b0a894"/>
+    <circle cx="1016" cy="556" r="5" fill="#b0a894"/>
+    <path d="M978,556 L1009,556" stroke="#b0a894" stroke-width="1.1" fill="none" marker-end="url(#arr)"/>
+    <circle cx="1068" cy="556" r="5" fill="#ffffff" stroke="#7a9c94" stroke-width="1.4"/>
+    <circle cx="1112" cy="556" r="5" fill="#ffffff" stroke="#7a9c94" stroke-width="1.4"/>
+    <path d="M1074,556 L1109,556" stroke="#7a9c94" stroke-width="1.1" fill="none" marker-end="url(#arr)"/>
+    <text x="962" y="589" font-size="8.5" fill="#6d7f9c" font-style="italic">relations preserved across aligned concepts</text>
+  </g>
+
+  <!-- concept rows feed the losses -->
+  <g stroke="#3a8f80" stroke-width="1.2" fill="none">
+    <path d="M946,448 L946,458" marker-end="url(#arr-thin)"/>
+  </g>
+
+  <!-- == Federated synchronization band ================================ -->
+  <rect x="40" y="614" width="1160" height="132" rx="10" fill="#fbf8f2" stroke="#c9a15a" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="60" y="638" font-size="12" font-weight="bold" fill="#8a6a2b" letter-spacing="1">FEDERATED SYNCHRONIZATION</text>
+  <text x="60" y="652" font-size="8.5" fill="#a08c60">round t: uplink &#8594; aggregate &#8594; broadcast &#8594; local refinement</text>
+
+  <!-- server cylinder -->
+  <g transform="translate(600,668)">
+    <path d="M-42,14 L-42,52 M42,14 L42,52" stroke="#8a6a2b" stroke-width="1.4" fill="none"/>
+    <path d="M-42,34 A42,10 0 0 0 42,34 M-42,24 A42,10 0 0 0 42,24" stroke="#8a6a2b" stroke-width="1" fill="none" opacity="0.55"/>
+    <ellipse cx="0" cy="52" rx="42" ry="10" fill="#ffffff" stroke="#8a6a2b" stroke-width="1.4"/>
+    <ellipse cx="0" cy="14" rx="42" ry="10" fill="#ffffff" stroke="#8a6a2b" stroke-width="1.4"/>
+    <text x="0" y="82" text-anchor="middle" font-size="10" font-weight="bold" fill="#8a6a2b">FedE server</text>
+    <text x="0" y="93" text-anchor="middle" font-size="8" fill="#9a8a68">global entity table E_g</text>
+  </g>
+
+  <!-- uplink (orange dashed): private panel -> server -->
+  <g stroke="#b36b00" stroke-width="1.4" fill="none" stroke-dasharray="5,3">
+    <path d="M150,550 C150,650 430,686 550,682" marker-end="url(#arr-up)"/>
+    <path d="M320,550 C360,648 460,700 550,706" marker-end="url(#arr-up)"/>
+  </g>
+  <g>
+    <rect x="196" y="596" width="146" height="24" rx="5" fill="#fbf8f2" stroke="#d8b06a" stroke-width="0.8"/>
+    <text x="269" y="606" text-anchor="middle" font-size="9" fill="#b36b00" font-weight="bold">uplink: entity embeddings</text>
+    <text x="269" y="616" text-anchor="middle" font-size="7.5" fill="#b36b00">(triples &amp; private relations stay local)</text>
+  </g>
+
+  <!-- downlink (blue dotted): server -> agents -->
+  <g stroke="#2c7fb8" stroke-width="1.4" fill="none" stroke-dasharray="2,3">
+    <path d="M556,686 C470,650 380,570 240,556" marker-end="url(#arr-down)"/>
+    <path d="M560,728 C490,720 390,650 362,558" marker-end="url(#arr-down)"/>
+  </g>
+  <g>
+    <rect x="404" y="598" width="150" height="24" rx="5" fill="#fbf8f2" stroke="#9cc3dc" stroke-width="0.8"/>
+    <text x="479" y="608" text-anchor="middle" font-size="9" fill="#2c7fb8" font-weight="bold">broadcast: E_g + registry</text>
+    <text x="479" y="618" text-anchor="middle" font-size="7.5" fill="#2c7fb8">(agents adopt geometry, refine locally)</text>
+  </g>
+
+  <!-- == footer ========================================================= -->
+  <text x="620" y="780" text-anchor="middle" font-size="9" fill="#a0a6ad">
+    orange dashed = private uplink &#183; blue dotted = global downlink &#183; one frozen encoder shared by all; only concept geometry is federated
+  </text>
+</svg>

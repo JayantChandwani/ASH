@@ -1,0 +1,69 @@
+"""Grow a shared knowledge graph one client at a time and log it per round.
+
+Each round one more client joins and shares a few facts in its own words:
+
+    A  drone REQUIRES battery
+    B  highway CONNECTED_TO objective
+    C  power_cell PART_OF uav, uav LOCATED_AT street   (synonyms of A's and B's words)
+    D  rotorcraft LOCATED_AT highway                   (a synonym nobody used yet)
+    E  trombone REQUIRES goal                          (an unrelated word)
+
+    conda run -n qmul python experiments/kg_log_example.py --log-kg
+
+writes ``outputs/kg_log.jsonl`` (change it with ``--kg-log-path``). Without
+``--log-kg`` nothing is written. Open ``frontend/kg_viewer.html`` and choose
+the file. Needs ollama with ``nomic-embed-text`` running.
+"""
+import argparse
+from pathlib import Path
+
+import torch
+from syn_alignment import encode_fn
+
+from ash.global_alignment import AlignmentClient, AlignmentServer
+from ash.kg import KGLog, KGStore
+
+JOINING = [
+    ("A", [("drone", "REQUIRES", "battery")]),
+    ("B", [("highway", "CONNECTED_TO", "objective")]),
+    ("C", [("power_cell", "PART_OF", "uav"), ("uav", "LOCATED_AT", "street")]),
+    ("D", [("rotorcraft", "LOCATED_AT", "highway")]),
+    ("E", [("trombone", "REQUIRES", "goal")]),
+]
+
+
+def run_round(server: AlignmentServer, clients: list[AlignmentClient]) -> None:
+    server.aggregate([client.send() for client in clients])
+    frame = server.broadcast()
+    for client in clients:
+        client.receive(frame)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--log-kg", action="store_true",
+                        help="write the knowledge graph after every round")
+    parser.add_argument("--kg-log-path", default="outputs/kg_log.jsonl")
+    args = parser.parse_args()
+
+    kg_log = KGLog(Path(args.kg_log_path), enabled=args.log_kg)
+    torch.manual_seed(0)
+    server = AlignmentServer(tau=0.4)
+    clients: list[AlignmentClient] = []
+
+    for round_id, (name, facts) in enumerate(JOINING):
+        clients.append(AlignmentClient(name, KGStore(facts), encode_fn))
+        run_round(server, clients)
+        graphs = {"global": server, **{client.name: client.store for client in clients}}
+        kg_log.log_round(round_id, graphs)
+        print(f"round {round_id}: {name} joined -> {len(server.concepts.slots)} slots, "
+              f"{len(server.labeled_triples())} shared facts")
+
+    print("\nshared graph:")
+    print(KGStore(server.labeled_triples()))
+    print("\nclient E's own graph:")
+    print(clients[-1].store)
+
+
+if __name__ == "__main__":
+    main()

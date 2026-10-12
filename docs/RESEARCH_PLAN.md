@@ -6,12 +6,15 @@ with the scientific method: one small, falsifiable hypothesis at a time, a
 frozen measurement protocol, pre-registered decision rules, and a written
 result note before any next step is built.
 
-Scope: the evidence portfolio is **multi-environment**. The **heterogeneous
-AgentsNet extension** (Environment C) is the primary evidence environment;
-τ²-bench telecom (Environment B) follows later; HeMAC (Environment A) is
-retained as the dynamics stress case (see §2b — the Sep-2026 ledger entry
-records its kill as an evidence environment). Each environment registers its
-own frozen protocol before hosting hypotheses (§2).
+Scope: the evidence portfolio is **multi-environment**. The first paper uses
+two environments: **AgentsNet vertex cover** with a Scout and a Committer
+(`docs/VERTEX_COVER_ENV.md`) as the controlled primary, and one richer second
+environment chosen from Collab-Overcooked, τ²-bench and the AWS multi-agent
+collaboration scenarios (§2b). HeMAC is no longer an evidence environment
+(the Sep-2026 ledger entry records why) and its code is broken pending
+removal. Each environment registers its own frozen protocol before hosting
+experiments (§2). The paper's claims and minimum experiment set are in §1
+and §4a (registered 2026-10).
 
 ## 1. Research Question
 
@@ -72,6 +75,30 @@ decision engines for extraction scoring and bounded-output agents) is an
 the experiments above, and is pursued only where it does not entangle the
 knowledge-sharing variable.
 
+### Paper claims (registered 2026-10)
+
+The first paper sells the framework on three claims. Each has an experiment
+that can fail (§4a).
+
+1. **Sharing through the KG is needed.** Agents whose abilities are split
+   cannot solve the task alone; sharing through the KG lets them.
+2. **Privacy and communication efficiency.** Compared with sharing raw
+   observations, the KG keeps most of the task success while sending fewer
+   tokens and exposing less private content.
+3. **A strict schema keeps what matters.** Forcing knowledge into a closed
+   relation set stops agents sharing trivial content: compared with free-text
+   notes at the same context budget, KG facts are more often useful and task
+   success is not lower.
+
+Not claimed in the first paper: confidence-aware fusion, conflict and
+staleness handling at scale, cross-graph transfer, a formal privacy
+guarantee. These stay as deferred hypotheses (§4b).
+
+Before submission: check the closest published designs (shared-memory and
+blackboard multi-agent LLM systems) and state how this setting differs. No
+published method has yet been found that fits as a direct baseline; that
+search is not done.
+
 ## 2. Frozen Protocol (principle)
 
 Applies to every funded run below. A run that deviates is not comparable and
@@ -82,9 +109,24 @@ must be marked as such.
   rounds/cycles or task count, LLM + temperature, primary/secondary metrics,
   statistical bar). The protocol is recorded in this document and in the run
   header; any change is a pipeline change → invalidates prior evidence.
-- **Arms (Axis 1 ladder, env-agnostic)**: independent · text-only · kg ·
-  kg + confidence — the consumer-facing ladder is identical across
-  environments so effects are attributable to knowledge, not harness.
+- **Arms (registered 2026-10, env-agnostic)**: four arms, identical across
+  environments so effects come from what is shared, not from the harness:
+  1. **independent**: no sharing (floor).
+  2. **raw sharing**: each client uploads its raw observations; agents
+     retrieve from them (most information, most exposure, most tokens).
+  3. **text notes**: each client uploads free-text notes it writes from its
+     observations; agents retrieve them (the control for the schema).
+  4. **kg**: each client uploads triples in the closed relation set
+     (`ash/global_alignment/relations.py`); agents retrieve them.
+
+  Arms 2 and 3 share one retriever; only what is stored differs. Arms 2-4
+  get the **same retrieved-context budget** per decision (fixed tokens), and
+  all arms get the same model, temperature, rounds and local epochs.
+  kg + confidence is deferred, not an arm of the first paper.
+- **Ruled out as arms**: direct agent-to-agent messages (breaks the
+  federated constraint; raw sharing already plays the unlimited-sharing
+  reference) and dumping the whole shared store into every prompt (not a
+  fair use of text).
 - **Cross-arm pairing**: same seed/task per round across arms so paired
   differences are the analysis unit (per-environment pairing scheme).
 - **LLM**: fixed model/temperature for the whole run set; the serving backend
@@ -100,31 +142,27 @@ must be marked as such.
 superseded by the benchmark-scenario ladder (§7, Sep 2026) which killed HeMAC
 as an evidence environment. Its ledger rows remain the historical record.
 
-## 2b. Environment Portfolio
+## 2b. Environment Portfolio (updated 2026-10)
 
-Requirement checklist derived from RQ-1..3: (1) an **actionability gradient**
-— knowledge must convert to reward; (2) a **ground-truth oracle** for
-retrieval scoring, with state that changes over time (staleness/contradiction
-by design); (3) **information-gated success** — coordination demonstrably
-matters; (4) **tunable heterogeneity** so sharing-vs-no-sharing is controlled.
+What a paper environment must give: (1) heterogeneous agents whose action
+spaces differ; (2) success that needs information only another agent holds;
+(3) automatic scoring, ideally exact; (4) cheap enough for paired runs over
+many tasks; (5) room for trivial content, so the schema claim (§1) can show.
 
-| Environment | Heterogeneity source | Ground truth / oracle | Actionability gradient | Variance | Serves |
+| Environment | Agents | Scoring | Cost | Fits | Status |
 |---|---|---|---|---|---|
-| **Heterogeneous AgentsNet** (primary) | **Role-partitioned nodes**: sensor / colorer / edge-owner / negotiator / voter / teller / relay — disjoint observation slices **and disjoint message schemas** per role | Exact: the true graph; state advances each round, so sensor reports are naturally stale by one round | High *by construction*: role partitioning makes any solution impossible without cross-role knowledge flow | Very low (deterministic; all-or-nothing network scoring; thousands of episodes cheap) | RQ-2, RQ-3 core (oracle-scored retrieval, counterfactual relevance at high N); RQ-1 (knowledge must cross role boundaries to matter) |
-| τ²-bench telecom (secondary, later) | Dual-control: agent-side DB/API tools vs user-side device tools — disjoint interfaces over one state | Exact: DB + device simulator; state changes over a conversation (organic staleness outside agents' control) | High: Sierra et al. show ~25-pt pass¹ drop in dual-control vs solo | Low (deterministic env; LLM sampling only; pass^k metric) | RQ-1 (grounded, task-grounded facts in a natural-language workflow), organic staleness flavor of RQ-2 |
-| τ² airline / retail | Same harness, different state structure + policies | Same oracle | High | Low | Cheap cross-domain test of the **task-agnostic** claim (RQ-1) |
-| **Collab-Overcooked** (Env A2) | Chef + assistant, asymmetric recipe/task knowledge | Layout + pot/ingredient state observable | Strategic facts load-bearing | Moderate (turn-based, deterministic transitions) | RQ-1 (strategic knowledge in an LLM-native setting) |
-| **Level-Based Foraging** (PettingZoo) | Heterogeneous foraging skill levels | Full-observability mode → exact oracle | Moderate: item access gated by capability | Very low (deterministic, discrete; thousands of episodes cheap) | RQ-2 at high N (growth curves, contradiction injection), RQ-3 counterfactual ablations |
-| **HeMAC** (stress case only) | Embodied roles, comm gated by building proximity | None for retrieval quality; stochastic respawns | **Measured: near zero** — the repo heuristic beats informed LLM arms (§7) | Very high (±140-class) | Dynamics stress case; smoke-testing harness mechanics only |
+| **AgentsNet vertex cover** (primary, controlled) | Scout (`inspect(node)`, sees the edges it inspected) and Committer (`set(node, Yes/No)`, sees answers and the score, no edges); one of each per graph; action budgets | Exact: upstream `get_score`, parity-checked by `experiments/check_agentsnet_parity.py` | Low: deterministic env, LLM calls only | (1)-(4); weak on (5): nearly all useful content is edges | Design agreed (`docs/VERTEX_COVER_ENV.md`); budget calibration next |
+| **Collab-Overcooked** | Chef + assistant, asymmetric recipe and resource knowledge | Automatic task completion (from earlier notes; not re-checked in 2026-10) | Moderate: many LLM turns per episode | (1)-(3); (5) likely | Candidate |
+| **τ²-bench (telecom)** | Agent-side DB/API tools vs user-side device tools | Exact: final DB/device state, pass^k | Moderate | (1)-(4); the user side is an LLM simulator in the benchmark, so making it a KG client changes the benchmark | Candidate |
+| **AWS multi-agent collaboration scenarios** (arXiv 2412.05449) | Named specialist agents, each with its own tools; 3 domains x 30 scenarios | LLM judge over per-scenario assertions | High: judge calls per run, and tool backends must be built (none ship with it) | (1), (2), (5) strongly; (3) only through a judge | Candidate; most realistic, most expensive |
 
-Selection rule: an experiment's primary evidence comes from the environment
-whose checklist row fits the question. **AgentsNet-het is the primary**: it
-satisfies all four checklist items and is the only environment where
-knowledge sharing is *structurally load-bearing* (role partitioning makes
-cross-role fact flow necessary for any solution), with exact oracles and
-cheap mass N for the counterfactual measurements RQ-3 requires. τ²-telecom
-is the second binding (organic staleness + natural-language workflows) once
-the AgentsNet extension is built.
+Noted, not candidates for the first paper: OpenSpiel cooperative games (text
+or tensor observations, mostly identical action sets across players),
+Level-Based Foraging, and HeMAC (killed as an evidence environment, §7).
+
+Selection rule: vertex cover carries claims 1 and 2 with exact scoring. The
+second environment must carry claim 3, where vertex cover is weak, so it is
+chosen by (5) first and cost second. Decision pending.
 
 Step 0 (§5) adds the truncation, results-dump, and privacy-audit
 instrumentation that makes these metrics real; until then the protocol is a
@@ -142,44 +180,57 @@ no-sharing at proper n. Superseded lessons from the Sep-2026 benchmark ladder
 cannot ground are waste; (d) environments without an oracle cannot score
 retrieval quality, so conflict/scale mechanisms are untestable there.
 
-## 4. Hypotheses (one at a time, in this order)
+## 4. Experiments
 
-Each hypothesis has: claim → test → decision rule → gate. A hypothesis is
-**not** a next step until the previous gate passes and its Result note is
-written (§7). "Fix pipeline" = diagnose with extraction/retrieval trace, fix,
-re-reun affected baselines, then retry the same hypothesis — never silently
-change gears to a different hypothesis.
+"Fix pipeline" = diagnose with extraction/retrieval trace, fix, re-run the
+affected baselines, then retry the same experiment; never silently switch to
+a different one.
 
-*Re-registered 2026-09 on the environment portfolio (§2b) after the HeMAC
-kill decision. Primary binding: the **heterogeneous AgentsNet extension**
-(§2b) — role-partitioned nodes with disjoint observation slices and message
-schemas; the published benchmark is homogeneous, so the extension (and its
-frozen protocol) is designed and registered before H0-v2 runs. τ²-telecom
-binding follows (organic staleness + natural-language workflows).*
+### 4a. Paper experiment set (registered 2026-10)
 
-### H0-v2 — Sharing beats no-sharing where facts are actionable. *First hypothesis.*
-- **Claim**: in an information-partitioned agent network (heterogeneous
-  AgentsNet, role-partitioned nodes), shared-kg arms outperform independent
-  agents on network-level task success (all-or-nothing correctness), with
-  paired graph/task seeds as the analysis unit.
-- **Test**: ladder on the AgentsNet-het extension (sensor/actuator role
-  partitioning), paired by graph seed, N sized for CI exclusion of 0
-  (deterministic rounds → thousands of paired units are cheap).
-- **Decision rule**: kg arm's network success rate higher than independent,
-  sign consistency across paired units, bootstrap CI of the difference
-  excluding 0.
-- **Gate**: **pass** → H1. **fail** → trace-diagnose extraction/retrieval,
-  fix, re-run. No new architecture before this passes.
+One main table and one plot, on both paper environments. Every arm runs on
+the same set of tasks (graphs or scenarios), paired across arms.
 
-### H1-v2 — Semantic structure beats flat text (carried from v1).
-- **Claim**: at matched knowledge, graph-organized KG arms beat shared
-  free-text memory.
-- **Test**: same ladder, τ² telecom; scale up rounds/tasks if CI demands.
-- **Decision rule**: kg arms beat text-only on mean + paired signs.
-- **Gate**: **pass** → structure is load-bearing → build HippoRAG mechanisms
-  (synonymy edges + PPR, `kg-v2`), then **H1b**: kg-v2 > text-only.
-  **fail** → the KG stays a fact list at this scale; revisit structure work
-  before proceeding.
+**Main table** (arms x environments). Columns:
+- perfect-solve rate (primary): share of tasks with a perfect final score;
+- mean final score;
+- upload cost: tokens uploaded per client per round;
+- context cost: retrieved-context tokens used per decision;
+- leak rate: share of uploaded items carrying private content (§6);
+- useful-fact share: share of shared items that are true and needed by the
+  other agent (exact in vertex cover from the true graph; needs a judge in
+  free-text environments).
+
+**Plot**: score after every round, per arm. The harness computes it; agents
+never see it unless their role does (only the vertex-cover Committer).
+
+| Claim (§1) | Comparison | Decision rule |
+|---|---|---|
+| P1: sharing is needed | kg vs independent | kg perfect-solve rate higher; bootstrap CI of the paired difference excludes 0 |
+| P2: privacy and efficiency | kg vs raw sharing | upload cost and leak rate lower (CI excludes 0) **and** perfect-solve rate within a set margin of raw sharing |
+| P3: the schema keeps what matters | kg vs text notes | useful-fact share higher (CI excludes 0) **and** perfect-solve rate not lower by more than a set margin |
+
+The P2 and P3 margins and the number of tasks are fixed after a pilot (about
+10 tasks per arm, to estimate variance) and before the main runs; changing
+them afterwards invalidates the runs. Statistics: paired by task, bootstrap
+over tasks, sign consistency reported; no p-value theater.
+
+Known risks, written down before running:
+- P3 may not show in vertex cover (little trivial content to filter); the
+  second environment carries it.
+- In vertex cover the useful knowledge (edges) is itself observation, so the
+  leak rate must count private content beyond the schema's facts, such as
+  the Committer's score trajectory and either agent's action history (§6).
+- The vertex-cover budget window may not exist; step 0 of
+  `docs/VERTEX_COVER_ENV.md` decides that before anything else is built.
+
+### 4b. Deferred hypotheses (not in the first paper)
+
+The hypotheses below predate the 2026-10 registration. The former H0-v2
+(sharing beats no-sharing) and H1-v2 (structure beats flat text) are
+replaced by P1 and P3 above. H2, H3-v2, H3-scale and H4 are kept for later
+work and are not run for the first paper. Each still follows claim, test,
+decision rule, gate.
 
 ### H2 — Three-level memory (episodic / semantic / strategic) beats flat KG.
 - **Claim** (two-sided): (a) *utility* — separating aggregated local experience
@@ -194,12 +245,13 @@ binding follows (organic staleness + natural-language workflows).*
   signs); (b) leak audit / reconstruction (§6) strictly lower for the leveled arm.
 - **Gate**: **pass** → H3. **fail** → the hierarchical claim dies; publish the
   negative, keep flat KG.
-- **Where it lands**: main build of the term; not started until H0-v2 and
-  H1-v2 are settled.
+- **Where it lands**: after the first paper; not started until P1 and P3
+  (§4a) are settled.
 
 ### H3-v2 — Confidence earns its keep under corruption *with an oracle*.
-*Design doc: `docs/kg_v3_design.md` (2026-09-23) — the evolving-KG /
-consensus-alignment design this hypothesis's mechanisms live in.*
+*Design doc: archived (2026-09-23) — the evolving-KG / consensus-alignment
+design these mechanisms came from. Superseded by the prototype-grounded
+aligner described in `docs/PROTOTYPE_ALIGNMENT.md`.*
 - **Claim**: confidence-aware fusion (kg + confidence) degrades less than
   plain kg under noisy, contradictory, and **stale** facts — now with a
   ground-truth oracle to score degradation (τ²: stale account-side knowledge
@@ -234,37 +286,67 @@ consensus-alignment design this hypothesis's mechanisms live in.*
   accuracy.
 - **Gate**: informs §6 choice of the privacy mechanism.
 
-## 5. Step 0 — AgentsNet-het instrumentation (no experimental conclusions yet)
+### Open thread — is the relation frame symmetric? (undecided, exploration)
+- **Status (2026-10)**: the frame now declares symmetry per relation
+  (`symmetric` in `ash/global_alignment/relations.py`; only `CONNECTED_TO`
+  is symmetric), but `aggregate` still fills one direction only. The
+  relation names below (`HINDERS`) are from an older set.
+- **Observation (as built)**: each relation `r` has one square matrix
+  `G[r]` over slot pairs, accumulated in `aggregate` from a one-hot
+  `E[s, o] = 1.0`. Only the observed direction is filled, so
+  `G[r][i, j]` and `G[r][j, i]` are independent counts. Nothing in the
+  code declares whether a relation is meant to be symmetric, and the
+  strategic set (`REQUIRES`, `CAUSES`, `HINDERS`) does not obviously
+  agree on the answer.
+- **Why it matters**: storage is not neutral. A symmetric relation only
+  ever fills one of two cells, so its evidence is split across the
+  diagonal and the veto's one-directional support read under-counts it.
+  Folding both directions would double the evidence per observation;
+  asserting `G[r][i,j] + G[r][j,i] ≤ 1` would turn an accidental double
+  count into a detectable inconsistency instead of silent noise.
+- **Options**: (a) declare symmetry per relation in the frame and fold
+  both directions on write; (b) declare antisymmetry and check the
+  constraint as a contradiction signal; (c) leave directional and treat
+  symmetry as out of scope, documented.
+- **Gate**: decide before the relation set is frozen for the §4a runs — it is a
+  protocol constant, so changing it later invalidates prior runs. Pairs
+  with the missing decay policy (counts only ever increase), since both
+  are needed before contradiction resolution can be specified.
 
-Only after this is the extension real:
+## 5. Step 0 — instrumentation before any paper run (no conclusions yet)
 
-1. **Heterogeneous harness extension**: role partitioning over the AgentsNet
-   node graph (sensor / actuator / relay types), per-role observation slices
-   and disjoint JSON message schemas, validated against the vanilla
-   homogeneous benchmark (the extension must not break the published task
-   semantics).
-2. **Oracle-scored retrieval**: per round, every injected fact is checked
-   against the true graph state — precision of injected knowledge is a
-   first-class metric; staleness = facts lagging the round by ≥1.
-3. **Counterfactual relevance hooks**: re-decide with/without a given
-   injected fact under a frozen policy; record Δdecision per fact (RQ-3).
-4. **Machine-readable results**: every run writes
-   `outputs/results_<timestamp>.json` — arms × paired graphs × per-round
-   metrics (network success, message volume, KG size/registry growth) —
-   so analysis is scripted, not eyeballed from logs.
-5. **Leak audit (privacy measurement)**: per round, every shared item is
-   checked against the sharing client's raw local view — no raw neighbor
-   observations or message transcripts may appear in shared content.
-   Logged per client per round; a violation fails loudly.
-6. **Growth/contradiction hooks**: controlled message-corruption and loss
-   injection at chosen rates, plus KG-size telemetry, for RQ-2 without
-   re-plumbing.
+1. **Vertex-cover environment** per `docs/VERTEX_COVER_ENV.md` (Scout and
+   Committer, action budgets), starting with the budget calibration. Scoring
+   parity with upstream is checked by `experiments/check_agentsnet_parity.py`
+   (0 mismatches as of 2026-10). We borrow AgentsNet's tasks and scoring; we
+   do not claim to reproduce the homogeneous benchmark.
+2. **The four arms** (§2) behind one round function for `run_simulation`,
+   with the same retrieved-context budget.
+3. **Machine-readable results**: every run writes
+   `outputs/results_<timestamp>.json` (arms x paired tasks x per-round
+   metrics: score, upload tokens, context tokens, KG size), so the main
+   table is scripted, not read from logs. Per-round KG state is logged with
+   `log_kg=true` (`KGLog` in `ash/kg.py`, viewer `frontend/kg_viewer.html`).
+4. **Leak audit** (privacy measurement, §6): per round, every uploaded item
+   is checked against the uploading client's private content; logged per
+   client per round.
+5. **Useful-fact check**: per round, every shared item is checked against
+   the true state (exact in vertex cover).
+
+Deferred with §4b: counterfactual relevance hooks (RQ-3) and corruption or
+loss injection (H3).
 
 ## 6. Privacy — Current Position (open thread)
 
 - **Constraint (fixed)**: no raw observation, trajectory, or action history
   leaves a client; only semantic updates are communicated. Enforced
   architecturally today; will be *measured* by the Step-0 leak audit.
+- **Paper leak measure (registered 2026-10)**: private content is defined
+  per environment before runs: raw observation text, action history, and
+  any private signal (in vertex cover: the Committer's score after each
+  action, and the Scout's inspection order). Leak rate = share of uploaded
+  items that contain any of it. It measures what is sent; it is not a
+  privacy guarantee, so the paper claims less exposure, not formal privacy.
 - **Mechanism (TBD)**: candidates — level-structured memory (raw episodic
   stays local; only consolidated, potentially anonymized semantic/strategic
   knowledge is shared; the H2 design makes this concrete), share-time
@@ -289,22 +371,20 @@ any next step starts. Empty until H0.
 
 ## 8. Milestones
 
-1. **M0-het** Heterogeneous AgentsNet extension + instrumentation per §5
-   (role partitioning, oracle scoring, counterfactual hooks, corruption
-   injection, leak audit).
-2. **M1-het** Register the AgentsNet-het frozen protocol; run H0-v2 (full
-   ladder, paired graphs); write Result note. Gate → fix or proceed.
-3. **M2'** Run H1-v2; if structure pays, build `kg-v2` (synonymy edges + PPR);
-   run H1b. Write notes.
-4. **M3** H2 design doc (levels, consolidation, privacy-by-construction);
-   approval → build → run H2.
-5. **M4** H3-v2 corruption/staleness (AgentsNet-het message corruption +
-   τ² organic staleness) and H3-scale growth curves (AgentsNet-het or LBF).
-6. **M5** Privacy mechanism design → H4 frontier sweep.
-7. **M6'** Register the τ² telecom protocol; port the ladder (M0'/M1' shape)
-   — cross-environment replication of H0-v2/H1-v2.
-8. **M7** Cross-domain generalization (τ² airline/retail, optional
-   Collab-Overcooked arm) for the task-agnostic claim (RQ-1).
+1. **M0-vc** Vertex-cover budget calibration. Stop and redesign if no budget
+   leaves a lone Committer short while a Committer given the full edge list
+   succeeds.
+2. **M1-vc** Environment, readers, round function, the four arms, results
+   dump, leak audit and useful-fact check (§5).
+3. **M2** Pilot (about 10 graphs per arm); fix N and the P2/P3 margins;
+   register the vertex-cover protocol here.
+4. **M3** Main vertex-cover runs (P1, P2, P3); ledger entries.
+5. **M4** Choose and register the second environment (§2b); port the four
+   arms.
+6. **M5** Main runs on the second environment; the paper's table and
+   per-round plot.
+7. **Later** Deferred hypotheses (§4b): confidence, conflict and scale, the
+   privacy frontier.
 
 ## 9. Rules of Engagement
 

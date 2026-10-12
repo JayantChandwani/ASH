@@ -1,41 +1,155 @@
-"""AgentsNet-het protocol runner (Environment C).
-
-Same role as ``ash/hemac/runner.py`` for HeMAC: builds the env from the
-registered protocol config, runs the episode, reports the primary metric.
-Protocol registration is pending (docs/kg_v3_design.md §9 / RESEARCH_PLAN
-M0-het) — until registered, only smoke runs (single episode, default
-config) are allowed.
-"""
 from __future__ import annotations
 
-import json
+from collections.abc import Collection, Mapping
 from pathlib import Path
+from typing import Protocol
 
-from ash.agentsnet.env import EnvConfig
-from ash.agentsnet.tasks.coloring import ColoringEnv
-
-_CONFIGS = Path(__file__).parent.parent / "configs" / "agentsnet"
-_REGISTERED = ("coloring",)          # tasks with a registered protocol
-
-
-def run_episode(cfg: EnvConfig) -> dict:
-    """One episode: role-partitioned message rounds -> decisions -> score."""
-    from ash.agentsnet.tasks.coloring import ColoringEnv
-
-    env = ColoringEnv(cfg)
-    env.run()
-    answers = env.collect_answers()
-    return {"answers": answers, "score": env.score(answers),
-            "fallbacks": env.fallbacks, "parse_failures": env.parse_failures}
+from ash.agent import Agent
+from ash.agentsnet.extractor import read_observation
+from ash.agentsnet.registry import make_env
+from ash.config import Config
+from ash.env import Env
+from ash.kg import KGLog
+from ash.llm_providers import LLMConfig, make_embedder, make_provider
+from ash.sharing import NoSharing, Sharing, SharingMode
 
 
-def main(cfg_path: str | None = None):
-    cfg_path = cfg_path or str(_CONFIGS / "coloring.json")
-    cfg = EnvConfig(**{k: v for k, v in json.loads(Path(cfg_path).read_text()).items() if not k.startswith("_")})
-    result = run_episode(cfg)
-    print(json.dumps(result, indent=1)[:600])
-    return result
+class Decider(Protocol):
+    fallbacks: int
+
+    def decide(self, observation: dict, knowledge: str, schema: dict) -> dict | None: ...
+
+
+def build_agents(env: Env, llm_cfg: LLMConfig) -> dict[str, Agent]:
+    provider = make_provider(llm_cfg)
+    return {role: Agent(role, env.prompts[role], provider) for role in env.roles}
+
+
+def make_sharing(cfg: Config, roles: Collection[str]) -> Sharing:
+    mode = SharingMode(cfg.sharing.mode)
+    if mode is SharingMode.global_alignment:
+        from ash.global_alignment.sharing import GlobalAlignmentSharing
+        return GlobalAlignmentSharing(roles, read_observation, make_embedder(cfg.embedder),
+                                      cfg.alignment)
+    if mode is SharingMode.text_notes:
+        from ash.text_notes.sharing import TextNotesSharing
+        return TextNotesSharing(roles)
+    return NoSharing()
+
+
+def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
+                 retrieve_k: int = 8, kg_log: KGLog | None = None) -> dict:
+    history: list[dict] = []
+    for rd in range(env.rounds):
+        for _ in range(env.local_epochs):
+            for role, agent in agents.items():
+                observation = env.observe(role)
+                knowledge = sharing.recall(observation["nodes"], retrieve_k)
+                action = agent.decide(observation, knowledge, env.action_schema(role))
+                if action is not None:
+                    env.act(role, action)
+                sharing.record(role, rd, observation, action, env.score())
+        stats = sharing.sync()
+        history.append({"round": rd, "score": env.score(), "used": dict(env.used), **stats})
+        if kg_log is not None:
+            kg_log.log_round(rd, sharing.stores())
+
+    return {"score": env.score(),
+            "rejected": env.rejected,
+            "fallbacks": sum(a.fallbacks for a in agents.values()),
+            "shared": history[-1]["shared"] if history else 0,
+            "history": history}
+
+
+def run_from_config(cfg: Config, output_dir: Path) -> dict:
+    env = make_env(cfg.env, rounds=cfg.simulation.global_rounds,
+                   local_epochs=cfg.simulation.local_epochs)
+    agents = build_agents(env, cfg.agent_llm)
+    sharing = make_sharing(cfg, env.roles)
+    kg_log = KGLog(output_dir / "kg_log.jsonl", enabled=cfg.log_kg)
+    return run_protocol(env, agents, sharing, cfg.sharing.retrieve_k, kg_log)
+
+
+def demo():
+    import hashlib
+    import tempfile
+
+    import networkx as nx
+    import torch
+
+    import ash.agentsnet.runner as runner
+    from ash.agentsnet.env import COMMITTER, SCOUT, EnvConfig
+    from ash.agentsnet.tasks.vertex_cover import YES, VertexCoverEnv
+    from ash.kg import read_log
+
+    class Scripted:
+        def __init__(self, role: str):
+            self.role = role
+            self.fallbacks = 0
+            self.i = 0
+            self.knowledge: list[str] = []
+
+        def decide(self, observation: dict, knowledge: str, schema: dict) -> dict:
+            self.knowledge.append(knowledge)
+            if self.role == SCOUT:
+                node = observation["nodes"][self.i % len(observation["nodes"])]
+                self.i += 1
+                return {"inspect": node}
+            for node, answer in observation["answers"].items():
+                if answer is None:
+                    return {"set": node, "to": YES}
+            return {"set": observation["nodes"][0], "to": YES}
+
+    def encode(names: list[str]) -> dict:
+        return {n: torch.tensor([b / 255 for b in hashlib.sha256(n.encode()).digest()[:8]])
+                for n in names}
+
+    graph = nx.connected_watts_strogatz_graph(6, 3, 0.3, seed=1)
+    nx.set_node_attributes(graph, {n: f"n{n}" for n in graph.nodes}, "name")
+
+    def run(mode: SharingMode) -> tuple[dict, dict[str, Scripted], VertexCoverEnv]:
+        cfg = Config()
+        cfg.sharing.mode = mode
+        env = VertexCoverEnv(EnvConfig(), rounds=3, local_epochs=2, graph=graph)
+        agents = {SCOUT: Scripted(SCOUT), COMMITTER: Scripted(COMMITTER)}
+        original = runner.make_embedder
+        runner.make_embedder = lambda _cfg: encode
+        try:
+            sharing = make_sharing(cfg, env.roles)
+        finally:
+            runner.make_embedder = original
+        return run_protocol(env, agents, sharing), agents, env
+
+    for mode in SharingMode:
+        out, agents, env = run(mode)
+        assert len(out["history"]) == 3 and out["rejected"] == 0 and out["fallbacks"] == 0, mode
+        assert env.used == {SCOUT: env.budget, COMMITTER: env.budget}, mode
+        first_round = agents[COMMITTER].knowledge[:2]
+        later = agents[COMMITTER].knowledge[2:]
+        assert first_round == ["", ""], "nothing is shared before the first sync"
+        if mode is SharingMode.none:
+            assert out["shared"] == 0 and not any(later), "no sharing, no knowledge"
+        else:
+            assert out["shared"] > 0 and any(later), f"{mode.value}: knowledge must arrive"
+
+    _, agents, _ = run(SharingMode.text_notes)
+    assert any('"inspected"' in k for k in agents[COMMITTER].knowledge), \
+        "text_notes passes the scout's raw observation to the committer"
+
+    with tempfile.TemporaryDirectory() as tmp:
+        cfg = Config(log_kg=True)
+        cfg.sharing.mode = SharingMode.text_notes
+        env = VertexCoverEnv(EnvConfig(), rounds=2, local_epochs=1, graph=graph)
+        log = KGLog(Path(tmp) / "kg_log.jsonl", enabled=cfg.log_kg)
+        run_protocol(env, {SCOUT: Scripted(SCOUT), COMMITTER: Scripted(COMMITTER)},
+                     make_sharing(cfg, env.roles), kg_log=log)
+        rounds = read_log(Path(tmp) / "kg_log.jsonl")
+        assert [r["round"] for r in rounds] == [0, 1]
+        assert set(rounds[-1]["graphs"]) == {"global", SCOUT, COMMITTER}
+
+    print(f"agentsnet runner demo ok: modes {[m.value for m in SharingMode]} all run, "
+          "only the sharing modes deliver knowledge, the log records every round")
 
 
 if __name__ == "__main__":
-    main()
+    demo()
