@@ -96,11 +96,9 @@ class PPRRetriever(Retriever[Triple]):
         if not scores:
             return []
         top = max(scores.values()) or 1.0
-        scored = [Triple(t.subject, t.predicate, t.object,
-                         min((scores.get(t.subject, 0.0)
-                              + scores.get(t.object, 0.0)) / 2 / top, 1.0))
+        scored = [((scores.get(t.subject, 0.0) + scores.get(t.object, 0.0)) / 2 / top, t)
                   for t in self.store.triples
                   if scores.get(t.subject, 0.0) + scores.get(t.object, 0.0) > 0]
-        scored.sort(key=lambda t: t.confidence, reverse=True)
+        scored.sort(key=lambda pair: pair[0], reverse=True)
         log.debug("retrieve %r -> %d facts", sorted(wanted), len(scored))
-        return scored[:k]
+        return [t for _, t in scored[:k]]

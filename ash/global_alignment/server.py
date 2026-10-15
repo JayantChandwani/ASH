@@ -1,10 +1,9 @@
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
 
 import torch
-import torch.nn.functional as F
-from torch import nn
 
 from ash.fl.server import FLServer
 from ash.global_alignment.concepts import ConceptStore
@@ -13,12 +12,13 @@ from ash.logger import get_logger
 
 log = get_logger(__name__)
 
+Key = tuple[int, int, int]
+SlotKey = tuple[int, int]
+
 
 @dataclass
 class AlignmentConfig:
     attach_distance: float = 0.25
-    scorer_learning_rate: float = 1e-2
-    scorer_epochs: int = 5
     ppr_damping: float = 0.85
     ppr_iterations: int = 20
 
@@ -28,92 +28,101 @@ class AlignmentServer(FLServer):
     def __init__(self, cfg: AlignmentConfig | None = None):
         self.cfg = cfg or AlignmentConfig()
         self.concepts = ConceptStore(attach_distance=self.cfg.attach_distance)
-        self.scorer: nn.Sequential | None = None  # lazy: dim known at first emb
-        self.opt: torch.optim.Adam | None = None
-        self.evidence: list[tuple[str, int, int, int]] = []  # (source, s, r, o)
-        self._seen: set[tuple[str, int, int, int]] = set()
-        self._known_words: dict[tuple[str, str], int] = {}  # (source, word) -> slot
-        self.relation_sums: dict[int, torch.Tensor] = {}
-        self.relation_counts: dict[int, int] = {}
-        self.triples: list[tuple[int, int, int]] = []  # grounded (s, r, o)
+        self._known_words: dict[tuple[str, str], int] = {}
+        self.facts: dict[Key, dict[str, int]] = {}
+        self.slots: dict[SlotKey, set[Key]] = {}
+        self.round = 0
+        self.overruled = 0
+        self._opened: dict[SlotKey, int] = {}
+        self.round_stats: dict = {}
 
-    def _ensure_scorer(self, dim: int) -> tuple[nn.Sequential, torch.optim.Adam]:
-        if self.scorer is None or self.opt is None:
-            self.scorer = nn.Sequential(nn.Linear(2 * dim, 64), nn.ReLU(),
-                                        nn.Linear(64, len(RELATIONS)))
-            self.opt = torch.optim.Adam(self.scorer.parameters(),
-                                       lr=self.cfg.scorer_learning_rate)
-        return self.scorer, self.opt
+    def key(self, s: int, r: int, o: int) -> Key:
+        return (min(s, o), r, max(s, o)) if RELATIONS[r].symmetric else (s, r, o)
+
+    def retract(self, source: str, key: Key) -> None:
+        support = self.facts.get(key)
+        if support is None:
+            return
+        support.pop(source, None)
+        if not support:
+            self._delete(key)
+
+    def assert_fact(self, source: str, key: Key, round_id: int) -> None:
+        s, r, _ = key
+        if RELATIONS[r].single_valued:
+            for other in list(self.slots.get((s, r), ())):
+                if other == key:
+                    continue
+                support = self.facts[other]
+                support.pop(source, None)
+                if not support:
+                    self._delete(other)
+                elif max(support.values()) < round_id:
+                    self.overruled += 1
+                    self._delete(other)
+            self.slots.setdefault((s, r), set()).add(key)
+        self.facts.setdefault(key, {})[source] = round_id
+
+    def _delete(self, key: Key) -> None:
+        del self.facts[key]
+        s, r, _ = key
+        values = self.slots.get((s, r))
+        if values is not None:
+            values.discard(key)
+            if not values:
+                del self.slots[(s, r)]
+
+    def aggregate(self, contributions: list[dict]) -> dict:
+        self.round += 1
+        for payload in contributions:
+            source = payload.get("source", "?")
+            for name, emb, gloss in payload.get("entities", []):
+                if (source, name) not in self._known_words:
+                    self._known_words[(source, name)] = self.concepts.attach_or_mint(
+                        emb, name, gloss, source)
+        for payload in contributions:
+            source = payload.get("source", "?")
+            for s_name, r, o_name in payload.get("retracted", []):
+                key = self._ground(source, s_name, r, o_name)
+                if key is not None:
+                    self.retract(source, key)
+        for payload in contributions:
+            source = payload.get("source", "?")
+            for s_name, r, o_name, round_id in payload.get("asserted", []):
+                key = self._ground(source, s_name, r, o_name)
+                if key is not None:
+                    self.assert_fact(source, key, round_id)
+        self._track_disputes()
+        log.debug("aggregate round %d: %d facts, %d slots, %r", self.round, len(self.facts),
+                  len(self.concepts.slots), self.round_stats)
+        return self.broadcast()
+
+    def _ground(self, source: str, s_name: str, r: int, o_name: str) -> Key | None:
+        s = self._known_words.get((source, s_name))
+        o = self._known_words.get((source, o_name))
+        return None if s is None or o is None or s == o else self.key(s, r, o)
+
+    def _track_disputes(self) -> None:
+        open_now = {slot for slot, values in self.slots.items() if len(values) > 1}
+        for slot in open_now - self._opened.keys():
+            self._opened[slot] = self.round
+        closed = [slot for slot in self._opened if slot not in open_now]
+        lifetimes = [self.round - self._opened.pop(slot) for slot in closed]
+        self.round_stats = {"disputes": len(open_now), "resolved": len(lifetimes),
+                            "lifetimes": lifetimes, "overruled": self.overruled}
 
     def relation_matrices(self) -> dict[int, torch.Tensor]:
-        return {r: (self.relation_sums[r] / self.relation_counts[r]).clone()
-                for r in self.relation_sums}
+        n = len(self.concepts.slots)
+        matrices: dict[int, torch.Tensor] = {}
+        for s, r, o in self.facts:
+            G = matrices.setdefault(r, torch.zeros(n, n))
+            G[s, o] = 1.0
+            if RELATIONS[r].symmetric:
+                G[o, s] = 1.0
+        return matrices
 
     def _prototypes(self) -> torch.Tensor:
         return torch.stack([s.prototype for s in self.concepts.slots])
-
-    def aggregate(self, contributions: list[dict]) -> dict:
-        maps = []
-        for payload in contributions:
-            source = payload.get("source", "?")
-            name2slot = {}
-            for name, emb, gloss in payload.get("entities", []):
-                key = (source, name)
-                if key in self._known_words:
-                    name2slot[name] = self._known_words[key]
-                    continue
-                slot = self.concepts.attach_or_mint(emb, name, gloss, source)
-                self._known_words[key] = slot
-                name2slot[name] = slot
-            maps.append(name2slot)
-        pooled = []
-        for payload, name2slot in zip(contributions, maps, strict=True):
-            for s_name, r, o_name in payload.get("triples", []):
-                if s_name not in name2slot or o_name not in name2slot:
-                    continue
-                s, o = name2slot[s_name], name2slot[o_name]
-                key = (payload.get("source", "?"), s, r, o)
-                if key in self._seen:      # static re-sends add no new evidence
-                    continue
-                self._seen.add(key)
-                self.evidence.append(key)
-                self.triples.append((s, r, o))
-                pooled.append((s, r, o))
-                E = torch.zeros(len(self.concepts.slots), len(self.concepts.slots))
-                E[s, o] = 1.0
-                if r not in self.relation_sums:
-                    self.relation_sums[r] = torch.zeros_like(E)
-                    self.relation_counts[r] = 0
-                if self.relation_sums[r].shape != E.shape:
-                    n = max(self.relation_sums[r].size(0), E.size(0))
-                    for k in list(self.relation_sums):
-                        P = torch.zeros(n, n)
-                        P[:self.relation_sums[k].size(0),
-                          :self.relation_sums[k].size(1)] = self.relation_sums[k]
-                        self.relation_sums[k] = P
-                    P = torch.zeros(n, n)
-                    P[:E.size(0), :E.size(1)] = E
-                    E = P
-                n = self.relation_counts[r]
-                self.relation_sums[r] = self.relation_sums[r] + E
-                self.relation_counts[r] = n + 1
-        if pooled and self.concepts.slots:
-            P = self._prototypes()
-            scorer, opt = self._ensure_scorer(P.size(1))
-            r_idx = torch.tensor([r for _, r, _ in pooled])
-            loss: torch.Tensor | None = None
-            for _ in range(self.cfg.scorer_epochs):
-                loss = F.cross_entropy(
-                    scorer(torch.cat([P[[s for s, _, _ in pooled]],
-                                      P[[o for _, _, o in pooled]]], dim=-1)),
-                    r_idx)
-                opt.zero_grad()
-                loss.backward()
-                opt.step()
-            if loss is not None:
-                log.debug("aggregate: %d triples, %d slots, loss %.4f",
-                          len(pooled), len(self.concepts.slots), float(loss.detach()))
-        return self.broadcast()
 
     def broadcast(self) -> dict:
         n = len(self.concepts.slots)
@@ -126,27 +135,111 @@ class AlignmentServer(FLServer):
                 "n_slots": n,
                 "relations": [r.name for r in RELATIONS]}
 
-    def belief(self, s_idx: int, r_idx: int) -> tuple[int | None, float]:
-        votes = [o for _, s, r, o in self.evidence if s == s_idx and r == r_idx]
-        if not votes:
-            return None, 0.0
-        top = max(set(votes), key=votes.count)
-        return top, votes.count(top) / len(votes)
+    def labeled_triples(self) -> list[tuple[str, str, str]]:
+        labels = [s.label for s in self.concepts.slots]
+        return list(dict.fromkeys(
+            (labels[s], RELATIONS[r].name, labels[o]) for s, r, o in self.facts))
+
+    def disputed(self) -> dict[tuple[str, str], list[str]]:
+        labels = [s.label for s in self.concepts.slots]
+        return {(labels[s], RELATIONS[r].name): sorted(labels[o] for _, _, o in values)
+                for (s, r), values in self.slots.items() if len(values) > 1}
 
     def snapshot(self) -> dict:
-        contributors: dict[tuple[int, int, int], list[str]] = {}
-        for source, s, r, o in self.evidence:
-            sources = contributors.setdefault((s, r, o), [])
-            if source not in sources:
-                sources.append(source)
         nodes = [{"id": str(i), "label": slot.label, "aliases": dict(slot.aliases),
                   "mass": slot.mass, "source": slot.source, "gloss": slot.gloss}
                  for i, slot in enumerate(self.concepts.slots)]
         edges = [{"source": str(s), "relation": RELATIONS[r].name, "target": str(o),
-                  "sources": sources} for (s, r, o), sources in contributors.items()]
+                  "sources": sorted(support), "rounds": dict(support),
+                  "disputed": len(self.slots.get((s, r), ())) > 1}
+                 for (s, r, o), support in self.facts.items()]
         return {"nodes": nodes, "edges": edges}
 
-    def labeled_triples(self) -> list[tuple[str, str, str]]:
-        labels = [s.label for s in self.concepts.slots]
-        return list(dict.fromkeys(
-            (labels[s], RELATIONS[r].name, labels[o]) for s, r, o in self.triples))
+
+def demo():
+    from ash.global_alignment.client import AlignmentClient
+    from ash.kg import KGStore, Triple
+
+    def encode(names: list[str]) -> dict[str, torch.Tensor]:
+        out = {}
+        for name in names:
+            gen = torch.Generator().manual_seed(int(hashlib.sha256(name.encode()).hexdigest()[:8], 16))
+            out[name] = torch.randn(64, generator=gen)
+        return out
+
+    server = AlignmentServer()
+    clients = {n: AlignmentClient(n, KGStore(), encode) for n in ("s1", "s2", "s3")}
+
+    def sync() -> set[tuple[str, str, str]]:
+        server.aggregate([c.send() for c in clients.values()])
+        return set(server.labeled_triples())
+
+    def state(subject: str) -> set[str]:
+        return {o for s, r, o in server.labeled_triples() if s == subject and r == "HAS_STATE"}
+
+    def t(s: str, o: str, r: str = "HAS_STATE") -> Triple:
+        return Triple(s, r, o)
+
+    clients["s1"].record([t("A", "Yes"), t("A", "C", "CONNECTED_TO")], [], 1)
+    clients["s2"].record([t("C", "A", "CONNECTED_TO")], [], 1)
+    shared = sync()
+    assert state("A") == {"Yes"}
+    edges = [x for x in shared if x[1] == "CONNECTED_TO"]
+    assert len(edges) == 1, "a symmetric fact from both directions is stored once"
+    edge_key = next(k for k in server.facts if RELATIONS[k[1]].name == "CONNECTED_TO")
+    assert set(server.facts[edge_key]) == {"s1", "s2"}
+
+    clients["s2"].record([t("A", "No")], [], 2)
+    sync()
+    assert state("A") == {"No"}, "a later round overrules the older value"
+    assert server.overruled == 1
+
+    clients["s1"].record([t("A", "Maybe")], [t("A", "Yes")], 3)
+    clients["s2"].record([t("A", "Yes")], [t("A", "No")], 3)
+    clients["s1"].record([t("B", "Yes")], [], 3)
+    clients["s2"].record([t("B", "No")], [], 3)
+    sync()
+    assert state("A") == {"Maybe", "Yes"} and state("B") == {"No", "Yes"}, "same round: disputed"
+    assert server.round_stats["disputes"] == 2 and server.overruled == 1, \
+        "retracting a fact that was already overruled does nothing"
+    assert server.disputed() == {("A", "HAS_STATE"): ["Maybe", "Yes"],
+                                 ("B", "HAS_STATE"): ["No", "Yes"]}
+
+    clients["s2"].record([t("A", "Maybe")], [t("A", "Yes")], 4)
+    clients["s3"].record([t("B", "Maybe")], [], 4)
+    sync()
+    assert state("A") == {"Maybe"}, "resolved by retraction: s2 moved to Maybe"
+    a_key = next(k for k in server.facts if k[0] == server._known_words[("s1", "A")]
+                 and RELATIONS[k[1]].name == "HAS_STATE")
+    assert server.facts[a_key] == {"s1": 3, "s2": 4}
+    assert state("B") == {"Maybe"}, "resolved by newer information from a third source"
+    assert server.round_stats["disputes"] == 0 and server.round_stats["lifetimes"] == [1, 1]
+    assert server.overruled == 3
+
+    clients["s1"].record([], [t("A", "C", "CONNECTED_TO")], 5)
+    sync()
+    assert set(server.facts[edge_key]) == {"s2"}, "s1 only removes its own support"
+    clients["s2"].record([], [t("C", "A", "CONNECTED_TO")], 5)
+    clients["s3"].record([t("D", "Yes")], [], 5)
+    clients["s3"].record([], [t("D", "Yes")], 5)
+    payload = clients["s3"].send()
+    assert payload["asserted"] == [] and payload["retracted"] == [], "added then removed: nothing sent"
+    server.aggregate([c.send() for c in clients.values()] + [payload])
+    assert edge_key not in server.facts, "the edge goes when its last supporter retracts"
+    assert all(len(c.store) == len(set(c.store.triples)) for c in clients.values())
+    assert clients["s1"].store.triples == [t("A", "Maybe"), t("B", "Yes")], \
+        "a client keeps its own view, even of a value the server overruled"
+
+    same = server._known_words[("s1", "A")]
+    server._known_words[("s1", "a_twin")] = same
+    assert server._ground("s1", "A", 1, "a_twin") is None, \
+        "two words aligned to one slot never make a self-loop"
+
+    matrices = server.relation_matrices()
+    assert set(matrices) == {next(i for i, r in enumerate(RELATIONS) if r.name == "HAS_STATE")}
+    print("server demo ok: newest round wins, retraction removes own support, same-round dispute, "
+          "both ways a dispute ends, symmetric facts stored once")
+
+
+if __name__ == "__main__":
+    demo()

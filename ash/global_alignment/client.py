@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
 import torch
 
 from ash.fl.client import FLClient
 from ash.global_alignment.relations import RELATIONS
-from ash.kg import KGStore
+from ash.kg import KGStore, Triple
 from ash.logger import get_logger
 
 log = get_logger(__name__)
@@ -26,6 +26,9 @@ class AlignmentClient(FLClient):
         self.labels: list[str] = []
         self.glosses: list[str] = []
         self.relation_matrices: dict[int, torch.Tensor] = {}
+        self._asserted: dict[tuple[str, str, str], int] = {t.key(): 0 for t in store.triples}
+        self._retracted: set[tuple[str, str, str]] = set()
+        self._sent_words: set[str] = set()
 
     def _encode(self, name: str) -> torch.Tensor:
         if name not in self._enc_cache:
@@ -42,21 +45,39 @@ class AlignmentClient(FLClient):
                     if t.object == name])
         return f"{name} ({'; '.join(roles)})" if roles else name
 
-    def send(self) -> dict:
-        entities = [(e, self._encode(e), self._gloss(e))
-                    for e in self.store.entities]
-        triples = [(t.subject, _REL_INDEX[t.predicate], t.object)
-                   for t in self.store.triples if t.predicate in _REL_INDEX]
-        log.debug("%s send: %d entities, %d/%d triples mappable",
-                  self.name, len(entities), len(triples), len(self.store.triples))
-        return {"source": self.name, "entities": entities, "triples": triples}
+    def record(self, added: Iterable[Triple], removed: Iterable[Triple], round_id: int) -> None:
+        removed, added = list(removed), list(added)
+        self.store.remove(removed)
+        self.store.add(added)
+        for t in removed:
+            if self._asserted.pop(t.key(), None) is None:
+                self._retracted.add(t.key())
+        for t in added:
+            if t.key() in self._retracted:
+                self._retracted.discard(t.key())
+            else:
+                self._asserted[t.key()] = round_id
 
-    def receive(self, frame: dict) -> None:
-        self.prototypes = frame["prototypes"].detach().clone()
-        self.labels = list(frame["labels"])
-        self.glosses = list(frame["glosses"])
+    def send(self) -> dict:
+        fresh = [e for e in self.store.entities if e not in self._sent_words]
+        self._sent_words.update(fresh)
+        entities = [(e, self._encode(e), self._gloss(e)) for e in fresh]
+        asserted = [(s, _REL_INDEX[p], o, round_id)
+                    for (s, p, o), round_id in self._asserted.items() if p in _REL_INDEX]
+        retracted = [(s, _REL_INDEX[p], o) for s, p, o in self._retracted if p in _REL_INDEX]
+        log.debug("%s send: %d new words, %d asserted, %d retracted",
+                  self.name, len(entities), len(asserted), len(retracted))
+        self._asserted.clear()
+        self._retracted.clear()
+        return {"source": self.name, "entities": entities,
+                "asserted": asserted, "retracted": retracted}
+
+    def receive(self, message: dict) -> None:
+        self.prototypes = message["prototypes"].detach().clone()
+        self.labels = list(message["labels"])
+        self.glosses = list(message["glosses"])
         self.relation_matrices = {r: G.detach().clone()
-                                  for r, G in frame["relation_matrices"].items()}
+                                  for r, G in message["relation_matrices"].items()}
 
     def render(self, slot: int) -> str | None:
         if self.prototypes is None or not (0 <= slot < len(self.labels)):

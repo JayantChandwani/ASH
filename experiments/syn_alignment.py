@@ -11,7 +11,7 @@ import urllib.request
 
 import torch
 
-from ash.global_alignment import AlignmentClient, AlignmentServer
+from ash.global_alignment import AlignmentClient, AlignmentConfig, AlignmentServer
 from ash.global_alignment.ppr import PPRRetriever
 from ash.kg import KGStore
 
@@ -116,7 +116,7 @@ def retrieval_check(server):
 def main():
     for tau in (0.3, 0.4, 0.55):
         torch.manual_seed(0)
-        server = AlignmentServer(tau=tau)
+        server = AlignmentServer(AlignmentConfig(attach_distance=tau))
         clients = build_clients()
         for rd in range(2):  # rd1 re-sends: idempotent, nothing new
             server.aggregate([c.send() for c in clients])
@@ -137,7 +137,7 @@ def main():
     # synonym (accumulator: semantically orphaned) joins later. Pure distance
     # would mint it solo; the relational veto should attach it to battery.
     torch.manual_seed(0)
-    server = AlignmentServer(tau=0.4)
+    server = AlignmentServer(AlignmentConfig(attach_distance=0.4))
     server.aggregate([c.send() for c in build_clients()[:2]])  # A+B
     joiner_words = {"DRONE": "uav", "ROAD": "street", "TARGET": "objective",
                     "BATTERY": "accumulator"}

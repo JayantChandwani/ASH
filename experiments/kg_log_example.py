@@ -20,8 +20,8 @@ from pathlib import Path
 import torch
 from syn_alignment import encode_fn
 
-from ash.global_alignment import AlignmentClient, AlignmentServer
-from ash.kg import KGLog, KGStore
+from ash.global_alignment import AlignmentClient, AlignmentConfig, AlignmentServer
+from ash.kg import KGLog, KGStore, Triple
 
 JOINING = [
     ("A", [("drone", "REQUIRES", "battery")]),
@@ -48,11 +48,12 @@ def main():
 
     kg_log = KGLog(Path(args.kg_log_path), enabled=args.log_kg)
     torch.manual_seed(0)
-    server = AlignmentServer(tau=0.4)
+    server = AlignmentServer(AlignmentConfig(attach_distance=0.4))
     clients: list[AlignmentClient] = []
 
     for round_id, (name, facts) in enumerate(JOINING):
-        clients.append(AlignmentClient(name, KGStore(facts), encode_fn))
+        clients.append(AlignmentClient(name, KGStore(), encode_fn))
+        clients[-1].record([Triple(*fact) for fact in facts], [], round_id)
         run_round(server, clients)
         graphs = {"global": server, **{client.name: client.store for client in clients}}
         kg_log.log_round(round_id, graphs)
@@ -61,6 +62,7 @@ def main():
 
     print("\nshared graph:")
     print(KGStore(server.labeled_triples()))
+    print("disputed:", server.disputed() or "none", "| overruled:", server.overruled)
     print("\nclient E's own graph:")
     print(clients[-1].store)
 

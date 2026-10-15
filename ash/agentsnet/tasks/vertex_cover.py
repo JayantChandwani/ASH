@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import networkx as nx
 
-from ash.agentsnet.env import COMMITTER, ROLES, SCOUT, EnvConfig, load_graph
+from ash.agentsnet.env import COMMITTER, SCOUT, EnvConfig, GraphTaskEnv
 
 YES, NO = "Yes", "No"
 
@@ -45,77 +45,16 @@ def get_score(graph: nx.Graph, answers: list) -> float:
     return coverage * (1 - non_essential / coordinators)
 
 
-class VertexCoverEnv:
-    def __init__(self, cfg: EnvConfig, rounds: int = 1, local_epochs: int = 1,
-                 graph: nx.Graph | None = None):
-        self.cfg = cfg
-        self.graph = graph if graph is not None else load_graph(cfg)
-        if sorted(self.graph.nodes) != list(range(self.graph.number_of_nodes())):
-            raise ValueError("graph node ids must be 0..n-1")
-        self.nodes: list[str] = [str(self.graph.nodes[n]["name"])
-                                 for n in sorted(self.graph.nodes)]
-        self.node_of: dict[str, int] = {str(self.graph.nodes[n]["name"]): n
-                                        for n in self.graph.nodes}
-        self.rounds = rounds
-        self.local_epochs = local_epochs
-        self.budget = rounds * local_epochs
-        self.roles: tuple[str, ...] = ROLES
-        self.prompts = dict(PROMPTS)
-        self.used = {SCOUT: 0, COMMITTER: 0}
-        self.rejected = 0
-        self.answers: dict[str, str | None] = dict.fromkeys(self.nodes)
-        self.last_inspection: dict[str, list[str]] | None = None
+class VertexCoverEnv(GraphTaskEnv):
 
-    def neighbors_of(self, name: str) -> list[str]:
-        return [self.graph.nodes[i]["name"]
-                for i in self.graph.neighbors(self.node_of[name])]
+    def prompts_for(self) -> dict[str, str]:
+        return PROMPTS
+
+    def values(self) -> list[str]:
+        return [YES, NO]
 
     def score(self) -> float:
         return get_score(self.graph, [self.answers[n] for n in self.nodes])
-
-    def remaining(self, agent: str) -> int:
-        return self.budget - self.used[agent]
-
-    def observe(self, agent: str) -> dict:
-        if agent == SCOUT:
-            return {"agent": SCOUT, "nodes": list(self.nodes),
-                    "inspected": self.last_inspection, "score": self.score()}
-        if agent == COMMITTER:
-            return {"agent": COMMITTER, "nodes": list(self.nodes),
-                    "answers": dict(self.answers)}
-        raise ValueError(f"unknown agent {agent!r}")
-
-    def action_schema(self, agent: str) -> dict:
-        if agent == SCOUT:
-            return {"type": "object",
-                    "properties": {"inspect": {"type": "string", "enum": list(self.nodes)}},
-                    "required": ["inspect"], "additionalProperties": False}
-        if agent == COMMITTER:
-            return {"type": "object",
-                    "properties": {"set": {"type": "string", "enum": list(self.nodes)},
-                                   "to": {"type": "string", "enum": [YES, NO]}},
-                    "required": ["set", "to"], "additionalProperties": False}
-        raise ValueError(f"unknown agent {agent!r}")
-
-    def act(self, agent: str, action) -> bool:
-        if agent not in self.used or not isinstance(action, dict) \
-                or self.used[agent] >= self.budget:
-            self.rejected += 1
-            return False
-        if agent == SCOUT:
-            node = action.get("inspect") if set(action) == {"inspect"} else None
-            if node not in self.node_of:
-                self.rejected += 1
-                return False
-            self.last_inspection = {node: self.neighbors_of(node)}
-        else:
-            node = action.get("set") if set(action) == {"set", "to"} else None
-            if node not in self.node_of or action.get("to") not in (YES, NO):
-                self.rejected += 1
-                return False
-            self.answers[node] = action["to"]
-        self.used[agent] += 1
-        return True
 
 
 def demo():

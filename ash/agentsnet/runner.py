@@ -9,13 +9,16 @@ from ash.agentsnet.extractor import read_observation
 from ash.agentsnet.registry import make_env
 from ash.config import Config
 from ash.env import Env
+from ash.extractor import Extractor, ExtractorMode
 from ash.kg import KGLog
 from ash.llm_providers import LLMConfig, make_embedder, make_provider
 from ash.sharing import NoSharing, Sharing, SharingMode
 
 
 class Decider(Protocol):
-    fallbacks: int
+
+    @property
+    def fallbacks(self) -> int: ...
 
     def decide(self, observation: dict, knowledge: str, schema: dict) -> dict | None: ...
 
@@ -25,12 +28,20 @@ def build_agents(env: Env, llm_cfg: LLMConfig) -> dict[str, Agent]:
     return {role: Agent(role, env.prompts[role], provider) for role in env.roles}
 
 
-def make_sharing(cfg: Config, roles: Collection[str]) -> Sharing:
+def make_extractor(cfg: Config, contexts: Mapping[str, str]) -> Extractor:
+    if ExtractorMode(cfg.extractor.mode) is ExtractorMode.rules:
+        return Extractor(read=read_observation, window=cfg.extractor.window)
+    return Extractor(llm=make_provider(cfg.extractor_llm), window=cfg.extractor.window,
+                     contexts=contexts)
+
+
+def make_sharing(cfg: Config, roles: Collection[str],
+                 contexts: Mapping[str, str] | None = None) -> Sharing:
     mode = SharingMode(cfg.sharing.mode)
     if mode is SharingMode.global_alignment:
         from ash.global_alignment.sharing import GlobalAlignmentSharing
-        return GlobalAlignmentSharing(roles, read_observation, make_embedder(cfg.embedder),
-                                      cfg.alignment)
+        return GlobalAlignmentSharing(roles, make_extractor(cfg, contexts or {}),
+                                      make_embedder(cfg.embedder), cfg.alignment)
     if mode is SharingMode.text_notes:
         from ash.text_notes.sharing import TextNotesSharing
         return TextNotesSharing(roles)
@@ -40,6 +51,8 @@ def make_sharing(cfg: Config, roles: Collection[str]) -> Sharing:
 def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
                  retrieve_k: int = 8, kg_log: KGLog | None = None) -> dict:
     history: list[dict] = []
+    for role in agents:
+        sharing.record(role, 0, env.observe(role), None)
     for rd in range(env.rounds):
         for _ in range(env.local_epochs):
             for role, agent in agents.items():
@@ -48,7 +61,7 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
                 action = agent.decide(observation, knowledge, env.action_schema(role))
                 if action is not None:
                     env.act(role, action)
-                sharing.record(role, rd, observation, action, env.score())
+                sharing.record(role, rd, env.observe(role), action)
         stats = sharing.sync()
         history.append({"round": rd, "score": env.score(), "used": dict(env.used), **stats})
         if kg_log is not None:
@@ -65,7 +78,7 @@ def run_from_config(cfg: Config, output_dir: Path) -> dict:
     env = make_env(cfg.env, rounds=cfg.simulation.global_rounds,
                    local_epochs=cfg.simulation.local_epochs)
     agents = build_agents(env, cfg.agent_llm)
-    sharing = make_sharing(cfg, env.roles)
+    sharing = make_sharing(cfg, env.roles, env.prompts)
     kg_log = KGLog(output_dir / "kg_log.jsonl", enabled=cfg.log_kg)
     return run_protocol(env, agents, sharing, cfg.sharing.retrieve_k, kg_log)
 
@@ -101,27 +114,28 @@ def demo():
             return {"set": observation["nodes"][0], "to": YES}
 
     def encode(names: list[str]) -> dict:
-        return {n: torch.tensor([b / 255 for b in hashlib.sha256(n.encode()).digest()[:8]])
+        return {n: torch.tensor([b / 255 - 0.5 for b in hashlib.sha256(n.encode()).digest()])
                 for n in names}
 
     graph = nx.connected_watts_strogatz_graph(6, 3, 0.3, seed=1)
     nx.set_node_attributes(graph, {n: f"n{n}" for n in graph.nodes}, "name")
 
-    def run(mode: SharingMode) -> tuple[dict, dict[str, Scripted], VertexCoverEnv]:
+    def run(mode: SharingMode) -> tuple[dict, dict[str, Scripted], VertexCoverEnv, Sharing]:
         cfg = Config()
         cfg.sharing.mode = mode
+        cfg.extractor.mode = ExtractorMode.rules
         env = VertexCoverEnv(EnvConfig(), rounds=3, local_epochs=2, graph=graph)
         agents = {SCOUT: Scripted(SCOUT), COMMITTER: Scripted(COMMITTER)}
         original = runner.make_embedder
         runner.make_embedder = lambda _cfg: encode
         try:
-            sharing = make_sharing(cfg, env.roles)
+            sharing = make_sharing(cfg, env.roles, env.prompts)
         finally:
             runner.make_embedder = original
-        return run_protocol(env, agents, sharing), agents, env
+        return run_protocol(env, agents, sharing), agents, env, sharing
 
     for mode in SharingMode:
-        out, agents, env = run(mode)
+        out, agents, env, _ = run(mode)
         assert len(out["history"]) == 3 and out["rejected"] == 0 and out["fallbacks"] == 0, mode
         assert env.used == {SCOUT: env.budget, COMMITTER: env.budget}, mode
         first_round = agents[COMMITTER].knowledge[:2]
@@ -132,13 +146,28 @@ def demo():
         else:
             assert out["shared"] > 0 and any(later), f"{mode.value}: knowledge must arrive"
 
-    _, agents, _ = run(SharingMode.text_notes)
+    from ash.global_alignment.sharing import GlobalAlignmentSharing
+
+    _, _, env, sharing = run(SharingMode.global_alignment)
+    if not isinstance(sharing, GlobalAlignmentSharing):
+        raise TypeError(type(sharing))
+    server = sharing.server
+    shared = set(server.labeled_triples())
+    last_set = env.nodes[-1]
+    assert (last_set, "HAS_STATE", YES) in shared, "the committer's last action is shared"
+    for neighbour in env.neighbors_of(last_set):
+        assert any({last_set, neighbour} == {s, o} for s, r, o in shared if r == "CONNECTED_TO"), \
+            "the scout's last inspection is shared"
+    assert len(server.concepts.slots) == len(env.nodes) + 1, "one slot per node, plus Yes"
+
+    _, agents, _, _ = run(SharingMode.text_notes)
     assert any('"inspected"' in k for k in agents[COMMITTER].knowledge), \
         "text_notes passes the scout's raw observation to the committer"
 
     with tempfile.TemporaryDirectory() as tmp:
         cfg = Config(log_kg=True)
         cfg.sharing.mode = SharingMode.text_notes
+        cfg.extractor.mode = ExtractorMode.rules
         env = VertexCoverEnv(EnvConfig(), rounds=2, local_epochs=1, graph=graph)
         log = KGLog(Path(tmp) / "kg_log.jsonl", enabled=cfg.log_kg)
         run_protocol(env, {SCOUT: Scripted(SCOUT), COMMITTER: Scripted(COMMITTER)},

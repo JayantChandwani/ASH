@@ -18,7 +18,7 @@ class TextNotesSharing:
         self.retriever: BM25Retriever | None = None
 
     def record(self, role: str, round_id: int, observation: dict,
-               action: dict | None, outcome: float) -> None:
+               action: dict | None) -> None:
         note = raw_note(observation)
         store = self.local[role]
         if not len(store) or store.items[-1] != note:
@@ -43,9 +43,9 @@ def demo():
     sharing = TextNotesSharing(["scout", "committer"])
     assert sharing.recall(["n0"], 4) == "", "nothing before the first sync"
     view = {"agent": "scout", "inspected": {"n0": ["n1"]}}
-    sharing.record("scout", 0, view, None, 0.0)
-    sharing.record("scout", 0, view, None, 0.0)
-    sharing.record("committer", 0, {"agent": "committer", "answers": {"n2": "Yes"}}, None, 0.0)
+    sharing.record("scout", 0, view, None)
+    sharing.record("scout", 0, view, None)
+    sharing.record("committer", 0, {"agent": "committer", "answers": {"n2": "Yes"}}, None)
     assert len(sharing.local["scout"]) == 1, "an unchanged observation is not stored twice"
 
     stats = sharing.sync()

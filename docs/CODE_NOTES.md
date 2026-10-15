@@ -7,23 +7,25 @@ follow the implementation without prose in the way.
 
 ## `global_alignment/relations.py`
 
-- Closed tuple. Its **order is the protocol**: it is the relation scorer's
-  output axes and the uplink encoding, so nothing in training moves it and
-  new relations must be appended.
+- Closed tuple. Its **order is the protocol**: it is the uplink encoding
+  and the key of each relation matrix, so new relations must be appended.
 - Local predicates map onto these by **exact name match**; mismatches are
   dropped silently (see `client.send`).
 - `kind` — `environmental` (what the world is like) vs `causal` (how things
-  affect each other). **Only causal relations are the strategic knowledge
-  agents share**; `extractor.CAUSAL` is derived from this field.
+  affect each other). Nothing reads it yet: the extractor offers every
+  relation, so an agent may write world facts and lessons alike.
 - `temporal` — the object can change during a run, so the newest observation
-  replaces the old one. This is the only property the extractor reads.
+  replaces the old one. This is the only property the **rules** extractor
+  reads.
 - `single_valued` — a subject has at most one object at a time.
 - `symmetric` — `(a, r, b)` also means `(b, r, a)`.
 - `description` — the one-line meaning extractors must follow, so two agents
   never state the same fact with different relations.
-- **Trap: `single_valued` and `symmetric` are declared but no code reads
-  them.** They are documentation. `CONNECTED_TO` is the only symmetric
-  relation; `LOCATED_AT`, `HAS_STATE`, `PART_OF` are single-valued.
+- **`single_valued` and `symmetric` are both enforced.** `AlignmentServer.key()`
+  canonicalises a symmetric fact to `(min, r, max)`, so both directions are one
+  fact, and `relation_matrices()` fills both cells. `assert_fact` applies
+  newest-round-wins to every single-valued relation. `CONNECTED_TO` is the only
+  symmetric relation; `LOCATED_AT`, `HAS_STATE`, `PART_OF` are single-valued.
 
 ## `global_alignment/concepts.py`
 
@@ -47,30 +49,72 @@ dictionary, word → count), `source` (minting client).
 
 `AlignmentConfig` lives here, following the `SimulationConfig`-in-`simulation.py`
 convention of keeping a config with the module it configures. It holds the
-package's hyperparameters — `attach_distance`, `scorer_learning_rate`,
-`scorer_epochs`, `ppr_damping`, `ppr_iterations` — all Hydra-configurable from
-`ash/configs/config.yaml` under `alignment:`.
+package's hyperparameters — `attach_distance`, `ppr_damping`,
+`ppr_iterations` — all Hydra-configurable from `ash/configs/config.yaml`
+under `alignment:`.
 
-State: one `ConceptStore`, a lazily built relation scorer
-(`Linear(2d,64) → ReLU → Linear(64, len(RELATIONS))`) plus Adam, an
-`evidence` log, `_seen` dedup set, `_known_words` (`(source, word) → slot`),
-`relation_sums` / `relation_counts`, and grounded `triples`.
+State: one `ConceptStore`, `_known_words` (`(source, word) → slot`), and the
+**fact table**:
 
-`aggregate`:
+- `facts`: `(s, r, o)` slot ids → `support`, a dict of source → the round
+  that source last asserted the fact. A fact exists only while `support` is
+  non-empty.
+- `slots`: `(s, r)` → the competing values, for single-valued relations only.
+- Symmetric relations are keyed `(min(s, o), r, max(s, o))`, so both
+  directions are one fact (`key()`).
 
-1. semantic grounding — reuse `_known_words`, else `attach_or_mint`;
-2. fold triples, deduping on `(source, s, r, o)` — the source is part of the
-   key, so a static re-send from one client adds no evidence while the same
-   fact from a second client does;
-3. re-pad every relation matrix whenever the slot count grows;
-4. train the scorer on prototype pairs, `scorer_epochs` times.
+Clients upload changes, not their store: `asserted` (with the round each
+fact was seen) and `retracted`. `aggregate`:
 
-- `relation_matrices()` returns **running means** (`sum / count`), not sums.
-- `belief()` assumes one object per `(subject, relation)`. That is wrong for
-  these relations, where a subject legitimately has many — it is unused.
-- Only the observed direction is written into a matrix (`E[s, o] = 1.0`), so
-  `G[r][i, j]` and `G[r][j, i]` are independent and symmetric relations have
-  their evidence split across the diagonal. Nothing decays; counts only rise.
+1. ground new words — reuse `_known_words`, else `attach_or_mint`;
+2. apply **every** payload's retractions before any assertion, so a source
+   that is changing its mind is not counted as overruled;
+3. apply assertions;
+4. update dispute tracking; `round_stats` reports open disputes, disputes
+   resolved this round with their lifetimes (in aggregate calls), and the
+   running `overruled` count.
+
+**`retract(source, key)`** removes only that source's entry from `support`;
+the fact is deleted when no supporter is left. Retracting a fact that is
+already gone is a no-op (newest-first may have deleted it first).
+
+**`assert_fact(source, key, round)`**, for single-valued relations:
+
+1. the source's support leaves its other values in the slot (one value per
+   source per slot);
+2. any competing value whose newest support is from an **older round** is
+   deleted, whoever supports it (counted in `overruled`);
+3. a competing value from the **same round** stays: the slot is disputed.
+
+Newest-first applies to every single-valued relation, temporal or not: the
+extractor never retracts non-temporal facts, so without it a non-temporal
+dispute could never end. The cost is that a wrong late claim beats a correct
+early one. Multi-valued relations are only ever removed by retraction.
+
+A dispute ends when a newer round's value arrives or a retraction leaves one
+value. Agents see it through `GlobalAlignmentSharing.recall` as one line,
+`(A, HAS_STATE, No | Yes) disputed`.
+
+**Known gap.** A source whose value was overruled still holds it locally and
+never re-sends it (it only sends changes). If the newer value is later
+retracted, the slot goes empty even though that source still believes the
+old value. `overruled` counts how often the gap can open.
+
+A client created with a filled store treats its contents as asserted in
+round 0; use `client.record(added, removed, round)` for real rounds.
+
+**Removed (2026-10): the relation scorer.** An MLP that predicted the
+relation between two concept prototypes, trained on each round's new
+triples. Nothing read its output after the relational veto went, it could
+only guess relations from name embeddings (meaningless for node names), and
+its weights could not forget deleted facts. Recover it from git history
+(commit `40d3cdb`) if a use appears.
+
+- `relation_matrices()` is rebuilt from current facts on every broadcast:
+  `G[r][s, o] = 1` for each fact, and also `G[r][o, s]` for symmetric
+  relations. Deleted facts leave no trace. Nothing reads the matrices at the
+  moment; clients only store them.
+- `belief()` was removed with the old evidence log; the fact table replaces it.
 
 ### Removed: the relational veto
 
@@ -115,10 +159,13 @@ what made its threshold impossible to set.
 
 ## `global_alignment/client.py`
 
-Uplink payload is `{source, entities: [(name, emb, gloss)], triples:
-[(s, rel_index, o)]}`. Triples whose predicate is not in `RELATIONS` are
-**dropped silently** — the debug log reports `n/mappable`, but it is not an
-error.
+Uplink payload is `{source, entities: [(name, emb, gloss)], asserted:
+[(s, rel_index, o, round)], retracted: [(s, rel_index, o)]}`, holding only
+what changed since the last `send`: words not sent before, and the net
+assertions and retractions queued by `record(added, removed, round)`. A fact
+added and removed between two sends cancels out and is not sent. `record`
+also applies the change to the local store. Triples whose predicate is not
+in `RELATIONS` are **dropped silently**; it is not an error.
 
 `gloss` is a template built from the agent's own triple roles; it is not an
 LLM call. `fit()` returns an empty list and exists only to satisfy
@@ -157,10 +204,11 @@ becomes an item (`coerce`) and how to render itself as plain data
 notes, raw observations included. Neither carries retrieval logic, so the
 retrievers (`ppr.PPRRetriever`, `text_notes.BM25Retriever`) stay swappable.
 
-`KGStore.snapshot()` renders exact state as `{nodes, edges}`, and
-**whatever fields `Triple` has are carried through** — so adding a field to
-`Triple` needs no change here. `NoteStore.snapshot()` gives one node per
-note and no edges, so the viewer draws notes too.
+`KGStore.snapshot()` renders exact state as `{nodes, edges}`. `Triple` is
+just `(subject, predicate, object)` — it carries no score. Retrieval order is
+the only relevance signal, and it lives in the retriever, not on the fact.
+`NoteStore.snapshot()` gives one node per note and no edges, so the viewer
+draws notes too.
 
 `KGLog` writes one JSON line per round:
 `{"round": n, "time": ..., "graphs": {"global": {...}, "A": {...}}}`. Any
@@ -203,21 +251,38 @@ Rounds and local epochs come from `simulation`, not from `env`.
 
 ## `extractor.py`
 
-PlugMem-style, three layers:
+`observe(agent, round, observation, action)` runs after every action, on the
+observation taken **after** the action, and returns a `Delta` of facts added
+and removed. The runner also records each agent's starting observation, so
+every unit's `state` is the view before its action. `units` (state, action,
+observation) stay on the client; only triples ever leave.
 
-- **episodic** — `units`, one per observation. Stays on the client; only
-  triples ever leave.
-- **semantic** — `observe` diffs the current read against the last one. A
-  fact is retracted **only if its relation is `temporal`**: a neighbour not
-  seen this time has not stopped being a neighbour. So `read` must report
-  everything the agent currently sees, every time.
-- **procedural** — `learn` asks an LLM for **causal triples only**, given
-  the recent window of units and the causal triples already written.
+Two modes, chosen by `extractor.mode` in the config:
 
-`end_episode` takes back the whole world of the finished episode but keeps
-the units and the learned causal triples: the world ends, what was learned
-stays. `_valid` counts rejects in `dropped`, which is the tidiness metric
-for a reader.
+- **`llm`** (default): one LLM call per step sees the agent's role prompt
+  (`contexts`), its last `window` units and its own current facts, and
+  returns `asserted` and `retracted` lists. The reply schema offers **every
+  global relation**, so it can write world facts and lessons (causal facts)
+  alike. Retractions are accepted only for facts the agent holds, so it
+  can retract non-temporal facts too. It never sees retrieved knowledge, so
+  it cannot re-upload other agents' facts as its own.
+- **`rules`**: the dataset's reader turns the observation into facts and the
+  diff against last time gives the change. A fact is retracted **only if its
+  relation is `temporal`**: a neighbour not seen this time has not stopped
+  being a neighbour. So `read` must report everything the agent currently
+  sees, every time. Exact and free; kept for debugging and as an upper bound
+  on extraction quality.
+
+Both modes share `_apply`: a new single-valued fact replaces the agent's own
+old value, a fact both retracted and asserted in one step cancels out, and
+symmetric facts are keyed once (`fact_key`). `_valid` counts rejects in
+`dropped`.
+
+No outcome or score is passed in: an agent's extractor sees only what that
+agent sees, so the Committer's facts can never carry the score.
+
+The old `learn()` (causal relations only, never wired) and `end_episode`
+were folded into `llm` mode and removed.
 
 **Object strings must be bare, distinct symbols.** Alignment grounds by
 cosine distance, so any two objects that differ by one token collapse. This
@@ -246,10 +311,9 @@ distinct as strings, and distinct enough for the encoder.
 - `run_simulation` loops `global_rounds`, seeds the stdlib RNG and collects
   per-round results. It is deliberately torch-free and payload-agnostic: the
   dataset owns the round and passes it in as `round_fn`.
-- `fl/client.py` and `fl/__init__.py` carry a lazy `__getattr__` that
-  resolves `FedClient` / `FedServer` on first access, so checkpoints pickled
-  under the old `ash.fede` paths still unpickle. Importing `fede` at module
-  top would be circular.
+- `fl/client.py` and `fl/server.py` used to carry a lazy `__getattr__` that
+  resolved `FedClient` / `FedServer` from the old `ash.fede` paths. Both the
+  shim and `ash/fede` are gone.
 
 ## `llm_providers/`
 
@@ -274,23 +338,35 @@ pinned at `WARNING` either way, so debug mode is for our code, not theirs.
 
 ## `agentsnet/env.py`
 
+`GraphTaskEnv` is the shared base for AgentsNet tasks. It loads the graph,
+reads the node names off it, owns the round/epoch budget and the answer
+table, and implements everything the runner calls — `observe`,
+`action_schema`, `act`. A task subclasses it and fills three hooks:
+`prompts_for()`, `values()` (the answer alphabet) and `score()`.
+`VertexCoverEnv` is the only task left; the other four were deleted.
+
 The environment **only simulates the world**: no LLM, and no way for agents
 to talk to each other. Everything agents learn from one another goes through
 the federated knowledge graph.
 
-- An agent observes **only itself and its neighbours** — asserted by
-  `testing.check_common`.
-- **Every agent has exactly one decider.** A sensor is answered for by one
-  home committer among its committer neighbours; a sensor with no committer
-  neighbour is promoted.
-- Sensors have no action at all (`action_schema` returns `None`).
-- A committer's action is all-or-nothing: one answer for every name in its
-  cluster, or nothing. Anything else is rejected and counted.
-- **Roles are a coin flip on purpose.** A perfect score happens exactly when
-  the No agents form a *maximal independent set*, so a role split derived
-  from a cover would hand agents the answer.
-- Answers are revisable at any time; the score is whatever stands when asked.
 - Node ids must be exactly `0..n-1`, because answers are indexed by node id.
+  Names come from the dataset and are never assigned by us.
+- **Two roles for the whole graph, not one per node.** The Scout inspects one
+  node and learns its neighbours; the Committer sets one node's answer. They
+  are blind to each other's field: the Scout never sees an answer, the
+  Committer never sees an edge.
+- **Only the Scout is told the score**, so the Committer cannot hill-climb on
+  it.
+- The Scout's observation carries only its **last** inspection, so it has no
+  memory of what it has already looked at. Publishing to the graph is how it
+  remembers.
+- The Committer sees every answer so far and may revise any of them.
+- Each action costs one budget unit; an action over budget, of the wrong
+  shape, or naming an unknown node is rejected and counted.
+
+`testing.check_task_env` asserts the shared shape any task must keep: roles
+and prompts agree, nothing is rejected, the score is in `[0, 1]`, and every
+observation is JSON-serialisable.
 
 ## `agentsnet/tasks/vertex_cover.py`
 
@@ -305,23 +381,13 @@ the federated knowledge graph.
 - Only the strategic/coverage half is upstream-faithful; the `get_score` here
   is otherwise the same code path.
 
-## `hemac/`
+## Removed: `hemac/`
 
-- **HeMAC is knowingly broken in v2 and is planned for removal.** It was
-  copied unchanged from v1 so it is not lost, and never ported: `extractor`,
-  `agent`, `strategy` and `runner` fail to import because they need modules
-  that do not exist in v2 (`ash.knowledge`, `ash.fede`, and `chat` /
-  `load_config` from `ash.llm_providers`). `env` imports but has not been run
-  under v2. `hemac/__init__.py` raises a warning at import saying so — three
-  of its four self-checks fail for this reason and it is expected.
-- `extractor.py` field layouts are the actual observation schemas and differ
-  per role (observer 11, drone 11, provisioner 8). Verified against the
-  `hemac` package; the offsets are load-bearing.
-- Provisioners are road-bound, so a fixed position is a **road-node id**, not
-  a coordinate, unlike every other agent.
-- `strategy.py` `LEXICON` is the fixed set of verbs allowed to leave a
-  client; environmental predicates stay private. Kind is derived from the
-  predicate and never stored.
-- `agent.py` `MENUS` are the per-role action spaces, and the role menus are
-  **disjoint** by design. The LLM picks a semantic action and the agent layer
-  translates it to the numeric action the env wants.
+Deleted 2026-10, along with the four other AgentsNet tasks. It was copied
+unchanged from v1 and never ported, so it was knowingly broken: `extractor`,
+`agent`, `strategy` and `runner` needed modules that do not exist in v2
+(`ash.knowledge`, `ash.fede`, and `chat` / `load_config` from
+`ash.llm_providers`), and `env` wanted a config file that was never copied
+over. Nothing outside the package imported it. Its findings are kept in
+`docs/HEMAC_FINDINGS.md`; recover the code with
+`git checkout HEAD -- ash/hemac`.

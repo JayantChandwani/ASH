@@ -4,7 +4,7 @@ import json
 import tempfile
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Generic, Protocol, TypeVar
@@ -24,6 +24,11 @@ class KnowledgeStore(ABC, Generic[T]):
 
     def add(self, items: Iterable[Any], /) -> None:
         self._items.extend(self.coerce(item) for item in items)
+
+    def remove(self, items: Iterable[Any], /) -> None:
+        gone = {self.coerce(item) for item in items}
+        if gone:
+            self._items = [item for item in self._items if item not in gone]
 
     @property
     def items(self) -> list[T]:
@@ -47,7 +52,6 @@ class Triple:
     subject: str
     predicate: str
     object: str
-    confidence: float = 1.0
 
     def key(self) -> tuple[str, str, str]:
         return (self.subject, self.predicate, self.object)
@@ -74,12 +78,8 @@ class KGStore(KnowledgeStore[Triple]):
         return list(dict.fromkeys(e for t in self._items for e in (t.subject, t.object)))
 
     def snapshot(self) -> dict:
-        edges = []
-        for triple in self._items:
-            fields = asdict(triple)
-            edges.append({"source": fields.pop("subject"),
-                          "relation": fields.pop("predicate"),
-                          "target": fields.pop("object"), **fields})
+        edges = [{"source": t.subject, "relation": t.predicate, "target": t.object}
+                 for t in self._items]
         return {"nodes": [{"id": e, "label": e} for e in self.entities],
                 "edges": edges}
 
@@ -127,7 +127,7 @@ def read_log(path: str | Path) -> list[dict]:
 
 
 def demo():
-    store = KGStore([("a", "CAUSES", "b"), Triple("b", "PREVENTS", "c", 0.5)])
+    store = KGStore([("a", "CAUSES", "b"), Triple("b", "PREVENTS", "c")])
     assert len(store) == 2 and store.triples == store.items
     assert store.triples[0] == Triple("a", "CAUSES", "b")
     assert store.entities == ["a", "b", "c"]
@@ -135,6 +135,10 @@ def demo():
                                        "  (a, CAUSES, b)", "  (b, PREVENTS, c)"]
     store.items.append(Triple("x", "CAUSES", "y"))
     assert len(store) == 2, "items is a copy"
+    store.remove([("a", "CAUSES", "b"), ("q", "CAUSES", "z")])
+    assert store.triples == [Triple("b", "PREVENTS", "c")], "absent items are ignored"
+    assert store.entities == ["b", "c"]
+    store.add([("a", "CAUSES", "b")])
 
     class Counting:
         calls = 0
@@ -152,7 +156,7 @@ def demo():
         on_path = Path(tmp) / "nested" / "on.jsonl"
         on = KGLog(on_path, enabled=True)
         for rd in range(3):
-            grown.add([Triple(f"zone_{rd}", "PART_OF", "map", 0.5)])
+            grown.add([Triple(f"zone_{rd}", "PART_OF", "map")])
             on.log_round(rd, {"A": grown})
 
         rounds = read_log(on_path)
@@ -160,7 +164,7 @@ def demo():
         assert [len(r["graphs"]["A"]["edges"]) for r in rounds] == [2, 3, 4], "state grows per round"
         last = rounds[-1]["graphs"]["A"]
         assert last["edges"][1] == {"source": "zone_0", "relation": "PART_OF",
-                                    "target": "map", "confidence": 0.5}
+                                    "target": "map"}
         assert [n["id"] for n in last["nodes"]] == ["drone_0", "charge", "zone_0", "map",
                                                     "zone_1", "zone_2"]
 

@@ -31,8 +31,8 @@ nearest-neighbor probing by an honest-but-curious server. Mitigations
   of the broadcast frame. `fit()` is a no-op kept for `FLClient`
   compatibility; extraction populates the store.
 - **Server** (`global_alignment/server.py:24`) — owns one `ConceptStore`
-  (`concepts.py:47`), relation matrices `G[r]`, a relation scorer MLP
-  (trained on prototype pairs), and a deduped evidence log.
+  (`concepts.py:47`), relation matrices `G[r]`, and a deduped evidence log.
+  (A relation scorer MLP trained on prototype pairs was removed in 2026-10.)
 - **Runner** (`experiments/syn_alignment.py`) — owns the loop and the eval.
   No training logic lives here either.
 
@@ -128,7 +128,7 @@ retrieval check passes including the token-less 3-hop fact
    not by referee) — is unbuilt and needs its own failing test.
 2. **No mid-run dynamics tested.** Mint-under-drift, relabel triggers,
    velocity decay, extractor-driven novelty — implemented, unexercised.
-3. **Scorer unevaluated.** It trains on prototype pairs; no test yet shows
+3. **Scorer unevaluated** (resolved 2026-10: removed). It trained on prototype pairs; no test showed
    value over raw `G` lookups. Keep running, depend on `G`.
 4. **Gloss is a template.** Extractor-LLM descriptions and τ as a wired
    config (currently a probe/test argument) are open.

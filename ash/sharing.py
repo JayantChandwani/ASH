@@ -23,7 +23,7 @@ class SharingConfig:
 class Sharing(Protocol):
 
     def record(self, role: str, round_id: int, observation: dict,
-               action: dict | None, outcome: float) -> None: ...
+               action: dict | None) -> None: ...
 
     def sync(self) -> dict: ...
 
@@ -35,7 +35,7 @@ class Sharing(Protocol):
 class NoSharing:
 
     def record(self, role: str, round_id: int, observation: dict,
-               action: dict | None, outcome: float) -> None:
+               action: dict | None) -> None:
         return None
 
     def sync(self) -> dict:
