@@ -43,6 +43,7 @@ import torch
 from ash.agentsnet.env import EnvConfig
 from ash.agentsnet.registry import make_env
 from ash.agentsnet.runner import build_agents, make_sharing, run_protocol
+from ash.agentsnet.tasks.vertex_cover import cover_breakdown
 from ash.config import Config
 from ash.extractor import ExtractorMode
 from ash.global_alignment.sharing import GlobalAlignmentSharing
@@ -88,17 +89,8 @@ def min_vertex_cover(graph) -> int | None:
 
 
 def cover_stats(env) -> dict:
-    graph = env.graph
-    yes = {name: env.answers[name] == "Yes" for name in env.nodes}
-    edges = list(graph.edges)
-    covered = sum(1 for u, v in edges if yes[env.nodes[u]] or yes[env.nodes[v]])
-    coordinators = sum(yes.values())
-    non_essential = sum(1 for name in env.nodes if yes[name]
-                        and all(yes[env.nodes[w]] for w in graph.neighbors(env.node_of[name])))
-    return {"coverage": covered / len(edges) if edges else 0.0,
-            "coordinators": coordinators,
-            "non_essential": non_essential,
-            "min_cover": min_vertex_cover(graph)}
+    breakdown = cover_breakdown(env.graph, [env.answers[name] for name in env.nodes])
+    return {**breakdown, "min_cover": min_vertex_cover(env.graph)}
 
 
 def build_config(args, mode: SharingMode) -> Config:
@@ -129,7 +121,7 @@ def build_config(args, mode: SharingMode) -> Config:
 def run_mode(cfg: Config, mode: SharingMode, out_dir: Path) -> tuple[dict, dict]:
     env = make_env(cfg.env, rounds=cfg.simulation.global_rounds,
                    local_epochs=cfg.simulation.local_epochs)
-    recorders = {role: Recorder(agent) for role, agent in build_agents(env, cfg.agent_llm).items()}
+    recorders = {role: Recorder(agent) for role, agent in build_agents(env, cfg.agent_llm, cfg.agent).items()}
     sharing = make_sharing(cfg, env.roles, env.prompts)
     kg_log = KGLog(out_dir / f"kg_{mode.value}.jsonl", enabled=cfg.log_kg)
 

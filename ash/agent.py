@@ -1,16 +1,25 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 
 from ash.llm_providers import LiteLLMProvider
 
 
+@dataclass
+class AgentConfig:
+    history_turns: int = 10
+
+
 class Agent:
 
-    def __init__(self, role: str, system_prompt: str, provider: LiteLLMProvider):
+    def __init__(self, role: str, system_prompt: str, provider: LiteLLMProvider,
+                 history_turns: int = 0):
         self.role = role
         self.system_prompt = system_prompt
         self.provider = provider
+        self.history_turns = history_turns
+        self.thread: list[dict] = []
         self.calls = 0
         self.fallbacks = 0
 
@@ -19,9 +28,13 @@ class Agent:
         if knowledge:
             user += f"\n\nEdges and facts the team has published:\n{knowledge}"
         self.calls += 1
+        turn = {"role": "user", "content": user}
         raw = self.provider.chat(
-            [{"role": "system", "content": self.system_prompt},
-             {"role": "user", "content": user}], schema=schema)
+            [{"role": "system", "content": self.system_prompt}, *self.thread, turn],
+            schema=schema)
+        if self.history_turns > 0:
+            self.thread += [turn, {"role": "assistant", "content": raw}]
+            self.thread = self.thread[-2 * self.history_turns:]
         try:
             action = json.loads(raw)
         except ValueError:
@@ -63,7 +76,25 @@ def demo():
         assert failing.decide({}, "", {"type": "object"}) is None
         assert failing.fallbacks == 1 and failing.calls == 1
 
-    print("agent demo ok: prompt, knowledge, schema, fallbacks")
+    stateless = Scripted({"inspect": "n0"})
+    once = Agent("scout", "p", stateless)
+    for step in range(3):
+        once.decide({"step": step}, "", {"type": "object"})
+    assert [len(m) for m in stateless.seen] == [2, 2, 2] and once.thread == [], \
+        "history_turns=0 keeps today's stateless prompt"
+
+    remembering = Scripted({"inspect": "n0"})
+    mem = Agent("scout", "p", remembering, history_turns=2)
+    for step in range(4):
+        mem.decide({"step": step}, "", {"type": "object"})
+    assert [len(m) for m in remembering.seen] == [2, 4, 6, 6], "at most 2 past turns are replayed"
+    last = remembering.seen[-1]
+    assert [m["role"] for m in last] == ["system", "user", "assistant", "user", "assistant", "user"]
+    assert '"step": 1' in last[1]["content"] and '"step": 3' in last[-1]["content"], \
+        "the oldest turns are dropped first"
+    assert last[2]["content"] == '{"inspect": "n0"}', "the agent sees its own past replies"
+
+    print("agent demo ok: prompt, knowledge, schema, fallbacks, history window")
 
 
 if __name__ == "__main__":

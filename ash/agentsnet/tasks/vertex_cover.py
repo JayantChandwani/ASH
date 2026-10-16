@@ -45,6 +45,16 @@ def get_score(graph: nx.Graph, answers: list) -> float:
     return coverage * (1 - non_essential / coordinators)
 
 
+def cover_breakdown(graph: nx.Graph, answers: list) -> dict:
+    yes = [a == YES for a in answers]
+    edges = list(graph.edges)
+    return {"coverage": sum(1 for u, v in edges if yes[u] or yes[v]) / len(edges) if edges else 0.0,
+            "coordinators": sum(yes),
+            "non_essential": sum(1 for u in graph.nodes
+                                 if yes[u] and all(yes[w] for w in graph.neighbors(u))),
+            "answered": sum(a is not None for a in answers)}
+
+
 class VertexCoverEnv(GraphTaskEnv):
 
     def prompts_for(self) -> dict[str, str]:

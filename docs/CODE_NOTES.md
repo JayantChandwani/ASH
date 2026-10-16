@@ -302,6 +302,24 @@ predicate carry the attribute. `agentsnet/extractor.py` does this: it writes
 closed value set (`Yes`/`No`, `0`/`1`, group names) — the values must be
 distinct as strings, and distinct enough for the encoder.
 
+## `agent.py`
+
+The decision call keeps its own chat thread and replays the last
+`agent.history_turns` turns (user turn plus its reply) before each new one,
+the way ReAct, CLIN ("the trial so far") and AgentsNet's per-node threads
+do. The next observation shows what the last action did, so the agent sees
+its own past without any extra bookkeeping. `history_turns: 0` gives the old
+stateless agent.
+
+Why: a stateless Scout only ever saw its latest inspection and re-inspected
+nodes it had already seen. With 4 rounds x 2 epochs on two 8-node graphs it
+repeated 6.0 of 8 inspections (`none`) and 3.8 of 8 (`global_alignment`);
+with `history_turns: 10`, none.
+
+The thread holds retrieved knowledge too, so a long window repeats old
+facts; the window bounds prompt growth. Repeats older than the window can
+return; `repeated_inspections` in the experiment shows whether they do.
+
 ## `fl/`
 
 - `FLClient.receive` / `fit` / `send` fix only the **directions** of
@@ -380,6 +398,33 @@ observation is JSON-serialisable.
   would divide by zero.
 - Only the strategic/coverage half is upstream-faithful; the `get_score` here
   is otherwise the same code path.
+- `cover_breakdown` reports coverage, coordinators, non-essential
+  coordinators and how many nodes were answered. It is for analysis only and
+  never feeds the score, so it does not touch the parity check.
+
+## `experiments/agentsnet_experiment.py`
+
+The paired experiment. The `experiment` section of the config picks the arms
+(`<sharing>` or `<sharing>:<extractor>`) and the graph grid; every arm runs on
+the same graph and seed, so differences are paired by task.
+
+- **Resumable.** Each finished run is one line in `runs.jsonl`; pointing
+  `experiment.out_dir` at an old run skips what is done. Failed runs go to
+  `errors.jsonl` and are retried on resume; `max_consecutive_errors` stops a
+  run whose LLM server has died instead of burning through the grid.
+- **Protocol lock.** `protocol.json` holds every setting except the grid
+  keys (`GRID_KEYS`). Growing the grid on resume is fine; changing anything
+  else is refused, because old and new runs would not be comparable.
+- **Seeds** set `random` and `torch` per run. LLM sampling is not seeded, so
+  repeated seeds are independent samples, not exact replays.
+- **Fact quality** (`global_alignment` arms only) is scored against the true
+  graph: true and false shared edges, edge recall, shared answers that match
+  the environment, and facts outside `CONNECTED_TO`/`HAS_STATE`.
+- **Wasted actions**: `repeated_inspections` counts Scout inspections of a
+  node it already inspected; `repeated_sets` counts identical Committer sets.
+- `summary.json` gives per-arm means, the perfect-solve rate, the mean score
+  curve, perfect rate by graph size, and paired differences against
+  `reference_arm` with 95% bootstrap intervals over tasks.
 
 ## Removed: `hemac/`
 

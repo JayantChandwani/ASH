@@ -2,12 +2,28 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from ash.agent import AgentConfig
 from ash.agentsnet.env import EnvConfig
 from ash.extractor import ExtractorConfig
 from ash.fl.simulation import SimulationConfig
 from ash.global_alignment.server import AlignmentConfig
 from ash.llm_providers import EmbedderConfig, LLMConfig
 from ash.sharing import SharingConfig
+
+
+@dataclass
+class ExperimentConfig:
+    arms: list[str] = field(default_factory=lambda: [
+        "none", "global_alignment:rules", "global_alignment:llm", "text_notes"])
+    reference_arm: str = "none"
+    graph_models: list[str] = field(default_factory=lambda: ["ws", "ba", "dt"])
+    graph_sizes: list[int] = field(default_factory=lambda: [8])
+    graph_indices: list[int] = field(default_factory=lambda: [0, 1, 2, 3])
+    seeds: list[int] = field(default_factory=lambda: [0])
+    out_dir: str = ""
+    max_consecutive_errors: int = 3
+    bootstrap: int = 2000
+    summarize_only: bool = False
 
 
 @dataclass
@@ -22,3 +38,5 @@ class Config:
     embedder: EmbedderConfig = field(default_factory=EmbedderConfig)
     extractor_llm: LLMConfig = field(default_factory=LLMConfig)
     agent_llm: LLMConfig = field(default_factory=LLMConfig)
+    agent: AgentConfig = field(default_factory=AgentConfig)
+    experiment: ExperimentConfig = field(default_factory=ExperimentConfig)

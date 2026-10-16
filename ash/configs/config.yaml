@@ -46,6 +46,21 @@ agent_llm:
   timeout: 120
   temperature: 0.6
 
+agent:
+  history_turns: 10
+
+experiment:
+  arms: [none, "global_alignment:rules", "global_alignment:llm", text_notes]
+  reference_arm: none
+  graph_models: [ws, ba, dt]
+  graph_sizes: [8]
+  graph_indices: [0, 1, 2, 3]
+  seeds: [0]
+  out_dir: ""
+  max_consecutive_errors: 3
+  bootstrap: 2000
+  summarize_only: false
+
 hydra:
   run:
     dir: "outputs/v2/${now:%Y-%m-%d_%H-%M-%S}"

@@ -4,7 +4,7 @@ from collections.abc import Collection, Mapping
 from pathlib import Path
 from typing import Protocol
 
-from ash.agent import Agent
+from ash.agent import Agent, AgentConfig
 from ash.agentsnet.extractor import read_observation
 from ash.agentsnet.registry import make_env
 from ash.config import Config
@@ -23,9 +23,11 @@ class Decider(Protocol):
     def decide(self, observation: dict, knowledge: str, schema: dict) -> dict | None: ...
 
 
-def build_agents(env: Env, llm_cfg: LLMConfig) -> dict[str, Agent]:
+def build_agents(env: Env, llm_cfg: LLMConfig,
+                 agent_cfg: AgentConfig | None = None) -> dict[str, Agent]:
     provider = make_provider(llm_cfg)
-    return {role: Agent(role, env.prompts[role], provider) for role in env.roles}
+    turns = (agent_cfg or AgentConfig()).history_turns
+    return {role: Agent(role, env.prompts[role], provider, turns) for role in env.roles}
 
 
 def make_extractor(cfg: Config, contexts: Mapping[str, str]) -> Extractor:
@@ -77,7 +79,7 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
 def run_from_config(cfg: Config, output_dir: Path) -> dict:
     env = make_env(cfg.env, rounds=cfg.simulation.global_rounds,
                    local_epochs=cfg.simulation.local_epochs)
-    agents = build_agents(env, cfg.agent_llm)
+    agents = build_agents(env, cfg.agent_llm, cfg.agent)
     sharing = make_sharing(cfg, env.roles, env.prompts)
     kg_log = KGLog(output_dir / "kg_log.jsonl", enabled=cfg.log_kg)
     return run_protocol(env, agents, sharing, cfg.sharing.retrieve_k, kg_log)
