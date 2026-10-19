@@ -2,11 +2,11 @@
 
 Each round one more client joins and shares a few facts in its own words:
 
-    A  drone REQUIRES battery
+    A  drone HOLDS battery
     B  highway CONNECTED_TO objective
     C  power_cell PART_OF uav, uav LOCATED_AT street   (synonyms of A's and B's words)
     D  rotorcraft LOCATED_AT highway                   (a synonym nobody used yet)
-    E  trombone REQUIRES goal                          (an unrelated word)
+    E  trombone HOLDS goal                             (an unrelated word)
 
     conda run -n qmul python experiments/kg_log_example.py --log-kg
 
@@ -24,11 +24,11 @@ from ash.global_alignment import AlignmentClient, AlignmentConfig, AlignmentServ
 from ash.kg import KGLog, KGStore, Triple
 
 JOINING = [
-    ("A", [("drone", "REQUIRES", "battery")]),
+    ("A", [("drone", "HOLDS", "battery")]),
     ("B", [("highway", "CONNECTED_TO", "objective")]),
     ("C", [("power_cell", "PART_OF", "uav"), ("uav", "LOCATED_AT", "street")]),
     ("D", [("rotorcraft", "LOCATED_AT", "highway")]),
-    ("E", [("trombone", "REQUIRES", "goal")]),
+    ("E", [("trombone", "HOLDS", "goal")]),
 ]
 
 
@@ -53,7 +53,7 @@ def main():
 
     for round_id, (name, facts) in enumerate(JOINING):
         clients.append(AlignmentClient(name, KGStore(), encode_fn))
-        clients[-1].record([Triple(*fact) for fact in facts], [], round_id)
+        clients[-1].record([Triple(*fact) for fact in facts], [])
         run_round(server, clients)
         graphs = {"global": server, **{client.name: client.store for client in clients}}
         kg_log.log_round(round_id, graphs)

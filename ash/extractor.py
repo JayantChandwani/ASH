@@ -29,9 +29,9 @@ SYSTEM_PROMPT = (
     "You keep the shared knowledge of one agent in a team. The other agents cannot see what "
     "this agent sees; they only learn it from the facts you write. Read the agent's recent "
     "steps and its current facts, then write knowledge triples.\n"
-    "Write facts about the world the agent observed, and lessons its steps show, such as what "
-    "an action caused. Use only the relations listed. Name things exactly as they appear in "
-    "the steps, never with pronouns or vague words.\n"
+    "Write only facts about the world the agent observes in its steps. Use only the relations "
+    "listed. Name things exactly as they appear in the steps, never with pronouns or vague "
+    "words.\n"
     "Assert only facts that are new. Retract one of the agent's current facts when the steps "
     "show it no longer holds. Write nothing the steps do not support; empty lists are fine."
 )
@@ -231,7 +231,7 @@ def demo():
                       triple("n0", "HOVERS_OVER", "n2")],
          "retracted": [triple("n5", "HAS_STATE", "No")]},
         {"asserted": [triple("n1", "CONNECTED_TO", "n0"), triple("n0", "HAS_STATE", "No"),
-                      triple("setting n0 to Yes", "CAUSES", "a higher score")],
+                      triple("n0", "IS_A", "coordinator")],
          "retracted": []},
         {"asserted": [], "retracted": [triple("n0", "CONNECTED_TO", "n1")]},
         "not json",
@@ -242,7 +242,7 @@ def demo():
     assert llm.dropped == 2, "an unknown relation and a retraction of a fact not held are dropped"
     b = llm.observe("scout", 1, {"agent": "scout", "inspected": {"n1": ["n0"]}}, action={"inspect": "n1"})
     assert {t.key() for t in b.added} == {("n0", "HAS_STATE", "No"),
-                                          ("setting n0 to Yes", "CAUSES", "a higher score")}
+                                          ("n0", "IS_A", "coordinator")}
     assert {t.key() for t in b.removed} == {("n0", "HAS_STATE", "Yes")}, \
         "a single-valued fact replaces the agent's own old value"
     c = llm.observe("scout", 2, {"agent": "scout", "inspected": None}, action={"inspect": "n2"})

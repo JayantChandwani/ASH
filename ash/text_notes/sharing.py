@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Collection
 
 from ash.kg import Snapshottable
+from ash.sharing import payload_bytes
 from ash.text_notes.bm25 import BM25Retriever
 from ash.text_notes.client import NotesClient
 from ash.text_notes.server import NotesServer
@@ -25,10 +26,13 @@ class TextNotesSharing:
             store.add([note])
 
     def sync(self) -> dict:
-        self.server.aggregate([client.send() for client in self.clients.values()])
+        payloads = {role: client.send() for role, client in self.clients.items()}
+        self.server.aggregate(list(payloads.values()))
         self.retriever = BM25Retriever(self.server.store)
         return {"shared": len(self.server.store),
-                "local": {role: len(store) for role, store in self.local.items()}}
+                "local": {role: len(store) for role, store in self.local.items()},
+                "upload": {role: payload_bytes(p) for role, p in payloads.items()},
+                "download": dict.fromkeys(self.clients, 0)}
 
     def recall(self, terms: Collection[str], k: int) -> str:
         if self.retriever is None:
@@ -49,7 +53,9 @@ def demo():
     assert len(sharing.local["scout"]) == 1, "an unchanged observation is not stored twice"
 
     stats = sharing.sync()
-    assert stats == {"shared": 2, "local": {"scout": 1, "committer": 1}}, stats
+    assert stats["shared"] == 2 and stats["local"] == {"scout": 1, "committer": 1}, stats
+    assert stats["download"] == {"scout": 0, "committer": 0}, "text_notes has no downlink"
+    assert all(size > 0 for size in stats["upload"].values()), stats
     assert "n1" in sharing.recall(["n0"], 4) and "[scout]" in sharing.recall(["n0"], 4)
     assert sharing.recall(["n2"], 4).startswith("[committer]")
     assert set(sharing.stores()) == {"global", "scout", "committer"}

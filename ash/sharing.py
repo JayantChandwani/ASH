@@ -1,11 +1,23 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Collection
 from dataclasses import dataclass
 from enum import Enum
 from typing import Protocol
 
 from ash.kg import Snapshottable
+
+
+def payload_bytes(payload) -> int:
+    return len(json.dumps(payload, separators=(",", ":"), default=_plain))
+
+
+def _plain(value):
+    tolist = getattr(value, "tolist", None)
+    if tolist is None:
+        raise TypeError(f"cannot measure {type(value).__name__}")
+    return tolist()
 
 
 class SharingMode(str, Enum):
@@ -39,7 +51,7 @@ class NoSharing:
         return None
 
     def sync(self) -> dict:
-        return {"shared": 0}
+        return {"shared": 0, "upload": {}, "download": {}}
 
     def recall(self, terms: Collection[str], k: int) -> str:
         return ""

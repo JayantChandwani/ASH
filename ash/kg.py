@@ -127,18 +127,18 @@ def read_log(path: str | Path) -> list[dict]:
 
 
 def demo():
-    store = KGStore([("a", "CAUSES", "b"), Triple("b", "PREVENTS", "c")])
+    store = KGStore([("a", "PART_OF", "b"), Triple("b", "HOLDS", "c")])
     assert len(store) == 2 and store.triples == store.items
-    assert store.triples[0] == Triple("a", "CAUSES", "b")
+    assert store.triples[0] == Triple("a", "PART_OF", "b")
     assert store.entities == ["a", "b", "c"]
     assert str(store).splitlines() == ["KGStore: 3 entities, 2 triples",
-                                       "  (a, CAUSES, b)", "  (b, PREVENTS, c)"]
-    store.items.append(Triple("x", "CAUSES", "y"))
+                                       "  (a, PART_OF, b)", "  (b, HOLDS, c)"]
+    store.items.append(Triple("x", "PART_OF", "y"))
     assert len(store) == 2, "items is a copy"
-    store.remove([("a", "CAUSES", "b"), ("q", "CAUSES", "z")])
-    assert store.triples == [Triple("b", "PREVENTS", "c")], "absent items are ignored"
+    store.remove([("a", "PART_OF", "b"), ("q", "PART_OF", "z")])
+    assert store.triples == [Triple("b", "HOLDS", "c")], "absent items are ignored"
     assert store.entities == ["b", "c"]
-    store.add([("a", "CAUSES", "b")])
+    store.add([("a", "PART_OF", "b")])
 
     class Counting:
         calls = 0
@@ -152,7 +152,7 @@ def demo():
         KGLog(off_path, enabled=False).log_round(0, {"g": Counting()})
         assert not off_path.exists() and Counting.calls == 0, "disabled log must do nothing"
 
-        grown = KGStore([("drone_0", "REQUIRES", "charge")])
+        grown = KGStore([("drone_0", "HOLDS", "charge")])
         on_path = Path(tmp) / "nested" / "on.jsonl"
         on = KGLog(on_path, enabled=True)
         for rd in range(3):

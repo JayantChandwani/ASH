@@ -7,6 +7,7 @@ from ash.global_alignment.client import AlignmentClient
 from ash.global_alignment.ppr import PPRRetriever
 from ash.global_alignment.server import AlignmentConfig, AlignmentServer
 from ash.kg import KGStore, Snapshottable
+from ash.sharing import payload_bytes
 
 Encoder = Callable[[list[str]], dict]
 
@@ -24,10 +25,11 @@ class GlobalAlignmentSharing:
     def record(self, role: str, round_id: int, observation: dict,
                action: dict | None) -> None:
         delta = self.extractor.observe(role, round_id, observation, action=action)
-        self.clients[role].record(delta.added, delta.removed, round_id)
+        self.clients[role].record(delta.added, delta.removed)
 
     def sync(self) -> dict:
-        self.server.aggregate([client.send() for client in self.clients.values()])
+        payloads = {role: client.send() for role, client in self.clients.items()}
+        self.server.aggregate(list(payloads.values()))
         frame = self.server.broadcast()
         for client in self.clients.values():
             client.receive(frame)
@@ -35,6 +37,8 @@ class GlobalAlignmentSharing:
         self.retriever = PPRRetriever(shared)
         return {"shared": len(shared), "slots": len(self.server.concepts.slots),
                 "local": {role: len(store) for role, store in self.local.items()},
+                "upload": {role: payload_bytes(p) for role, p in payloads.items()},
+                "download": dict.fromkeys(self.clients, payload_bytes(frame)),
                 **self.server.round_stats}
 
     def recall(self, terms: Collection[str], k: int) -> str:

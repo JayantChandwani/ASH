@@ -47,7 +47,7 @@ class AlignmentServer(FLServer):
         if not support:
             self._delete(key)
 
-    def assert_fact(self, source: str, key: Key, round_id: int) -> None:
+    def assert_fact(self, source: str, key: Key) -> None:
         s, r, _ = key
         if RELATIONS[r].single_valued:
             for other in list(self.slots.get((s, r), ())):
@@ -57,11 +57,11 @@ class AlignmentServer(FLServer):
                 support.pop(source, None)
                 if not support:
                     self._delete(other)
-                elif max(support.values()) < round_id:
+                elif max(support.values()) < self.round:
                     self.overruled += 1
                     self._delete(other)
             self.slots.setdefault((s, r), set()).add(key)
-        self.facts.setdefault(key, {})[source] = round_id
+        self.facts.setdefault(key, {})[source] = self.round
 
     def _delete(self, key: Key) -> None:
         del self.facts[key]
@@ -88,10 +88,10 @@ class AlignmentServer(FLServer):
                     self.retract(source, key)
         for payload in contributions:
             source = payload.get("source", "?")
-            for s_name, r, o_name, round_id in payload.get("asserted", []):
+            for s_name, r, o_name in payload.get("asserted", []):
                 key = self._ground(source, s_name, r, o_name)
                 if key is not None:
-                    self.assert_fact(source, key, round_id)
+                    self.assert_fact(source, key)
         self._track_disputes()
         log.debug("aggregate round %d: %d facts, %d slots, %r", self.round, len(self.facts),
                   len(self.concepts.slots), self.round_stats)
@@ -131,9 +131,7 @@ class AlignmentServer(FLServer):
         return {"prototypes": protos,
                 "labels": [s.label for s in self.concepts.slots],
                 "glosses": [s.gloss for s in self.concepts.slots],
-                "relation_matrices": self.relation_matrices(),
-                "n_slots": n,
-                "relations": [r.name for r in RELATIONS]}
+                "relation_matrices": self.relation_matrices()}
 
     def labeled_triples(self) -> list[tuple[str, str, str]]:
         labels = [s.label for s in self.concepts.slots]
@@ -180,24 +178,31 @@ def demo():
     def t(s: str, o: str, r: str = "HAS_STATE") -> Triple:
         return Triple(s, r, o)
 
-    clients["s1"].record([t("A", "Yes"), t("A", "C", "CONNECTED_TO")], [], 1)
-    clients["s2"].record([t("C", "A", "CONNECTED_TO")], [], 1)
-    shared = sync()
+    clients["s1"].record([t("A", "Yes"), t("A", "C", "CONNECTED_TO")], [])
+    clients["s2"].record([t("C", "A", "CONNECTED_TO")], [])
+    payloads = [client.send() for client in clients.values()]
+    assert all(len(asserted) == 3 for p in payloads for asserted in p["asserted"]), \
+        "the uplink carries no round; the server stamps it"
+    server.aggregate(payloads)
+    assert server.round == 1, "one aggregate call is one round"
+    shared = set(server.labeled_triples())
     assert state("A") == {"Yes"}
+    a_state = next(k for k in server.facts if RELATIONS[k[1]].name == "HAS_STATE")
+    assert server.facts[a_state] == {"s1": 1}, "the server's round, not one a client claimed"
     edges = [x for x in shared if x[1] == "CONNECTED_TO"]
     assert len(edges) == 1, "a symmetric fact from both directions is stored once"
     edge_key = next(k for k in server.facts if RELATIONS[k[1]].name == "CONNECTED_TO")
     assert set(server.facts[edge_key]) == {"s1", "s2"}
 
-    clients["s2"].record([t("A", "No")], [], 2)
+    clients["s2"].record([t("A", "No")], [])
     sync()
     assert state("A") == {"No"}, "a later round overrules the older value"
     assert server.overruled == 1
 
-    clients["s1"].record([t("A", "Maybe")], [t("A", "Yes")], 3)
-    clients["s2"].record([t("A", "Yes")], [t("A", "No")], 3)
-    clients["s1"].record([t("B", "Yes")], [], 3)
-    clients["s2"].record([t("B", "No")], [], 3)
+    clients["s1"].record([t("A", "Maybe")], [t("A", "Yes")])
+    clients["s2"].record([t("A", "Yes")], [t("A", "No")])
+    clients["s1"].record([t("B", "Yes")], [])
+    clients["s2"].record([t("B", "No")], [])
     sync()
     assert state("A") == {"Maybe", "Yes"} and state("B") == {"No", "Yes"}, "same round: disputed"
     assert server.round_stats["disputes"] == 2 and server.overruled == 1, \
@@ -205,8 +210,8 @@ def demo():
     assert server.disputed() == {("A", "HAS_STATE"): ["Maybe", "Yes"],
                                  ("B", "HAS_STATE"): ["No", "Yes"]}
 
-    clients["s2"].record([t("A", "Maybe")], [t("A", "Yes")], 4)
-    clients["s3"].record([t("B", "Maybe")], [], 4)
+    clients["s2"].record([t("A", "Maybe")], [t("A", "Yes")])
+    clients["s3"].record([t("B", "Maybe")], [])
     sync()
     assert state("A") == {"Maybe"}, "resolved by retraction: s2 moved to Maybe"
     a_key = next(k for k in server.facts if k[0] == server._known_words[("s1", "A")]
@@ -216,12 +221,12 @@ def demo():
     assert server.round_stats["disputes"] == 0 and server.round_stats["lifetimes"] == [1, 1]
     assert server.overruled == 3
 
-    clients["s1"].record([], [t("A", "C", "CONNECTED_TO")], 5)
+    clients["s1"].record([], [t("A", "C", "CONNECTED_TO")])
     sync()
     assert set(server.facts[edge_key]) == {"s2"}, "s1 only removes its own support"
-    clients["s2"].record([], [t("C", "A", "CONNECTED_TO")], 5)
-    clients["s3"].record([t("D", "Yes")], [], 5)
-    clients["s3"].record([], [t("D", "Yes")], 5)
+    clients["s2"].record([], [t("C", "A", "CONNECTED_TO")])
+    clients["s3"].record([t("D", "Yes")], [])
+    clients["s3"].record([], [t("D", "Yes")])
     payload = clients["s3"].send()
     assert payload["asserted"] == [] and payload["retracted"] == [], "added then removed: nothing sent"
     server.aggregate([c.send() for c in clients.values()] + [payload])
@@ -237,8 +242,9 @@ def demo():
 
     matrices = server.relation_matrices()
     assert set(matrices) == {next(i for i, r in enumerate(RELATIONS) if r.name == "HAS_STATE")}
-    print("server demo ok: newest round wins, retraction removes own support, same-round dispute, "
-          "both ways a dispute ends, symmetric facts stored once")
+    print("server demo ok: the server stamps the round, newest round wins, retraction removes "
+          "own support, same-round dispute, both ways a dispute ends, "
+          "symmetric facts stored once")
 
 
 if __name__ == "__main__":

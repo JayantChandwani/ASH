@@ -11,9 +11,11 @@ follow the implementation without prose in the way.
   and the key of each relation matrix, so new relations must be appended.
 - Local predicates map onto these by **exact name match**; mismatches are
   dropped silently (see `client.send`).
-- `kind` — `environmental` (what the world is like) vs `causal` (how things
-  affect each other). Nothing reads it yet: the extractor offers every
-  relation, so an agent may write world facts and lessons alike.
+- **Six relations, all environmental.** The four causal ones (`REQUIRES`,
+  `CAUSES`, `PREVENTS`, `DOES_NOT_AFFECT`) and the `kind` field were removed
+  (2026-10): an agent cannot check a causal claim against anything it
+  observes, so such a fact can be neither filtered nor rated. They sat last
+  in the tuple, so ids 0-5 did not move and old logs stay comparable.
 - `temporal` — the object can change during a run, so the newest observation
   replaces the old one. This is the only property the **rules** extractor
   reads.
@@ -56,15 +58,19 @@ under `alignment:`.
 State: one `ConceptStore`, `_known_words` (`(source, word) → slot`), and the
 **fact table**:
 
-- `facts`: `(s, r, o)` slot ids → `support`, a dict of source → the round
-  that source last asserted the fact. A fact exists only while `support` is
-  non-empty.
+- `facts`: `(s, r, o)` slot ids → `support`, a dict of source → the round the
+  server last applied that source's claim. A fact exists only while `support`
+  is non-empty.
 - `slots`: `(s, r)` → the competing values, for single-valued relations only.
 - Symmetric relations are keyed `(min(s, o), r, max(s, o))`, so both
   directions are one fact (`key()`).
 
-Clients upload changes, not their store: `asserted` (with the round each
-fact was seen) and `retracted`. `aggregate`:
+Clients upload changes, not their store: `asserted` and `retracted`, neither
+carrying a round. **The server stamps the round** — `self.round`, one per
+`aggregate` call — instead of trusting the client, because otherwise a buggy
+or weak client could claim a later round and overrule everyone. One
+consequence: a conflict inside a single sync is always a dispute, since both
+claims get the same stamp. `aggregate`:
 
 1. ground new words — reuse `_known_words`, else `attach_or_mint`;
 2. apply **every** payload's retractions before any assertion, so a source
@@ -78,7 +84,8 @@ fact was seen) and `retracted`. `aggregate`:
 the fact is deleted when no supporter is left. Retracting a fact that is
 already gone is a no-op (newest-first may have deleted it first).
 
-**`assert_fact(source, key, round)`**, for single-valued relations:
+**`assert_fact(source, key)`**, for single-valued relations, using the
+server's current round:
 
 1. the source's support leaves its other values in the slot (one value per
    source per slot);
@@ -100,8 +107,8 @@ never re-sends it (it only sends changes). If the newer value is later
 retracted, the slot goes empty even though that source still believes the
 old value. `overruled` counts how often the gap can open.
 
-A client created with a filled store treats its contents as asserted in
-round 0; use `client.record(added, removed, round)` for real rounds.
+A client created with a filled store treats its contents as asserted; use
+`client.record(added, removed)` for later changes.
 
 **Removed (2026-10): the relation scorer.** An MLP that predicted the
 relation between two concept prototypes, trained on each round's new
@@ -262,10 +269,10 @@ Two modes, chosen by `extractor.mode` in the config:
 - **`llm`** (default): one LLM call per step sees the agent's role prompt
   (`contexts`), its last `window` units and its own current facts, and
   returns `asserted` and `retracted` lists. The reply schema offers **every
-  global relation**, so it can write world facts and lessons (causal facts)
-  alike. Retractions are accepted only for facts the agent holds, so it
-  can retract non-temporal facts too. It never sees retrieved knowledge, so
-  it cannot re-upload other agents' facts as its own.
+  global relation** (six, all environmental), so it writes only facts the
+  agent can observe. Retractions are accepted only for facts the agent holds,
+  so it can retract non-temporal facts too. It never sees retrieved knowledge,
+  so it cannot re-upload other agents' facts as its own.
 - **`rules`**: the dataset's reader turns the observation into facts and the
   diff against last time gives the change. A fact is retracted **only if its
   relation is `temporal`**: a neighbour not seen this time has not stopped

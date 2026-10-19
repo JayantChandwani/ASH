@@ -153,6 +153,8 @@ def run_one(cfg: Config, arm: Arm, graph, seed: int, kg_path: Path | None) -> di
         "score_by_round": [h["score"] for h in result["history"]],
         **cover_breakdown(env.graph, [env.answers[n] for n in env.nodes]),
         "shared": result["shared"], "uploaded_items": uploads["items"],
+        "upload_bytes": sum(sum(h.get("upload", {}).values()) for h in result["history"]),
+        "download_bytes": sum(sum(h.get("download", {}).values()) for h in result["history"]),
         "context_chars_mean": sum(chars) / len(chars) if chars else 0.0,
         "inspections": inspections, "repeated_inspections": repeated_inspections,
         "distinct_inspected": inspections - repeated_inspections,
@@ -214,11 +216,14 @@ def summarize(runs: list[dict], arms: list[str], reference: str, n_boot: int) ->
 
 def print_summary(summary: dict) -> None:
     print(f"\n{'arm':<26}{'runs':>5}{'perfect':>9}{'score':>8}{'shared':>8}"
-          f"{'upload':>8}{'rep.insp':>9}{'secs':>7}")
+          f"{'up_it':>7}{'up_kB':>8}{'dn_kB':>8}{'rep.insp':>9}{'secs':>7}")
     for arm, s in summary["arms"].items():
         print(f"{arm:<26}{s['runs']:>5}{s['perfect_rate']:>9.2f}{s['mean_score']:>8.3f}"
-              f"{s.get('mean_shared', 0):>8.1f}{s.get('mean_uploaded_items', 0):>8.1f}"
-              f"{s.get('mean_repeated_inspections', 0):>9.1f}{s.get('mean_seconds', 0):>7.1f}")
+              f"{s.get('mean_shared', 0):>8.1f}{s.get('mean_uploaded_items', 0):>7.1f}"
+              f"{s.get('mean_upload_bytes', 0) / 1024:>8.1f}"
+              f"{s.get('mean_download_bytes', 0) / 1024:>8.1f}"
+              f"{s.get('mean_repeated_inspections', 0):>9.1f}"
+              f"{s.get('mean_seconds', 0):>7.1f}")
     for arm, p in summary["paired_vs_reference"].items():
         lo, hi = p["perfect_diff_ci95"]
         slo, shi = p["score_diff_ci95"]
