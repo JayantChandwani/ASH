@@ -366,9 +366,11 @@ pinned at `WARNING` either way, so debug mode is for our code, not theirs.
 `GraphTaskEnv` is the shared base for AgentsNet tasks. It loads the graph,
 reads the node names off it, owns the round/epoch budget and the answer
 table, and implements everything the runner calls — `observe`,
-`action_schema`, `act`. A task subclasses it and fills three hooks:
-`prompts_for()`, `values()` (the answer alphabet) and `score()`.
-`VertexCoverEnv` is the only task left; the other four were deleted.
+`action_schema`, `act`. A task subclasses it and fills three required hooks:
+`prompts_for()`, `values()` (the syntactic answer alphabet) and `score()`,
+plus an optional `breakdown()` of analysis-only metrics that defaults to
+empty. Two tasks exist, `vertex_cover` and `matching`; the other four were
+deleted.
 
 The environment **only simulates the world**: no LLM, and no way for agents
 to talk to each other. Everything agents learn from one another goes through
@@ -408,6 +410,32 @@ observation is JSON-serialisable.
 - `cover_breakdown` reports coverage, coordinators, non-essential
   coordinators and how many nodes were answered. It is for analysis only and
   never feeds the score, so it does not touch the parity check.
+
+## `agentsnet/tasks/matching.py`
+
+Pair agents up. `get_score` is a **verbatim port of upstream**: a node loses a
+point for naming a node that is not a neighbour, for naming a neighbour that
+does not name it back, or for abstaining while a neighbour also abstains — the
+last of which enforces a *maximal* matching, not merely a valid one. The score
+is `1 - inconsistent / order`.
+
+- `values()` is every node name plus `"None"`, not only the neighbours. The
+  environment must accept a non-neighbour name and let the score judge it;
+  restricting the alphabet to the true neighbours would hand the graph to an
+  agent that cannot see edges.
+- A Python `None` (not yet answered) counts as inconsistent. Upstream never
+  sees one because it always passes strings, but comparing `None` against the
+  string `"None"` falls into its "not a neighbour" branch, so this is what
+  upstream computes anyway. The parity check puts `None` in the alphabet and
+  confirms 0 mismatches over 55730 answer sets.
+- Answers are written `(node, HAS_STATE, partner)`. `HAS_STATE` is
+  single-valued and temporal, which is the right shape — one partner at a
+  time, changeable — and its object is a bare node name, so it grounds to the
+  same slot the `CONNECTED_TO` edges use. There is deliberately no
+  `PAIRED_WITH` relation: the set is closed, and adding one would change the
+  extractor's schema for every task and confound runs against vertex cover.
+- `pairing_breakdown` reports mutual pairs, paired nodes, abstentions,
+  unanswered nodes and the true maximum matching. Analysis only.
 
 ## `experiments/agentsnet_experiment.py`
 

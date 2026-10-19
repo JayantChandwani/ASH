@@ -31,7 +31,6 @@ Add ``--log-kg`` to write each arm's graph per round for
 ``frontend/kg_viewer.html``. Exits non-zero if any check fails.
 """
 import argparse
-import itertools
 import json
 import random
 import sys
@@ -43,7 +42,6 @@ import torch
 from ash.agentsnet.env import EnvConfig
 from ash.agentsnet.registry import make_env
 from ash.agentsnet.runner import build_agents, make_sharing, run_protocol
-from ash.agentsnet.tasks.vertex_cover import cover_breakdown
 from ash.config import Config
 from ash.extractor import ExtractorMode
 from ash.global_alignment.sharing import GlobalAlignmentSharing
@@ -73,24 +71,6 @@ class Recorder:
         action = self.agent.decide(observation, knowledge, schema)
         self.actions.append(action)
         return action
-
-
-def min_vertex_cover(graph) -> int | None:
-    n = graph.number_of_nodes()
-    if n > 20:
-        return None
-    edges = list(graph.edges)
-    for size in range(n + 1):
-        for subset in itertools.combinations(range(n), size):
-            cover = set(subset)
-            if all(u in cover or v in cover for u, v in edges):
-                return size
-    return None
-
-
-def cover_stats(env) -> dict:
-    breakdown = cover_breakdown(env.graph, [env.answers[name] for name in env.nodes])
-    return {**breakdown, "min_cover": min_vertex_cover(env.graph)}
 
 
 def build_config(args, mode: SharingMode) -> Config:
@@ -141,8 +121,8 @@ def run_mode(cfg: Config, mode: SharingMode, out_dir: Path) -> tuple[dict, dict]
         "agent_calls": sum(r.calls for r in recorders.values()),
         "extractor_calls": steps if cfg.extractor.mode is ExtractorMode.llm else 0,
         "seconds": round(elapsed, 1),
-        **cover_stats(env),
     }
+    summary.update(env.breakdown())
     if isinstance(sharing, GlobalAlignmentSharing):
         shared = sharing.server.labeled_triples()
         summary["shared_relations"] = sorted({r for _, r, _ in shared})

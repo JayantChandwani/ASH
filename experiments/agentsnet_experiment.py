@@ -35,7 +35,6 @@ from omegaconf import DictConfig, OmegaConf
 from ash.agentsnet.env import COMMITTER, SCOUT, GraphTaskEnv, load_graph
 from ash.agentsnet.registry import make_env
 from ash.agentsnet.runner import build_agents, make_sharing, run_protocol
-from ash.agentsnet.tasks.vertex_cover import cover_breakdown
 from ash.config import Config
 from ash.extractor import ExtractorMode
 from ash.global_alignment.sharing import GlobalAlignmentSharing
@@ -151,7 +150,7 @@ def run_one(cfg: Config, arm: Arm, graph, seed: int, kg_path: Path | None) -> di
     record = {
         "score": result["score"], "perfect": result["score"] >= PERFECT,
         "score_by_round": [h["score"] for h in result["history"]],
-        **cover_breakdown(env.graph, [env.answers[n] for n in env.nodes]),
+        **env.breakdown(),
         "shared": result["shared"], "uploaded_items": uploads["items"],
         "upload_bytes": sum(sum(h.get("upload", {}).values()) for h in result["history"]),
         "download_bytes": sum(sum(h.get("download", {}).values()) for h in result["history"]),

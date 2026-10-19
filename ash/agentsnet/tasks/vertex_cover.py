@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import itertools
+
 import networkx as nx
 
 from ash.agentsnet.env import COMMITTER, SCOUT, EnvConfig, GraphTaskEnv
@@ -55,6 +57,19 @@ def cover_breakdown(graph: nx.Graph, answers: list) -> dict:
             "answered": sum(a is not None for a in answers)}
 
 
+def min_vertex_cover(graph: nx.Graph) -> int | None:
+    n = graph.number_of_nodes()
+    if n > 20:
+        return None
+    edges = list(graph.edges)
+    for size in range(n + 1):
+        for subset in itertools.combinations(range(n), size):
+            cover = set(subset)
+            if all(u in cover or v in cover for u, v in edges):
+                return size
+    return None
+
+
 class VertexCoverEnv(GraphTaskEnv):
 
     def prompts_for(self) -> dict[str, str]:
@@ -65,6 +80,10 @@ class VertexCoverEnv(GraphTaskEnv):
 
     def score(self) -> float:
         return get_score(self.graph, [self.answers[n] for n in self.nodes])
+
+    def breakdown(self) -> dict:
+        return {**cover_breakdown(self.graph, [self.answers[n] for n in self.nodes]),
+                "min_cover": min_vertex_cover(self.graph)}
 
 
 def demo():

@@ -73,6 +73,9 @@ class GraphTaskEnv(ABC):
     @abstractmethod
     def score(self) -> float: ...
 
+    def breakdown(self) -> dict:
+        return {}
+
     def remaining(self, agent: str) -> int:
         return self.budget - self.used[agent]
 

@@ -2,18 +2,19 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from ash.agentsnet.env import EnvConfig
+from ash.agentsnet.env import EnvConfig, GraphTaskEnv
+from ash.agentsnet.tasks.matching import MatchingEnv
 from ash.agentsnet.tasks.vertex_cover import VertexCoverEnv
-from ash.env import Env
 
-TaskFactory = Callable[..., Env]
+TaskFactory = Callable[..., GraphTaskEnv]
 
 TASKS: dict[str, TaskFactory] = {
     "vertex_cover": VertexCoverEnv,
+    "matching": MatchingEnv,
 }
 
 
-def make_env(cfg: EnvConfig, **kwargs) -> Env:
+def make_env(cfg: EnvConfig, **kwargs) -> GraphTaskEnv:
     return TASKS[cfg.task](cfg, **kwargs)
 
 
@@ -21,9 +22,10 @@ def demo():
     from ash.agentsnet.testing import check_task_env, test_graph
 
     graph = test_graph()
-    env = make_env(EnvConfig(task="vertex_cover"), rounds=2, local_epochs=2, graph=graph)
-    assert type(env) is VertexCoverEnv
-    check_task_env(env)
+    for name, kind in TASKS.items():
+        env = make_env(EnvConfig(task=name), rounds=2, local_epochs=2, graph=graph)
+        assert type(env) is kind
+        check_task_env(env)
     print(f"agentsnet registry demo ok: {len(TASKS)} task(s): {sorted(TASKS)}")
 
 
