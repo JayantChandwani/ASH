@@ -26,17 +26,19 @@ class LLMConfig:
     api_key_env: str | None = None
     timeout: int = 120
     temperature: float = 0.2
+    num_ctx: int = 8192
 
 
 class LiteLLMProvider:
 
     def __init__(self, model: str, api_base: str | None = None,
                  api_key_env: str | None = None, timeout: int = 120,
-                 temperature: float = 0.2):
+                 temperature: float = 0.2, num_ctx: int = 8192):
         self.model = model
         self.api_base = api_base
         self.timeout = timeout
         self.temperature = temperature
+        self.num_ctx = num_ctx
         self.api_key_env = api_key_env
         if api_key_env:
             key = os.environ.get(api_key_env)
@@ -46,22 +48,34 @@ class LiteLLMProvider:
         else:
             self.api_key = LOCAL_API_KEY
 
+    def prompt_tokens(self, messages: list[dict]) -> int:
+        try:
+            return int(litellm.token_counter(model=self.model, messages=messages))
+        except Exception:
+            return sum(len(str(m.get("content", ""))) for m in messages) // 4
+
     def chat(self, messages: list[dict], temperature: float | None = None,
              schema: dict | None = None) -> str:
         kwargs: dict = {"temperature": self.temperature if temperature is None else temperature}
+        if self.model.startswith("ollama/"):
+            kwargs["num_ctx"] = self.num_ctx
         if schema is not None:
             kwargs["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {"name": "response", "schema": schema, "strict": True},
             }
+        tokens = self.prompt_tokens(messages)
+        if tokens > 0.9 * self.num_ctx:
+            log.warning("prompt is %d tokens against a %d cap: the start of the prompt "
+                        "will be cut", tokens, self.num_ctx)
         log.debug("chat model=%s messages=%r", self.model, messages)
         start = time.monotonic()
         response = cast(ModelResponse, litellm.completion(
             model=self.model, messages=messages, api_base=self.api_base,
             api_key=self.api_key, timeout=self.timeout, stream=False, **kwargs))
         text = response.choices[0].message.content or ""
-        log.info("chat model=%s %.1fs %d chars%s", self.model,
-                 time.monotonic() - start, len(text),
+        log.info("chat model=%s %.1fs %d chars, %d prompt tokens%s", self.model,
+                 time.monotonic() - start, len(text), tokens,
                  " (typed)" if schema is not None else "")
         log.debug("reply=%r", text)
         return text
@@ -70,7 +84,7 @@ class LiteLLMProvider:
 def make_provider(cfg: LLMConfig) -> LiteLLMProvider:
     return LiteLLMProvider(cfg.model, api_base=cfg.api_base,
                            api_key_env=cfg.api_key_env, timeout=cfg.timeout,
-                           temperature=cfg.temperature)
+                           temperature=cfg.temperature, num_ctx=cfg.num_ctx)
 
 
 @dataclass

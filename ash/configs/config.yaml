@@ -39,12 +39,14 @@ extractor_llm:
   api_base: http://localhost:8100/v1
   timeout: 120
   temperature: 0.2
+  num_ctx: 8192
 
 agent_llm:
   model: openai/Qwen/Qwen2.5-7B-Instruct
   api_base: http://localhost:8100/v1
   timeout: 120
   temperature: 0.6
+  num_ctx: 8192
 
 agent:
   history_turns: 10
