@@ -5,8 +5,8 @@ Owners of the run: `experiments/agentsnet_experiment.py`.
 Artifacts: `outputs/agentsnet_experiment/main/` (`protocol.json`, `runs.jsonl`,
 `summary.json`). Wall clock: 18:03 → 20:34 ≈ **2 h 30 m**.
 
-This is the first run of the registered paired protocol (§4a / M2–M3 of
-`RESEARCH_PLAN.md`) on AgentsNet vertex cover. It is a pilot in scope: one
+This is the first run of the registered paired protocol (§4a / M2–M3 of the
+standing research plan) on AgentsNet vertex cover. It is a pilot in scope: one
 graph size, one model, one budget. Its job was to show whether the knowledge
 graph (KG) changes the outcome, and where the pipeline breaks.
 
@@ -285,7 +285,7 @@ Implement F1 + F2 + F5 and rerun the same 36-task grid with arms
 `none`, `global_alignment:rules`, `scripted-committer`. Success criterion: the
 `rules` arm beats `none` on `ws`, `ba` **and** `dt`, and its coverage=1 runs use
 ≈ `min_cover` coordinators. If that holds, P1 is demonstrated and the environment
-is ready for the second dataset (`RESEARCH_PLAN.md` §2b).
+is ready for the second dataset.
 
 ---
 

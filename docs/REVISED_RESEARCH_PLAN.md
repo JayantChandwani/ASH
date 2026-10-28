@@ -1,8 +1,9 @@
 # Revised research plan (October 2026)
 
-Supersedes the experiment list in `RESEARCH_PLAN.md`. Read after
-`FL_PLAN.md` (the FL framing and steps 1-7) and `VERTEX_COVER_RESULTS.md`
-(the first full grid). Code state: `182df59`.
+Supersedes the earlier research direction, RFC and standing experiment plan,
+which are kept in `~/archive/ash_docs/` for reference. Read together with
+`FUTURE_PLAN.md` (the current claims and environment order) and
+`VERTEX_COVER_RESULTS.md` (the first full grid). Code state: `182df59`.
 
 ## 1. Where we are
 
@@ -192,6 +193,21 @@ about the one thing that cannot be fixed without changing the contribution
 protocol. State the type-based attribution limit in one sentence, alongside the
 existing two-client subtraction limit.
 
+### 5.7 What we admit
+
+The claim is deliberately weak, and these limitations belong in the paper next
+to it rather than in a footnote:
+
+- the server sees every fact and which client asserted it
+- with one agent per role, fact type identifies the source
+- with two clients, subtracting its own contribution recovers the other's
+- no unlinkability, and no defence against an adversarial server
+- no protection against inference from the facts themselves: the shared graph
+  reveals what it is meant to reveal, because that is the utility
+
+Privacy is therefore a stated boundary with measured leakage — never a claim of
+confidentiality, and never scored against another arm.
+
 ## 6. Order of work
 
 ```text
@@ -262,7 +278,6 @@ synchronous rounds, every fact used once). No policy fix changes that.
 | Collab-Overcooked | no | no | no | no | no (2) | rejected |
 | tau2-bench | n/a | n/a | n/a | n/a | no (1) | external validity only |
 | **OpenRCA 2.0** | yes | yes | yes | yes | yes (3) | **potential** |
-| **Federated KGQA (Spider4SPARQL)** | yes | yes | yes | yes | yes (M) | **primary candidate** |
 
 ### 8.4 OpenRCA 2.0 — potential
 
@@ -298,147 +313,15 @@ reports cyclic service graphs in some cases where a metric becomes
 of `F1`, so a correct service with the wrong kind scores zero for that pair.
 Verify the released eval code and the actual instance set first.
 
-### 8.5 Federated KGQA — primary candidate
-
-Question answering over a knowledge graph sharded across several SPARQL
-endpoints, derived from Spider4SPARQL (`semantisch/fkgqa`, MIT); the
-`Agentic SPARQL` work (arXiv 2603.06582) builds the agentic evaluation on it.
-
-Source dataset: Spider4SPARQL (Kosten et al., BigData 2023) — **19 RDF
-datasets, 1034 natural-language questions, 542 public SPARQL queries**, ported
-from Spider, so the questions are compositional and genuinely multi-hop.
-
-#### The design choice that matters
-
-Normal federated-query benchmarks try to *minimise* cross-partition queries.
-This one inverts the objective: it builds **minimal partition sets such that
-every BGP requires federation**. Federation is therefore **mandatory by
-construction** — no query can be answered from a single shard. That is the
-property AgentsNet never had: not "sharing helps if you do it", but "the task is
-unsolvable without it".
-
-| strategy | mechanism | forces | applies to |
-| --- | --- | --- | --- |
-| vertical (predicate) | triples with different predicates go to different shards | conjunctive split | 95.9% |
-| class (semantic) | triples whose subject is an instance of class `C` go to `C`'s shard | conjunctive split | 40.1% |
-| horizontal (subject hash) | instances of one class hashed across shards | disjunctive split (UNION) | 100% |
-
-Which shardings to apply is chosen as a **set-cover problem** (encoded in Answer
-Set Programming): the minimum set of rules that federates every query in a
-dataset. Horizontal splits are omitted where a class split already applies.
-
-#### Resulting benchmark
-
-| | |
-| --- | --- |
-| datasets → shards | 19 datasets → **118 shards**, each its own endpoint |
-| shards per dataset | 3-14 (median 6, mean 6.21) |
-| sharding-set size per dataset | mean 3.7, median 4, range 2-8 |
-| composition | 18.3% vertical, 30.4% semantic, 51.3% horizontal |
-| shard balance (CV of sizes) | 0.88 |
-| **fan-out** `f(Q)` | **6.48** mean (median 6, min 2, max 14) |
-| realised fan-out | 24.5% touch exactly one shard, 4.8% match none |
-| metadata | VoID descriptions precomputed for all 118 shards |
-
-`f(Q)` is the upper bound on distinct shards a BGP may need. The gap between it
-and realised fan-out is itself measured: "did the agent consult all potentially
-matching shards?".
-
-#### What the agent faces
-
-The task is a natural-language question; the agent must discover which endpoints
-are relevant and formulate a federated query. **Neither the endpoint URLs nor
-the schema are known upfront.** The harness is SPARQL-MCP with two tools:
-`run_sparql_query` (the query must carry `SERVICE` operators) and
-`get_void_descriptions` (cached, then fetched, then reconstructed via SPORTAL).
-
-Disclosure levels define the discovery axis, which is the variable a shared store
-would move:
-
-- `baseline` — the agent knows only endpoint URLs and `run_sparql_query`
-- `high_level` — URLs plus a one-sentence topical description per endpoint
-
-Answer quality is exact match / F1 over the SPARQL answer set.
-
-#### Why it fits
-
-| property | FKGQA |
-| --- | --- |
-| consumer unknown at publish time | the question is not known when schema facts are learned |
-| producer unknown at query time | a shard holding your predicate cannot be asked if you do not know it exists |
-| facts compose across ≥2 producers | a conjunctive split joins two shards |
-| volume ≫ context | 118 shards, per-dataset schemas |
-| asynchronous | metadata is learned and cached across sessions |
-| N-to-N | median 6 endpoints per dataset, not 2 |
-| **mandatory** | every BGP requires federation by construction |
-
-The motivation is not invented. The paper's own challenge **C3, metadata
-heterogeneity**: *"Catalogues of source metadata to inform endpoint discovery,
-schema exploration and query planning are largely absent ... efficient source
-selection remains difficult"*. That is precisely the gap an accumulating shared
-schema graph fills. Their other challenges are C1 interface heterogeneity, C2
-uneven SPARQL 1.1 support, C4 latency and timeouts, C5 query formulation.
-
-#### How it maps onto the framework
-
-The clean framing is FL, literally: each client owns one shard and holds private
-data; the shared store holds **what was discovered about the other shards**, not
-their data. That is a stronger privacy story than any other candidate here,
-because the shared object is metadata about where things are.
-
-| our seam | FKGQA |
-| --- | --- |
-| roles | one client per shard, or a small set of planner roles |
-| `observe(role)` | the question, that shard's own schema/VoID, last query result |
-| `action_schema(role)` | `query(shard, sparql)`, `describe(shard)`; enum over endpoints |
-| `act` | execute against an in-process RDF store per shard |
-| `score()` | answer-set F1 / exact match |
-| `breakdown()` | `fan_out`, `shards_consulted`, `shards_needed`, `queries`, `bytes` |
-
-The claim becomes crisp and literal: **same answers, fewer endpoints
-contacted.** The shared schema graph replaces broadcast probing. Note this is
-also the one candidate where the retriever has an obvious job — routing a
-question to the right shards is retrieval over a graph of endpoints and
-predicates.
-
-Supporting line of work, which also supplies the comparable: `FedCQA` (complex
-logical queries over multi-source KGs), `FedV-KGQA` (vertical partition: shared
-entity space, **disjoint relation sets** — the same setting as ours), and the
-cost characterisation of vertically partitioned federated KGs, which studies
-communication, index and query-latency costs of partition strategies.
-
-#### Real difficulties
-
-1. **SPARQL formulation is the confound.** A 7B model emitting valid multi-
-   `SERVICE` SPARQL is a big ask; if syntax is the bottleneck the experiment
-   measures text-to-SPARQL, not federation. Mitigations, in order of
-   preference: score **routing** (which shards, which triple patterns) rather
-   than raw SPARQL; provide the gold BGP and score endpoint selection; use gold
-   SPARQL as the ceiling arm.
-2. **The evaluation harness is external.** The bundle states that evaluation
-   scripts were moved to `../Evaluation/`, so the agent loop is ours to write.
-   Fine, since we would rewrite it anyway, but there are no ready-made baseline
-   numbers unless that folder is published.
-3. **Hosting.** 118 HTTP services are not needed: one in-process RDFLib or
-   Oxigraph store per shard behind `run_sparql_query` is the right build for us.
-4. **Sharding is LLM-assisted.** The `prototypical_split` pipeline proposes
-   splits with an LLM, then verifies them against ground truth. The partitions
-   are verified, but they are not purely mechanical.
-
-**Open before committing:** is `../Evaluation/` published; the question count per
-dataset and the dev/test split; whether the shard split is visible at each
-disclosure level (it must not be at `baseline`); and whether gold `SERVICE`
-queries are provided per question, so routing can be scored separately from
-SPARQL syntax.
-
-### 8.6 What any of them requires first
+### 8.5 What any of them requires first
 
 The relation set has to grow, and per-task subsets have to exist so that growing
 it does not touch AgentsNet's extractor schema:
 
 - `OBSERVED` — multi-valued, temporal; `HAS_STATE` is single-valued and cannot
-  carry a stream of measurements
-- `DEPENDS_ON` — directed, causal; there is no directed causal relation today
+  carry a stream of measurements. Needed by OpenRCA.
+- directed causal relations return anyway (`FUTURE_PLAN.md` §6), which covers
+  what a dependency graph needs.
 
 Per-task relation subsets also keep the 144-run grid comparable: AgentsNet keeps
 exactly `HAS_STATE` and `CONNECTED_TO`.

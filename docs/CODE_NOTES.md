@@ -469,5 +469,5 @@ unchanged from v1 and never ported, so it was knowingly broken: `extractor`,
 (`ash.knowledge`, `ash.fede`, and `chat` / `load_config` from
 `ash.llm_providers`), and `env` wanted a config file that was never copied
 over. Nothing outside the package imported it. Its findings are kept in
-`docs/HEMAC_FINDINGS.md`; recover the code with
+`~/archive/ash_docs/HEMAC_FINDINGS.md`; recover the code with
 `git checkout HEAD -- ash/hemac`.
