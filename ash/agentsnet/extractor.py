@@ -15,6 +15,19 @@ def read_observation(observation: dict) -> list[Triple]:
             if value is not None]
 
 
+def write_observation(observation: dict) -> str:
+    agent = observation["agent"]
+    if agent == SCOUT:
+        inspected = (observation.get("inspected") or {}).items()
+        return " ".join(f"The {agent} inspected {node}, whose neighbours are "
+                        f"{', '.join(neighbours)}."
+                        for node, neighbours in inspected)
+    answered = [(node, value) for node, value in observation.get("answers", {}).items()
+                if value is not None]
+    return " ".join(f"The {agent} answered {node}: {value}."
+                    for node, value in answered)
+
+
 def demo():
     import networkx as nx
 
@@ -42,6 +55,14 @@ def demo():
     env.act(COMMITTER, {"set": "n0", "to": YES})
     answer = ex.observe(COMMITTER, 0, env.observe(COMMITTER), action={"set": "n0", "to": YES})
     assert {t.key() for t in answer.added} == {("n0", "HAS_STATE", "Yes")}
+
+    prose = write_observation(env.observe(SCOUT))
+    assert prose.startswith("The scout inspected "), prose
+    assert ", whose neighbours are " in prose, prose
+    assert "score" not in prose, "the score never leaves the client"
+    assert write_observation(env.observe(COMMITTER)) == "The committer answered n0: Yes."
+    assert write_observation({"agent": SCOUT, "inspected": None}) == "", \
+        "an empty observation produces no document"
 
     env.act(COMMITTER, {"set": "n0", "to": "No"})
     revised = ex.observe(COMMITTER, 1, env.observe(COMMITTER), action={"set": "n0", "to": "No"})

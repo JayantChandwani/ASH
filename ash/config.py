@@ -8,6 +8,7 @@ from ash.extractor import ExtractorConfig
 from ash.fl.simulation import SimulationConfig
 from ash.global_alignment.server import AlignmentConfig
 from ash.llm_providers import EmbedderConfig, LLMConfig
+from ash.rag_baseline.server import RAGConfig
 from ash.sharing import SharingConfig
 
 
@@ -35,6 +36,7 @@ class Config:
     sharing: SharingConfig = field(default_factory=SharingConfig)
     alignment: AlignmentConfig = field(default_factory=AlignmentConfig)
     extractor: ExtractorConfig = field(default_factory=ExtractorConfig)
+    rag: RAGConfig = field(default_factory=RAGConfig)
     embedder: EmbedderConfig = field(default_factory=EmbedderConfig)
     extractor_llm: LLMConfig = field(default_factory=LLMConfig)
     agent_llm: LLMConfig = field(default_factory=LLMConfig)

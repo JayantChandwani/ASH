@@ -24,6 +24,7 @@ class SharingMode(str, Enum):
     none = "none"
     global_alignment = "global_alignment"
     text_notes = "text_notes"
+    rag_baseline = "rag_baseline"
 
 
 @dataclass

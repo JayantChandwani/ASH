@@ -30,6 +30,15 @@ extractor:
   mode: llm
   window: 4
 
+rag:
+  engine: hipporag
+  save_dir: outputs/rag_baseline
+  llm_model: qwen2.5:7b
+  llm_base_url: http://localhost:11434/v1
+  embedding_model: nomic-embed-text
+  embedding_base_url: http://localhost:11434/v1
+  embedding_provider: openai
+
 embedder:
   model: ollama/nomic-embed-text
   api_base: null

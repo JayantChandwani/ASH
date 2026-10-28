@@ -47,6 +47,10 @@ def make_sharing(cfg: Config, roles: Collection[str],
     if mode is SharingMode.text_notes:
         from ash.text_notes.sharing import TextNotesSharing
         return TextNotesSharing(roles)
+    if mode is SharingMode.rag_baseline:
+        from ash.agentsnet.extractor import write_observation
+        from ash.rag_baseline.sharing import RAGBaselineSharing
+        return RAGBaselineSharing(roles, cfg.rag, write=write_observation)
     return NoSharing()
 
 
@@ -136,7 +140,8 @@ def demo():
             runner.make_embedder = original
         return run_protocol(env, agents, sharing), agents, env, sharing
 
-    for mode in SharingMode:
+    offline = (SharingMode.none, SharingMode.text_notes, SharingMode.global_alignment)
+    for mode in offline:
         out, agents, env, _ = run(mode)
         assert len(out["history"]) == 3 and out["rejected"] == 0 and out["fallbacks"] == 0, mode
         assert env.used == {SCOUT: env.budget, COMMITTER: env.budget}, mode
@@ -149,6 +154,13 @@ def demo():
             assert out["shared"] > 0 and any(later), f"{mode.value}: knowledge must arrive"
 
     from ash.global_alignment.sharing import GlobalAlignmentSharing
+    from ash.rag_baseline.sharing import RAGBaselineSharing
+
+    rag_cfg = Config()
+    rag_cfg.sharing.mode = SharingMode.rag_baseline
+    rag = make_sharing(rag_cfg, (SCOUT, COMMITTER), {})
+    assert isinstance(rag, RAGBaselineSharing), type(rag)
+    assert rag.server.cfg.engine == rag_cfg.rag.engine, "the rag config reaches the server"
 
     _, _, env, sharing = run(SharingMode.global_alignment)
     if not isinstance(sharing, GlobalAlignmentSharing):
@@ -178,8 +190,9 @@ def demo():
         assert [r["round"] for r in rounds] == [0, 1]
         assert set(rounds[-1]["graphs"]) == {"global", SCOUT, COMMITTER}
 
-    print(f"agentsnet runner demo ok: modes {[m.value for m in SharingMode]} all run, "
-          "only the sharing modes deliver knowledge, the log records every round")
+    print(f"agentsnet runner demo ok: {[m.value for m in offline]} run end to end, "
+          "rag_baseline is wired and builds its engine lazily, "
+          "the log records every round")
 
 
 if __name__ == "__main__":
