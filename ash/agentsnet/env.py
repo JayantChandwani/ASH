@@ -9,6 +9,7 @@ import networkx as nx
 
 SCOUT = "scout"
 COMMITTER = "committer"
+SOLO = "solo"
 ROLES: tuple[str, ...] = (SCOUT, COMMITTER)
 
 
@@ -19,6 +20,7 @@ class EnvConfig:
     graph_size: int = 8
     graph_index: int = 0
     seed: int = 42
+    split: bool = True
 
 
 def load_graph(cfg: EnvConfig) -> nx.Graph:
@@ -51,11 +53,14 @@ class GraphTaskEnv(ABC):
         self.node_of: dict[str, int] = {str(self.graph.nodes[n]["name"]): n
                                         for n in self.graph.nodes}
         self.rounds = rounds
-        self.local_epochs = local_epochs
-        self.budget = rounds * local_epochs
-        self.roles: tuple[str, ...] = ROLES
-        self.prompts = dict(self.prompts_for())
-        self.used = {SCOUT: 0, COMMITTER: 0}
+        self.split = cfg.split
+        self.roles: tuple[str, ...] = ROLES if self.split else (SOLO,)
+        self.local_epochs = local_epochs if self.split else local_epochs * len(ROLES)
+        self.budget = rounds * self.local_epochs
+        offered = dict(self.prompts_for())
+        self.prompts = offered if self.split else {
+            SOLO: offered.get(SOLO) or "\n\n".join(offered[r] for r in ROLES if r in offered)}
+        self.used = dict.fromkeys(self.roles, 0)
         self.rejected = 0
         self.answers: dict[str, str | None] = dict.fromkeys(self.nodes)
         self.last_inspection: dict[str, list[str]] | None = None
@@ -81,14 +86,20 @@ class GraphTaskEnv(ABC):
 
     def observe(self, agent: str) -> dict:
         if agent == SCOUT:
-            return {"agent": SCOUT, "nodes": list(self.nodes),
+            return {"agent": SCOUT, "terms": list(self.nodes),
                     "inspected": self.last_inspection, "score": self.score()}
         if agent == COMMITTER:
-            return {"agent": COMMITTER, "nodes": list(self.nodes),
+            return {"agent": COMMITTER, "terms": list(self.nodes),
                     "answers": dict(self.answers)}
+        if agent == SOLO:
+            return {"agent": SOLO, "terms": list(self.nodes),
+                    "inspected": self.last_inspection, "answers": dict(self.answers),
+                    "score": self.score()}
         raise ValueError(f"unknown agent {agent!r}")
 
     def action_schema(self, agent: str) -> dict:
+        if agent == SOLO:
+            return {"anyOf": [self.action_schema(SCOUT), self.action_schema(COMMITTER)]}
         if agent == SCOUT:
             return {"type": "object",
                     "properties": {"inspect": {"type": "string", "enum": list(self.nodes)}},
@@ -100,22 +111,36 @@ class GraphTaskEnv(ABC):
                     "required": ["set", "to"], "additionalProperties": False}
         raise ValueError(f"unknown agent {agent!r}")
 
+    def _inspect(self, node: Any) -> bool:
+        if node not in self.node_of:
+            return False
+        self.last_inspection = {node: self.neighbors_of(node)}
+        return True
+
+    def _answer(self, node: Any, value: Any) -> bool:
+        if node not in self.node_of or value not in self.values():
+            return False
+        self.answers[node] = value
+        return True
+
     def act(self, agent: str, action: Any) -> bool:
         if agent not in self.used or not isinstance(action, dict) \
                 or self.used[agent] >= self.budget:
             self.rejected += 1
             return False
         if agent == SCOUT:
-            node = action.get("inspect") if set(action) == {"inspect"} else None
-            if node not in self.node_of:
-                self.rejected += 1
-                return False
-            self.last_inspection = {node: self.neighbors_of(node)}
+            done = self._inspect(action.get("inspect") if set(action) == {"inspect"} else None)
+        elif agent == COMMITTER:
+            done = self._answer(action.get("set") if set(action) == {"set", "to"} else None,
+                                action.get("to"))
+        elif set(action) == {"inspect"}:
+            done = self._inspect(action["inspect"])
+        elif set(action) == {"set", "to"}:
+            done = self._answer(action["set"], action["to"])
         else:
-            node = action.get("set") if set(action) == {"set", "to"} else None
-            if node not in self.node_of or action.get("to") not in self.values():
-                self.rejected += 1
-                return False
-            self.answers[node] = action["to"]
+            done = False
+        if not done:
+            self.rejected += 1
+            return False
         self.used[agent] += 1
         return True

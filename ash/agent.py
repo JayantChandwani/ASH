@@ -60,7 +60,7 @@ def demo():
 
     model = Scripted({"inspect": "n0"})
     agent = Agent("scout", "you are the scout", model)
-    assert agent.decide({"agent": "scout", "nodes": ["n0"]}, "published edges",
+    assert agent.decide({"agent": "scout", "terms": ["n0"]}, "published edges",
                         {"type": "object"}) == {"inspect": "n0"}
     assert agent.calls == 1 and agent.fallbacks == 0
     sent = model.seen[0]

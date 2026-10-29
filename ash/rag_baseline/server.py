@@ -19,6 +19,7 @@ class RAGConfig:
     embedding_model: str = "nomic-embed-text"
     embedding_base_url: str = "http://localhost:11434/v1"
     embedding_provider: str = "openai"
+    json_mode: bool = True
 
 
 class RAGServer(FLServer):
@@ -35,7 +36,7 @@ class RAGServer(FLServer):
             from hipporag.StandardRAG import StandardRAG
 
             build = StandardRAG if self.cfg.engine == "standard" else HippoRAG
-            self._engine = build(
+            engine = build(
                 save_dir=self.cfg.save_dir,
                 llm_model_name=self.cfg.llm_model,
                 llm_base_url=self.cfg.llm_base_url,
@@ -43,22 +44,54 @@ class RAGServer(FLServer):
                 embedding_base_url=self.cfg.embedding_base_url,
                 embedding_provider=self.cfg.embedding_provider,
             )
-            log.info("rag: built %s at %s", self.cfg.engine, self.cfg.save_dir)
+            config = getattr(engine, "global_config", None)
+            if config is not None and self.cfg.json_mode:
+                config.response_format = {"type": "json_object"}
+            self._engine = engine
+            log.info("rag: built %s at %s (json mode %s)", self.cfg.engine,
+                     self.cfg.save_dir, self.cfg.json_mode)
         return self._engine
 
     def aggregate(self, contributions: list[dict]) -> dict:
-        fresh: list = []
+        fresh: list[tuple[str, str]] = []
         for payload in contributions:
             source = payload.get("source", "?")
             for text in payload.get("notes", []):
                 if (source, text) not in self._seen:
                     self._seen.add((source, text))
-                    self.store.add([Note(text, source)])
-                    fresh.append(text)
-        if fresh:
-            self.engine().index(fresh)
-            log.debug("rag: indexed %d new documents, %d total", len(fresh), len(self.store))
+                    fresh.append((source, text))
+        if not fresh:
+            return self.broadcast()
+        usable = [(source, text) for source, text in fresh if self._readable(text)]
+        if len(usable) < len(fresh):
+            log.warning("rag: skipped %d passage(s) the extractor could not read",
+                        len(fresh) - len(usable))
+        if usable and self._index([text for _source, text in usable]):
+            self._store(usable)
         return self.broadcast()
+
+    def _readable(self, text: str) -> bool:
+        openie = getattr(self.engine(), "openie", None)
+        if openie is None:
+            return True
+        from hipporag.utils.misc_utils import compute_mdhash_id
+
+        result = openie.ner(compute_mdhash_id(text, prefix="chunk-"), text)
+        return not result.metadata.get("error")
+
+    def _store(self, fresh: list[tuple[str, str]]) -> None:
+        for source, text in fresh:
+            self.store.add([Note(text, source)])
+        log.debug("rag: indexed %d new documents, %d total", len(fresh), len(self.store))
+
+    def _index(self, texts: list) -> bool:
+        try:
+            self.engine().index(texts)
+            return True
+        except RuntimeError as err:
+            log.warning("rag: %s could not index %d passage(s): %s",
+                        self.cfg.engine, len(texts), err)
+            return False
 
     def retrieve(self, terms: Collection[str], k: int = 8) -> list[str]:
         query = " ".join(terms)

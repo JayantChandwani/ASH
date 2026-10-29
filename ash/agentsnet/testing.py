@@ -21,4 +21,5 @@ def check_task_env(env: Env) -> None:
     for role in env.roles:
         json.dumps(env.observe(role))
         schema = env.action_schema(role)
-        assert isinstance(schema, dict) and schema.get("type") == "object", schema
+        assert isinstance(schema, dict), schema
+        assert schema.get("type") == "object" or "anyOf" in schema, schema

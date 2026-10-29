@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Protocol
 
 from ash.agent import Agent, AgentConfig
-from ash.agentsnet.extractor import read_observation
 from ash.agentsnet.registry import make_env
 from ash.config import Config
 from ash.env import Env
@@ -32,7 +31,9 @@ def build_agents(env: Env, llm_cfg: LLMConfig,
 
 def make_extractor(cfg: Config, contexts: Mapping[str, str]) -> Extractor:
     if ExtractorMode(cfg.extractor.mode) is ExtractorMode.rules:
-        return Extractor(read=read_observation, window=cfg.extractor.window)
+        from ash.envs import reader_for
+
+        return Extractor(read=reader_for(cfg), window=cfg.extractor.window)
     return Extractor(llm=make_provider(cfg.extractor_llm), window=cfg.extractor.window,
                      contexts=contexts)
 
@@ -48,9 +49,9 @@ def make_sharing(cfg: Config, roles: Collection[str],
         from ash.text_notes.sharing import TextNotesSharing
         return TextNotesSharing(roles)
     if mode is SharingMode.rag_baseline:
-        from ash.agentsnet.extractor import write_observation
+        from ash.envs import writer_for
         from ash.rag_baseline.sharing import RAGBaselineSharing
-        return RAGBaselineSharing(roles, cfg.rag, write=write_observation)
+        return RAGBaselineSharing(roles, cfg.rag, write=writer_for(cfg))
     return NoSharing()
 
 
@@ -63,7 +64,7 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
         for _ in range(env.local_epochs):
             for role, agent in agents.items():
                 observation = env.observe(role)
-                knowledge = sharing.recall(observation["nodes"], retrieve_k)
+                knowledge = sharing.recall(observation["terms"], retrieve_k)
                 action = agent.decide(observation, knowledge, env.action_schema(role))
                 if action is not None:
                     env.act(role, action)
@@ -111,13 +112,13 @@ def demo():
         def decide(self, observation: dict, knowledge: str, schema: dict) -> dict:
             self.knowledge.append(knowledge)
             if self.role == SCOUT:
-                node = observation["nodes"][self.i % len(observation["nodes"])]
+                node = observation["terms"][self.i % len(observation["terms"])]
                 self.i += 1
                 return {"inspect": node}
             for node, answer in observation["answers"].items():
                 if answer is None:
                     return {"set": node, "to": YES}
-            return {"set": observation["nodes"][0], "to": YES}
+            return {"set": observation["terms"][0], "to": YES}
 
     def encode(names: list[str]) -> dict:
         return {n: torch.tensor([b / 255 - 0.5 for b in hashlib.sha256(n.encode()).digest()])

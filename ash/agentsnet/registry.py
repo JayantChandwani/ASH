@@ -23,10 +23,14 @@ def demo():
 
     graph = test_graph()
     for name, kind in TASKS.items():
-        env = make_env(EnvConfig(task=name), rounds=2, local_epochs=2, graph=graph)
-        assert type(env) is kind
-        check_task_env(env)
-    print(f"agentsnet registry demo ok: {len(TASKS)} task(s): {sorted(TASKS)}")
+        for split in (True, False):
+            env = make_env(EnvConfig(task=name, split=split), rounds=2, local_epochs=2,
+                           graph=graph)
+            assert type(env) is kind
+            check_task_env(env)
+            assert env.budget == 4 * (1 if split else len(env.roles) + 1), \
+                (name, split, env.budget)
+    print(f"agentsnet registry demo ok: {len(TASKS)} task(s) in split and solo: {sorted(TASKS)}")
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 
 from ash.agent import AgentConfig
 from ash.agentsnet.env import EnvConfig
+from ash.alfworld.env import AlfWorldConfig
 from ash.extractor import ExtractorConfig
 from ash.fl.simulation import SimulationConfig
 from ash.global_alignment.server import AlignmentConfig
@@ -15,11 +16,12 @@ from ash.sharing import SharingConfig
 @dataclass
 class ExperimentConfig:
     arms: list[str] = field(default_factory=lambda: [
-        "none", "global_alignment:rules", "global_alignment:llm", "text_notes"])
-    reference_arm: str = "none"
+        "rag_baseline", "global_alignment:llm", "solo"])
+    reference_arm: str = "rag_baseline"
     graph_models: list[str] = field(default_factory=lambda: ["ws", "ba", "dt"])
     graph_sizes: list[int] = field(default_factory=lambda: [8])
     graph_indices: list[int] = field(default_factory=lambda: [0, 1, 2, 3])
+    games: list[int] = field(default_factory=lambda: [0, 1, 2])
     seeds: list[int] = field(default_factory=lambda: [0])
     out_dir: str = ""
     max_consecutive_errors: int = 3
@@ -31,8 +33,10 @@ class ExperimentConfig:
 class Config:
     debug: bool = False
     log_kg: bool = False
+    dataset: str = "agentsnet"
     simulation: SimulationConfig = field(default_factory=SimulationConfig)
     env: EnvConfig = field(default_factory=EnvConfig)
+    alfworld: AlfWorldConfig = field(default_factory=AlfWorldConfig)
     sharing: SharingConfig = field(default_factory=SharingConfig)
     alignment: AlignmentConfig = field(default_factory=AlignmentConfig)
     extractor: ExtractorConfig = field(default_factory=ExtractorConfig)

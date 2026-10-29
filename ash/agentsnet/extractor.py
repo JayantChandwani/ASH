@@ -1,31 +1,36 @@
 from __future__ import annotations
 
-from ash.agentsnet.env import COMMITTER, SCOUT
+from ash.agentsnet.env import COMMITTER, SCOUT, SOLO
 from ash.kg import Triple
 
 
 def read_observation(observation: dict) -> list[Triple]:
     agent = observation["agent"]
+    edges = [Triple(node, "CONNECTED_TO", neighbour)
+             for node, neighbours in (observation.get("inspected") or {}).items()
+             for neighbour in neighbours]
+    states = [Triple(node, "HAS_STATE", value)
+              for node, value in observation.get("answers", {}).items()
+              if value is not None]
     if agent == SCOUT:
-        return [Triple(node, "CONNECTED_TO", neighbour)
-                for node, neighbours in (observation.get("inspected") or {}).items()
-                for neighbour in neighbours]
-    return [Triple(node, "HAS_STATE", value)
-            for node, value in observation.get("answers", {}).items()
-            if value is not None]
+        return edges
+    if agent == SOLO:
+        return edges + states
+    return states
 
 
 def write_observation(observation: dict) -> str:
     agent = observation["agent"]
-    if agent == SCOUT:
-        inspected = (observation.get("inspected") or {}).items()
-        return " ".join(f"The {agent} inspected {node}, whose neighbours are "
-                        f"{', '.join(neighbours)}."
-                        for node, neighbours in inspected)
-    answered = [(node, value) for node, value in observation.get("answers", {}).items()
-                if value is not None]
-    return " ".join(f"The {agent} answered {node}: {value}."
-                    for node, value in answered)
+    lines = []
+    if agent in (SCOUT, SOLO):
+        lines += [f"The {agent} inspected {node}, whose neighbours are "
+                  f"{', '.join(neighbours)}."
+                  for node, neighbours in (observation.get("inspected") or {}).items()]
+    if agent != SCOUT:
+        lines += [f"The {agent} answered {node}: {value}."
+                  for node, value in observation.get("answers", {}).items()
+                  if value is not None]
+    return " ".join(lines)
 
 
 def demo():

@@ -32,10 +32,10 @@ from hydra.core.config_store import ConfigStore
 from hydra.core.hydra_config import HydraConfig
 from omegaconf import DictConfig, OmegaConf
 
-from ash.agentsnet.env import COMMITTER, SCOUT, GraphTaskEnv, load_graph
-from ash.agentsnet.registry import make_env
+from ash.agentsnet.env import COMMITTER, SCOUT, SOLO, GraphTaskEnv, load_graph
 from ash.agentsnet.runner import build_agents, make_sharing, run_protocol
 from ash.config import Config
+from ash.envs import make_env
 from ash.extractor import ExtractorMode
 from ash.global_alignment.sharing import GlobalAlignmentSharing
 from ash.kg import KGLog, read_log
@@ -45,9 +45,30 @@ from ash.sharing import SharingMode
 log = get_logger("agentsnet_experiment")
 ConfigStore.instance().store(name="base_config", node=Config)
 
-GRID_KEYS = {"arms", "reference_arm", "graph_models", "graph_sizes", "graph_indices", "seeds",
-             "out_dir", "max_consecutive_errors", "bootstrap", "summarize_only"}
+GRID_KEYS = {"arms", "reference_arm", "graph_models", "graph_sizes", "graph_indices",
+             "games", "seeds", "out_dir", "max_consecutive_errors", "bootstrap",
+             "summarize_only"}
 PERFECT = 1 - 1e-9
+
+
+def task_of(spec: dict, seed: int) -> str:
+    if "game" in spec:
+        return f"game_{spec['game']}|seed{seed}"
+    return f"{spec['graph_model']}_{spec['graph_size']}_{spec['graph_index']}|seed{seed}"
+
+
+def build_env(cfg: Config, spec: dict, graphs: dict):
+    if "game" in spec:
+        from ash.alfworld.env import AlfWorldEnv
+
+        cfg.alfworld.game_index = spec["game"]
+        return AlfWorldEnv(cfg.alfworld, rounds=cfg.simulation.global_rounds,
+                           local_epochs=cfg.simulation.local_epochs)
+    key = (spec["graph_model"], spec["graph_size"], spec["graph_index"])
+    if key not in graphs:
+        cfg.env.graph_model, cfg.env.graph_size, cfg.env.graph_index = key
+        graphs[key] = load_graph(cfg.env)
+    return make_env(cfg, graph=graphs[key])
 
 
 @dataclass(frozen=True)
@@ -55,9 +76,12 @@ class Arm:
     name: str
     sharing: SharingMode
     extractor: ExtractorMode | None
+    solo: bool = False
 
 
 def parse_arm(name: str) -> Arm:
+    if name == SOLO:
+        return Arm(name, SharingMode.none, None, solo=True)
     sharing, _, extractor = name.partition(":")
     try:
         mode = SharingMode(sharing)
@@ -120,31 +144,33 @@ def fact_quality(env: GraphTaskEnv, sharing: GlobalAlignmentSharing) -> dict:
 
 
 def wasted(actions: list[dict | None], key: str) -> tuple[int, int]:
-    done = [tuple(sorted(a.items())) if key == "set" else a.get(key)
-            for a in actions if isinstance(a, dict)]
+    done = [tuple(sorted(a.items())) if key == "set" else a[key]
+            for a in actions if isinstance(a, dict) and key in a]
     return len(done), len(done) - len(set(done))
 
 
-def run_one(cfg: Config, arm: Arm, graph, seed: int, kg_path: Path | None) -> dict:
+def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None) -> dict:
     cfg = cast(Config, OmegaConf.to_object(OmegaConf.structured(cfg)))
     cfg.sharing.mode = arm.sharing
     if arm.extractor is not None:
         cfg.extractor.mode = arm.extractor
     random.seed(seed)
     torch.manual_seed(seed)
-    env = make_env(cfg.env, rounds=cfg.simulation.global_rounds,
-                   local_epochs=cfg.simulation.local_epochs, graph=graph)
-    if not isinstance(env, GraphTaskEnv):
-        raise TypeError(f"{cfg.env.task} is not a graph task")
     agents = {role: Recorder(agent) for role, agent in build_agents(env, cfg.agent_llm, cfg.agent).items()}
     sharing = make_sharing(cfg, env.roles, env.prompts)
     uploads = count_uploads(sharing)
     kg_log = KGLog(kg_path, enabled=True) if kg_path is not None else None
 
+    graph_task = isinstance(env, GraphTaskEnv)
     start = time.monotonic()
     result = run_protocol(env, agents, sharing, cfg.sharing.retrieve_k, kg_log)
-    inspections, repeated_inspections = wasted(agents[SCOUT].actions, "inspect")
-    sets, repeated_sets = wasted(agents[COMMITTER].actions, "set")
+    solo_agent = agents.get(SOLO)
+    inspector = solo_agent or agents.get(SCOUT)
+    committer = solo_agent or agents.get(COMMITTER)
+    inspections, repeated_inspections = (wasted(inspector.actions, "inspect")
+                                         if graph_task and inspector else (0, 0))
+    sets, repeated_sets = (wasted(committer.actions, "set")
+                           if graph_task and committer else (0, 0))
     chars = [c for a in agents.values() for c in a.knowledge_chars]
     steps = len(env.roles) * (1 + env.rounds * env.local_epochs)
     record = {
@@ -164,7 +190,7 @@ def run_one(cfg: Config, arm: Arm, graph, seed: int, kg_path: Path | None) -> di
                                      and arm.extractor is ExtractorMode.llm) else 0,
         "seconds": round(time.monotonic() - start, 1),
     }
-    if isinstance(sharing, GlobalAlignmentSharing):
+    if isinstance(sharing, GlobalAlignmentSharing) and graph_task:
         record.update(fact_quality(env, sharing))
     return record
 
@@ -181,7 +207,7 @@ def summarize(runs: list[dict], arms: list[str], reference: str, n_boot: int) ->
     by_arm = {a: [r for r in runs if r["arm"] == a] for a in arms}
     numeric = sorted({k for r in runs for k, v in r.items()
                       if isinstance(v, (int, float)) and not isinstance(v, bool)
-                      and k not in ("seed", "graph_size", "graph_index")})
+                      and k not in ("seed", "graph_size", "graph_index", "game")})
     summary: dict = {"arms": {}, "paired_vs_reference": {}, "by_size": {}}
     for arm, rows in by_arm.items():
         if not rows:
@@ -193,9 +219,10 @@ def summarize(runs: list[dict], arms: list[str], reference: str, n_boot: int) ->
             "score_by_round": curves.mean(axis=0).round(4).tolist(),
             **{f"mean_{k}": float(np.mean([r[k] for r in rows if k in r]))
                for k in numeric if any(k in r for r in rows)}}
-        sizes = sorted({r["graph_size"] for r in rows})
+        sizes = sorted({r["graph_size"] for r in rows if "graph_size" in r})
         summary["by_size"][arm] = {s: float(np.mean([r["perfect"] for r in rows
-                                                     if r["graph_size"] == s])) for s in sizes}
+                                                     if r.get("graph_size") == s]))
+                                   for s in sizes}
     ref = {r["task"]: r for r in by_arm.get(reference, [])}
     for arm, rows in by_arm.items():
         pairs = [(r, ref[r["task"]]) for r in rows if arm != reference and r["task"] in ref]
@@ -276,28 +303,34 @@ def main(raw: DictConfig) -> None:
                          "use a new experiment.out_dir")
     saved.write_text(json.dumps(current, indent=2))
 
-    tasks = [(m, s, i, seed) for m in exp.graph_models for s in exp.graph_sizes
-             for i in exp.graph_indices for seed in exp.seeds]
-    planned = {f"{m}_{s}_{i}|seed{seed}|{a.name}" for m, s, i, seed in tasks for a in arms}
+    if cfg.dataset == "alfworld":
+        specs = [{"game": g} for g in exp.games]
+    else:
+        specs = [{"graph_model": m, "graph_size": s, "graph_index": i}
+                 for m in exp.graph_models for s in exp.graph_sizes
+                 for i in exp.graph_indices]
+    tasks = [(spec, seed) for spec in specs for seed in exp.seeds]
+    planned = {f"{task_of(spec, seed)}|{a.name}" for spec, seed in tasks for a in arms}
     runs_path, errors_path = out / "runs.jsonl", out / "errors.jsonl"
     done = {r["run_id"] for r in read_jsonl(runs_path)}
 
     if not exp.summarize_only:
         todo = [(t, a) for t in tasks for a in arms
-                if f"{t[0]}_{t[1]}_{t[2]}|seed{t[3]}|{a.name}" not in done]
+                if f"{task_of(*t)}|{a.name}" not in done]
         print(f"{len(tasks)} tasks x {len(arms)} arms = {len(planned)} runs; "
               f"{len(planned) - len(todo)} already done, {len(todo)} to go -> {out}")
         graphs: dict[tuple, object] = {}
         failures = 0
-        for i, ((model, size, index, seed), arm) in enumerate(todo, start=1):
-            task = f"{model}_{size}_{index}|seed{seed}"
+        for i, ((spec, seed), arm) in enumerate(todo, start=1):
+            task = task_of(spec, seed)
             run_id = f"{task}|{arm.name}"
             try:
-                if (model, size, index) not in graphs:
-                    cfg.env.graph_model, cfg.env.graph_size, cfg.env.graph_index = model, size, index
-                    graphs[(model, size, index)] = load_graph(cfg.env)
+                cfg.env.split = not arm.solo
+                cfg.alfworld.split = not arm.solo
+                env = build_env(cfg, spec, graphs)
+                cfg.rag.save_dir = str(out / "rag" / run_id.replace("|", "_"))
                 kg_path = out / "kg" / f"{run_id.replace('|', '_')}.jsonl" if cfg.log_kg else None
-                record = run_one(cfg, arm, graphs[(model, size, index)], seed, kg_path)
+                record = run_one(cfg, arm, env, seed, kg_path)
             except Exception as err:
                 failures += 1
                 with errors_path.open("a") as f:
@@ -309,8 +342,8 @@ def main(raw: DictConfig) -> None:
                                      f"(see {errors_path})") from err
                 continue
             failures = 0
-            record = {"run_id": run_id, "task": task, "arm": arm.name, "graph_model": model,
-                      "graph_size": size, "graph_index": index, "seed": seed, **record}
+            record = {"run_id": run_id, "task": task, "arm": arm.name, "seed": seed,
+                      **spec, **record}
             with runs_path.open("a") as f:
                 f.write(json.dumps(record) + "\n")
             print(f"[{i}/{len(todo)}] {run_id}: score {record['score']:.3f} "
