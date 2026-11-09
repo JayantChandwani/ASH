@@ -33,9 +33,9 @@ follow the implementation without prose in the way.
   never state the same fact with different relations.
 - **`single_valued` and `symmetric` are both enforced.** `AlignmentServer.key()`
   canonicalises a symmetric fact to `(min, r, max)`, so both directions are one
-  fact, and `relation_matrices()` fills both cells. `assert_fact` applies
-  newest-round-wins to every single-valued relation. `CONNECTED_TO` is the only
-  symmetric relation; `LOCATED_AT`, `HAS_STATE`, `PART_OF` are single-valued.
+  fact. `assert_fact` applies newest-round-wins across each fact's conflict
+  group. Which relations exist, and their properties, come from the active
+  schema file in `global_alignment/schemas/`.
 
 ## `global_alignment/concepts.py`
 
@@ -59,12 +59,13 @@ dictionary, word → count), `source` (minting client).
 
 `AlignmentConfig` lives here, following the `SimulationConfig`-in-`simulation.py`
 convention of keeping a config with the module it configures. It holds the
-package's hyperparameters — `attach_distance`, `ppr_damping`,
-`ppr_iterations` — all Hydra-configurable from `ash/configs/config.yaml`
-under `alignment:`.
+package's settings — `attach_distance`, `retriever` (`lookup` or `ppr`),
+`ppr_damping`, `ppr_iterations` — all Hydra-configurable from
+`ash/configs/config.yaml` under `alignment:`. The PPR settings are used only
+when `retriever: ppr`.
 
-State: one `ConceptStore`, `_known_words` (`(source, word) → slot`), and the
-**fact table**:
+State: one `ConceptStore`, `concept_of` (`(source, word) → concept id`), and
+the **fact table**:
 
 - `facts`: `(s, r, o)` slot ids → `support`, a dict of source → the round the
   server last applied that source's claim. A fact exists only while `support`
@@ -79,7 +80,7 @@ or weak client could claim a later round and overrule everyone. One
 consequence: a conflict inside a single sync is always a dispute, since both
 claims get the same stamp. `aggregate`:
 
-1. ground new words — reuse `_known_words`, else `attach_or_mint`;
+1. ground new words — reuse `concept_of`, else `attach_or_mint`;
 2. apply assertions;
 3. update dispute tracking; `round_stats` reports open disputes, disputes
    resolved this round with their lifetimes (in aggregate calls), and the
@@ -117,10 +118,12 @@ only guess relations from name embeddings (meaningless for node names), and
 its weights could not forget deleted facts. Recover it from git history
 (commit `40d3cdb`) if a use appears.
 
-- `relation_matrices()` is rebuilt from current facts on every broadcast:
-  `G[r][s, o] = 1` for each fact, and also `G[r][o, s]` for symmetric
-  relations. Deleted facts leave no trace. Nothing reads the matrices at the
-  moment; clients only store them.
+**Removed (2026-11): the broadcast.** The server used to send every client
+all concept prototypes, labels and relation matrices each round. No client
+read them, and they were most of the downlink bytes. `broadcast()` now
+returns `{}` and exists only to satisfy `FLServer`; `receive()` does
+nothing. Download bytes are measured in the runner as the retrieved
+knowledge each agent actually receives, the same way for every arm.
 - `belief()` was removed with the old evidence log; the fact table replaces it.
 
 ### Removed: the relational veto
@@ -174,17 +177,23 @@ replaces an older one, and is never uploaded. A fact added and replaced
 between two sends is not sent. Triples whose predicate is not
 in `RELATIONS` are **dropped silently**; it is not an error.
 
-`gloss` is a template built from the agent's own triple roles; it is not an
-LLM call. `fit()` returns an empty list and exists only to satisfy
-`FLClient` — there are no trainable weights on this side. `receive` deep
-copies the frame so later training can never mutate the local copy.
+`fit()` and `receive()` exist only to satisfy `FLClient`: there are no
+trainable weights on this side and nothing is broadcast back.
+
+## `global_alignment/lookup.py`
+
+The default retriever (`alignment.retriever: lookup`). A fact is returned
+only if its subject or object shares a word with the query. Facts matching
+more query words come first; ties go to the newest fact. So in AgentsNet an
+edge between two queried nodes outranks an answer value, which fixes the
+PPR "`Yes` hub" problem, where the Committer's own answer values became the
+most central node and pushed edges out of the top k.
 
 ## `global_alignment/ppr.py`
 
-The graph is populated explicitly: `add_triples` makes undirected edges
-weighted by co-occurrence count, `refresh_synonyms` adds graded same-as
-links. `retrieve` calls `_sync` first, so callers never refresh by hand, and
-detection is by count comparison because stores are append-only.
+Kept as an option (`alignment.retriever: ppr`) in case multi-hop retrieval
+is needed. The graph is rebuilt from the store on each `retrieve`:
+undirected edges weighted by how often two entities co-occur in a fact.
 
 Seeds are entities matching the query tokens, weighted by overlap fraction.
 The walk is power iteration with dangling mass redirected to the
@@ -192,12 +201,7 @@ personalization vector. A fact scores as the **mean mass at its two
 endpoints**, normalised by the top score, and that score is packed into the
 triple's `confidence` field.
 
-- **`synonym_fn` is never wired anywhere**, so `syns` is always empty and
-  every retrieval runs on fact edges alone.
-- **Trap:** `_merged` lets a synonym weight overwrite a fact weight on the
-  same edge. Fact weights are integer occurrence counts and synonym weights
-  are cosine similarities in [0, 1], so enabling synonyms would silently
-  downgrade fact edges.
+- The unused synonym option (`synonym_fn`) was removed (2026-11).
 
 ## `kg.py`
 
@@ -232,15 +236,22 @@ the packages that implement them:
 | mode | class | stores | retrieves with |
 | --- | --- | --- | --- |
 | `none` | `sharing.NoSharing` | nothing | nothing (the independent arm) |
-| `global_alignment` | `global_alignment.sharing.GlobalAlignmentSharing` | triples from the extractor, aligned on the server | PPR |
-| `text_notes` | `text_notes.sharing.TextNotesSharing` | each agent's raw observation as a note | BM25 |
+| `global_alignment` | `global_alignment.sharing.GlobalAlignmentSharing` | triples from the extractor, aligned on the server | lookup (default) or PPR |
+| `text_notes` | `text_notes.sharing.TextNotesSharing` | each agent's observation as environment text | BM25 |
+| `rag_baseline` | `rag_baseline.sharing.RAGBaselineSharing` | each agent's observation as environment text | HippoRAG or StandardRAG |
 
 Every mode has the same four methods, so the runner never knows which one
-it has: `record` (after each action), `sync` (end of round: upload,
-aggregate, broadcast; returns per-round stats), `recall` (text for the
-prompt), `stores` (what `KGLog` writes).
+it has: `record` (after each action), `sync` (end of round: upload and
+aggregate; returns per-round stats), `recall` (text for the prompt),
+`stores` (what `KGLog` writes). The runner adds `download` to each round's
+stats: the bytes of recalled knowledge each agent received.
 
-**`text_notes` is currently the raw-sharing arm.** It stores raw
+**`text_notes` and `rag_baseline` upload the same text**, from the
+environment's `write_observation` (`envs.writer_for`). They differ only in
+retrieval: BM25 vs HippoRAG/StandardRAG. Uploading the raw observation JSON
+leaked the Scout's score to the Committer in AgentsNet, so the JSON form
+(`text_notes.sharing.json_text`) is now only a fallback when no writer is
+given. Earlier, `text_notes` stored raw
 observations, because who writes free-text notes (fixed rules or the
 agent) is not decided. Agent-written notes become a second note source in
 the same package once it is.

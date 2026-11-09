@@ -25,6 +25,12 @@ class NoteStore(KnowledgeStore[Note]):
     def coerce(self, item: Note | str) -> Note:
         return item if isinstance(item, Note) else Note(item)
 
+    def append_if_new(self, note: Note) -> bool:
+        if not note.text or (self._items and self._items[-1] == note):
+            return False
+        self.add([note])
+        return True
+
     def snapshot(self) -> dict:
         return {"nodes": [{"id": f"note_{i}", "label": n.text[:40], "text": n.text,
                            "source": n.source} for i, n in enumerate(self._items)],
@@ -48,6 +54,11 @@ def demo():
     assert snap["edges"] == [] and [n["id"] for n in snap["nodes"]] == ["note_0", "note_1"]
     assert snap["nodes"][1]["source"] == "scout" and snap["nodes"][1]["text"] == "n0 is connected to n1"
     json.dumps(snap)
+
+    assert not store.append_if_new(Note("n0 is connected to n1", "scout")), \
+        "the same note twice in a row is stored once"
+    assert not store.append_if_new(Note("", "scout")), "an empty note is not stored"
+    assert store.append_if_new(Note("n2 is connected to n3", "scout")) and len(store) == 3
 
     raw = raw_note({"agent": "committer", "nodes": ["n0"], "score": 0.5})
     assert raw.source == "committer" and json.loads(raw.text)["score"] == 0.5

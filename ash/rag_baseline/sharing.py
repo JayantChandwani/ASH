@@ -1,43 +1,34 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Collection
+from collections.abc import Collection
 
 from ash.kg import Snapshottable
 from ash.rag_baseline.server import RAGConfig, RAGServer
 from ash.sharing import payload_bytes
 from ash.text_notes.client import NotesClient
-from ash.text_notes.store import Note, NoteStore, raw_note
-
-
-def _json_text(observation: dict) -> str:
-    return raw_note(observation).text
+from ash.text_notes.sharing import Writer, json_text
+from ash.text_notes.store import Note, NoteStore
 
 
 class RAGBaselineSharing:
 
     def __init__(self, roles: Collection[str], cfg: RAGConfig | None = None, engine=None,
-                 write: Callable[[dict], str] | None = None):
+                 write: Writer | None = None):
         self.local = {role: NoteStore() for role in roles}
         self.clients = {role: NotesClient(role, self.local[role]) for role in roles}
         self.server = RAGServer(cfg, engine=engine)
-        self.write = write or _json_text
+        self.write = write or json_text
 
     def record(self, role: str, round_id: int, observation: dict,
                action: dict | None) -> None:
-        text = self.write(observation)
-        if not text:
-            return
-        store = self.local[role]
-        if not len(store) or store.items[-1] != Note(text, role):
-            store.add([Note(text, role)])
+        self.local[role].append_if_new(Note(self.write(observation), role))
 
     def sync(self) -> dict:
         payloads = {role: client.send() for role, client in self.clients.items()}
         self.server.aggregate(list(payloads.values()))
         return {"shared": len(self.server.store),
                 "local": {role: len(store) for role, store in self.local.items()},
-                "upload": {role: payload_bytes(p) for role, p in payloads.items()},
-                "download": dict.fromkeys(self.clients, 0)}
+                "upload": {role: payload_bytes(p) for role, p in payloads.items()}}
 
     def recall(self, terms: Collection[str], k: int) -> str:
         return "\n".join(self.server.retrieve(terms, k=k))
@@ -73,7 +64,6 @@ def demo():
 
     stats = sharing.sync()
     assert stats["shared"] == 2 and stats["local"] == {"scout": 1, "committer": 1}, stats
-    assert stats["download"] == {"scout": 0, "committer": 0}, "the rag arm has no downlink"
     assert all(size > 0 for size in stats["upload"].values()), stats
 
     assert "n1" in sharing.recall(["n0"], 4)

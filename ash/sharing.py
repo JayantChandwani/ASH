@@ -52,7 +52,7 @@ class NoSharing:
         return None
 
     def sync(self) -> dict:
-        return {"shared": 0, "upload": {}, "download": {}}
+        return {"shared": 0, "upload": {}}
 
     def recall(self, terms: Collection[str], k: int) -> str:
         return ""

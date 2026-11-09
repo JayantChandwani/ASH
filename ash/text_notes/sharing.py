@@ -1,18 +1,25 @@
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Callable, Collection
 
 from ash.kg import Snapshottable
 from ash.sharing import payload_bytes
 from ash.text_notes.bm25 import BM25Retriever
 from ash.text_notes.client import NotesClient
 from ash.text_notes.server import NotesServer
-from ash.text_notes.store import NoteStore, raw_note
+from ash.text_notes.store import Note, NoteStore, raw_note
+
+Writer = Callable[[dict], str]
+
+
+def json_text(observation: dict) -> str:
+    return raw_note(observation).text
 
 
 class TextNotesSharing:
 
-    def __init__(self, roles: Collection[str]):
+    def __init__(self, roles: Collection[str], write: Writer | None = None):
+        self.write = write or json_text
         self.local = {role: NoteStore() for role in roles}
         self.clients = {role: NotesClient(role, self.local[role]) for role in roles}
         self.server = NotesServer()
@@ -20,10 +27,7 @@ class TextNotesSharing:
 
     def record(self, role: str, round_id: int, observation: dict,
                action: dict | None) -> None:
-        note = raw_note(observation)
-        store = self.local[role]
-        if not len(store) or store.items[-1] != note:
-            store.add([note])
+        self.local[role].append_if_new(Note(self.write(observation), role))
 
     def sync(self) -> dict:
         payloads = {role: client.send() for role, client in self.clients.items()}
@@ -31,8 +35,7 @@ class TextNotesSharing:
         self.retriever = BM25Retriever(self.server.store)
         return {"shared": len(self.server.store),
                 "local": {role: len(store) for role, store in self.local.items()},
-                "upload": {role: payload_bytes(p) for role, p in payloads.items()},
-                "download": dict.fromkeys(self.clients, 0)}
+                "upload": {role: payload_bytes(p) for role, p in payloads.items()}}
 
     def recall(self, terms: Collection[str], k: int) -> str:
         if self.retriever is None:
@@ -44,9 +47,11 @@ class TextNotesSharing:
 
 
 def demo():
-    sharing = TextNotesSharing(["scout", "committer"])
+    from ash.agentsnet.extractor import write_observation
+
+    sharing = TextNotesSharing(["scout", "committer"], write=write_observation)
     assert sharing.recall(["n0"], 4) == "", "nothing before the first sync"
-    view = {"agent": "scout", "inspected": {"n0": ["n1"]}}
+    view = {"agent": "scout", "inspected": {"n0": ["n1"]}, "score": 0.5}
     sharing.record("scout", 0, view, None)
     sharing.record("scout", 0, view, None)
     sharing.record("committer", 0, {"agent": "committer", "answers": {"n2": "Yes"}}, None)
@@ -54,13 +59,14 @@ def demo():
 
     stats = sharing.sync()
     assert stats["shared"] == 2 and stats["local"] == {"scout": 1, "committer": 1}, stats
-    assert stats["download"] == {"scout": 0, "committer": 0}, "text_notes has no downlink"
     assert all(size > 0 for size in stats["upload"].values()), stats
     assert "n1" in sharing.recall(["n0"], 4) and "[scout]" in sharing.recall(["n0"], 4)
+    assert "0.5" not in sharing.recall(["n0"], 4), "the scout's score never reaches the server"
     assert sharing.recall(["n2"], 4).startswith("[committer]")
     assert set(sharing.stores()) == {"global", "scout", "committer"}
     assert sharing.sync()["shared"] == 2, "a second sync sends nothing new"
-    print("text_notes sharing demo ok: raw observations stored once, pooled on sync, searchable")
+    print("text_notes sharing demo ok: environment text stored once, pooled on sync, "
+          "searchable with bm25, no score leak")
 
 
 if __name__ == "__main__":

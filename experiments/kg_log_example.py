@@ -34,9 +34,6 @@ JOINING = [
 
 def run_round(server: AlignmentServer, clients: list[AlignmentClient]) -> None:
     server.aggregate([client.send() for client in clients])
-    frame = server.broadcast()
-    for client in clients:
-        client.receive(frame)
 
 
 def main():

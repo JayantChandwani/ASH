@@ -2,8 +2,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
-
-import torch
+from enum import StrEnum
 
 from ash.fl.server import FLServer
 from ash.global_alignment.concepts import ConceptStore
@@ -12,13 +11,20 @@ from ash.logger import get_logger
 
 log = get_logger(__name__)
 
-Key = tuple[int, int, int]
+FactKey = tuple[int, int, int]
 SlotKey = tuple[int, int]
+Support = dict[str, int]
+
+
+class RetrieverKind(StrEnum):
+    lookup = "lookup"
+    ppr = "ppr"
 
 
 @dataclass
 class AlignmentConfig:
     attach_distance: float = 0.25
+    retriever: RetrieverKind = RetrieverKind.lookup
     ppr_damping: float = 0.85
     ppr_iterations: int = 20
 
@@ -31,107 +37,101 @@ class AlignmentServer(FLServer):
         self.relations = tuple(relations) if relations else RELATIONS
         self.by_name = by_name(self.relations)
         self.concepts = ConceptStore(attach_distance=self.cfg.attach_distance)
-        self._known_words: dict[tuple[str, str], int] = {}
-        self.facts: dict[Key, dict[str, int]] = {}
-        self.slots: dict[SlotKey, set[Key]] = {}
+        self.concept_of: dict[tuple[str, str], int] = {}
+        self.facts: dict[FactKey, Support] = {}
+        self.slots: dict[SlotKey, set[FactKey]] = {}
         self.round = 0
         self.overruled = 0
-        self._opened: dict[SlotKey, int] = {}
         self.round_stats: dict = {}
+        self._dispute_opened: dict[SlotKey, int] = {}
 
-    def key(self, s: int, r: int, o: int) -> Key:
+    def broadcast(self) -> dict:
+        return {}
+
+    def aggregate(self, payloads: list[dict]) -> None:
+        self.round += 1
+        for payload in payloads:
+            self._register_words(payload)
+        for payload in payloads:
+            self._assert_all(payload)
+        self._track_disputes()
+        log.debug("aggregate round %d: %d facts, %d concepts, %r", self.round,
+                  len(self.facts), len(self.concepts.slots), self.round_stats)
+
+    def _register_words(self, payload: dict) -> None:
+        source = payload.get("source", "?")
+        for name, embedding in payload.get("entities", []):
+            if (source, name) not in self.concept_of:
+                self.concept_of[(source, name)] = self.concepts.attach_or_mint(
+                    embedding, name, source)
+
+    def _assert_all(self, payload: dict) -> None:
+        source = payload.get("source", "?")
+        for subject, relation, obj in payload.get("asserted", []):
+            key = self._ground(source, subject, relation, obj)
+            if key is not None:
+                self.assert_fact(source, key)
+
+    def _ground(self, source: str, subject: str, relation: int, obj: str) -> FactKey | None:
+        s = self.concept_of.get((source, subject))
+        o = self.concept_of.get((source, obj))
+        if s is None or o is None or s == o:
+            return None
+        return self.key(s, relation, o)
+
+    def key(self, s: int, r: int, o: int) -> FactKey:
         return (min(s, o), r, max(s, o)) if self.relations[r].symmetric else (s, r, o)
 
-    def _conflict_relations(self, r: int) -> list[int]:
-        group = conflict_group(self.relations, self.relations[r].name)
-        return [i for i, other in enumerate(self.relations) if other.name in group]
-
-    def assert_fact(self, source: str, key: Key) -> None:
-        s, r, _ = key
-        for conflict in self._conflict_relations(r):
-            for other in list(self.slots.get((s, conflict), ())):
-                if other == key:
-                    continue
-                support = self.facts[other]
-                support.pop(source, None)
-                if not support:
-                    self._delete(other)
-                elif max(support.values()) < self.round:
-                    self.overruled += 1
-                    self._delete(other)
-        self.slots.setdefault((s, r), set()).add(key)
+    def assert_fact(self, source: str, key: FactKey) -> None:
+        subject, relation, _ = key
+        for rival in self._rivals(subject, relation, key):
+            self._displace(source, rival)
+        self.slots.setdefault((subject, relation), set()).add(key)
         self.facts.setdefault(key, {})[source] = self.round
 
-    def _delete(self, key: Key) -> None:
+    def _rivals(self, subject: int, relation: int, key: FactKey) -> list[FactKey]:
+        group = conflict_group(self.relations, self.relations[relation].name)
+        competing = [i for i, other in enumerate(self.relations) if other.name in group]
+        return [other for r in competing for other in self.slots.get((subject, r), ())
+                if other != key]
+
+    def _displace(self, source: str, rival: FactKey) -> None:
+        support = self.facts[rival]
+        support.pop(source, None)
+        if not support:
+            self._delete(rival)
+        elif max(support.values()) < self.round:
+            self.overruled += 1
+            self._delete(rival)
+
+    def _delete(self, key: FactKey) -> None:
         del self.facts[key]
-        s, r, _ = key
-        values = self.slots.get((s, r))
+        subject, relation, _ = key
+        values = self.slots.get((subject, relation))
         if values is not None:
             values.discard(key)
             if not values:
-                del self.slots[(s, r)]
-
-    def aggregate(self, contributions: list[dict]) -> dict:
-        self.round += 1
-        for payload in contributions:
-            source = payload.get("source", "?")
-            for name, emb in payload.get("entities", []):
-                if (source, name) not in self._known_words:
-                    self._known_words[(source, name)] = self.concepts.attach_or_mint(
-                        emb, name, source)
-        for payload in contributions:
-            source = payload.get("source", "?")
-            for s_name, r, o_name in payload.get("asserted", []):
-                key = self._ground(source, s_name, r, o_name)
-                if key is not None:
-                    self.assert_fact(source, key)
-        self._track_disputes()
-        log.debug("aggregate round %d: %d facts, %d slots, %r", self.round, len(self.facts),
-                  len(self.concepts.slots), self.round_stats)
-        return self.broadcast()
-
-    def _ground(self, source: str, s_name: str, r: int, o_name: str) -> Key | None:
-        s = self._known_words.get((source, s_name))
-        o = self._known_words.get((source, o_name))
-        return None if s is None or o is None or s == o else self.key(s, r, o)
+                del self.slots[(subject, relation)]
 
     def _track_disputes(self) -> None:
         open_now = {slot for slot, values in self.slots.items() if len(values) > 1}
-        for slot in open_now - self._opened.keys():
-            self._opened[slot] = self.round
-        closed = [slot for slot in self._opened if slot not in open_now]
-        lifetimes = [self.round - self._opened.pop(slot) for slot in closed]
+        for slot in open_now - self._dispute_opened.keys():
+            self._dispute_opened[slot] = self.round
+        closed = [slot for slot in self._dispute_opened if slot not in open_now]
+        lifetimes = [self.round - self._dispute_opened.pop(slot) for slot in closed]
         self.round_stats = {"disputes": len(open_now), "resolved": len(lifetimes),
                             "lifetimes": lifetimes, "overruled": self.overruled}
 
-    def relation_matrices(self) -> dict[int, torch.Tensor]:
-        n = len(self.concepts.slots)
-        matrices: dict[int, torch.Tensor] = {}
-        for s, r, o in self.facts:
-            G = matrices.setdefault(r, torch.zeros(n, n))
-            G[s, o] = 1.0
-            if self.relations[r].symmetric:
-                G[o, s] = 1.0
-        return matrices
-
-    def _prototypes(self) -> torch.Tensor:
-        return torch.stack([s.prototype for s in self.concepts.slots])
-
-    def broadcast(self) -> dict:
-        n = len(self.concepts.slots)
-        protos = (self._prototypes().detach().clone() if n else
-                  torch.zeros(0, 0))
-        return {"prototypes": protos,
-                "labels": [s.label for s in self.concepts.slots],
-                "relation_matrices": self.relation_matrices()}
+    def _labels(self) -> list[str]:
+        return [slot.label for slot in self.concepts.slots]
 
     def labeled_triples(self) -> list[tuple[str, str, str]]:
-        labels = [s.label for s in self.concepts.slots]
+        labels = self._labels()
         return list(dict.fromkeys(
             (labels[s], self.relations[r].name, labels[o]) for s, r, o in self.facts))
 
     def disputed(self) -> dict[tuple[str, str], list[str]]:
-        labels = [s.label for s in self.concepts.slots]
+        labels = self._labels()
         return {(labels[s], self.relations[r].name): sorted(labels[o] for _, _, o in values)
                 for (s, r), values in self.slots.items() if len(values) > 1}
 
@@ -147,6 +147,8 @@ class AlignmentServer(FLServer):
 
 
 def demo():
+    import torch
+
     from ash.global_alignment.client import AlignmentClient
     from ash.kg import KGStore, Triple
 
@@ -176,6 +178,7 @@ def demo():
     assert all(len(asserted) == 3 for p in payloads for asserted in p["asserted"]), \
         "the uplink carries no round; the server stamps it"
     server.aggregate(payloads)
+    assert server.broadcast() == {}, "nothing is sent back to clients"
     assert server.round == 1, "one aggregate call is one round"
     shared = set(server.labeled_triples())
     assert state("A") == {"Yes"}
@@ -206,7 +209,7 @@ def demo():
     clients["s3"].record([t("B", "Maybe")], [])
     sync()
     assert state("A") == {"Maybe"}, "resolved when s2 moves to Maybe: its own older value goes"
-    a_key = next(k for k in server.facts if k[0] == server._known_words[("s1", "A")]
+    a_key = next(k for k in server.facts if k[0] == server.concept_of[("s1", "A")]
                  and RELATIONS[k[1]].name == "HAS_STATE")
     assert server.facts[a_key] == {"s1": 3, "s2": 4}
     assert state("B") == {"Maybe"}, "resolved by newer information from a third source"
@@ -227,13 +230,10 @@ def demo():
                                            t("B", "Yes")], \
         "a client keeps its own view, even of a value the server overruled"
 
-    same = server._known_words[("s1", "A")]
-    server._known_words[("s1", "a_twin")] = same
+    same = server.concept_of[("s1", "A")]
+    server.concept_of[("s1", "a_twin")] = same
     assert server._ground("s1", "A", 1, "a_twin") is None, \
-        "two words aligned to one slot never make a self-loop"
-
-    matrices = server.relation_matrices()
-    assert set(matrices) == set(range(len(RELATIONS))), "the edge and the states both remain"
+        "two words aligned to one concept never make a self-loop"
 
     shared = (Relation("IN", "subject is inside object",
                        single_valued=True, shared_slot="location"),

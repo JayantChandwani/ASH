@@ -56,8 +56,9 @@ def make_sharing(cfg: Config, roles: Collection[str],
                                       make_embedder(cfg.embedder), cfg.alignment,
                                       relations=schema_for(cfg))
     if mode is SharingMode.text_notes:
+        from ash.envs import writer_for
         from ash.text_notes.sharing import TextNotesSharing
-        return TextNotesSharing(roles)
+        return TextNotesSharing(roles, write=writer_for(cfg))
     if mode is SharingMode.rag_baseline:
         from ash.envs import writer_for
         from ash.rag_baseline.sharing import RAGBaselineSharing
@@ -71,16 +72,19 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
     for role in agents:
         sharing.record(role, 0, env.observe(role), None)
     for rd in range(env.rounds):
+        received = dict.fromkeys(agents, 0)
         for _ in range(env.local_epochs):
             for role, agent in agents.items():
                 observation = env.observe(role)
                 knowledge = sharing.recall(observation["terms"], retrieve_k)
+                received[role] += len(knowledge.encode())
                 action = agent.decide(observation, knowledge, env.action_schema(role))
                 if action is not None:
                     env.act(role, action)
                 sharing.record(role, rd, env.observe(role), action)
         stats = sharing.sync()
-        history.append({"round": rd, "score": env.score(), "used": dict(env.used), **stats})
+        history.append({"round": rd, "score": env.score(), "used": dict(env.used),
+                        "download": received, **stats})
         if kg_log is not None:
             kg_log.log_round(rd, sharing.stores())
 
@@ -186,8 +190,10 @@ def demo():
     assert len(server.concepts.slots) == len(env.nodes) + 1, "one slot per node, plus Yes"
 
     _, agents, _, _ = run(SharingMode.text_notes)
-    assert any('"inspected"' in k for k in agents[COMMITTER].knowledge), \
-        "text_notes passes the scout's raw observation to the committer"
+    assert any("The scout inspected" in k for k in agents[COMMITTER].knowledge), \
+        "text_notes passes the scout's inspections to the committer as text"
+    assert not any("score" in k for k in agents[COMMITTER].knowledge), \
+        "the scout's score never reaches the committer"
 
     with tempfile.TemporaryDirectory() as tmp:
         cfg = Config(log_kg=True)

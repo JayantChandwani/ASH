@@ -11,65 +11,48 @@ from ash.logger import get_logger
 
 log = get_logger(__name__)
 
+Encoder = Callable[[list[str]], dict[str, torch.Tensor]]
+
 
 class AlignmentClient(FLClient):
 
-    def __init__(self, name: str, store: KGStore,
-                 encode_fn: Callable[[list[str]], dict[str, torch.Tensor]],
+    def __init__(self, name: str, store: KGStore, encode_fn: Encoder,
                  relations: tuple | None = None):
         self.name = name
         self.store = store
         self.encode_fn = encode_fn
         self.relations = tuple(relations) if relations else RELATIONS
-        self.rel_index = {r.name: i for i, r in enumerate(self.relations)}
-        self._enc_cache: dict[str, torch.Tensor] = {}
-        self.prototypes: torch.Tensor | None = None  # broadcast copy, frozen
-        self.labels: list[str] = []
-        self.relation_matrices: dict[int, torch.Tensor] = {}
-        self._asserted: set[tuple[str, str, str]] = {t.key() for t in store.triples}
+        self.relation_index = {r.name: i for i, r in enumerate(self.relations)}
+        self._embeddings: dict[str, torch.Tensor] = {}
+        self._pending: set[tuple[str, str, str]] = {t.key() for t in store.triples}
         self._sent_words: set[str] = set()
-
-    def _encode(self, name: str) -> torch.Tensor:
-        if name not in self._enc_cache:
-            self._enc_cache[name] = self.encode_fn([name])[name]
-        return self._enc_cache[name]
 
     def fit(self, *args, **kwargs) -> list[float]:
         return []
 
-    def record(self, added: Iterable[Triple], removed: Iterable[Triple]) -> None:
-        removed, added = list(removed), list(added)
-        self.store.remove(removed)
+    def receive(self, message: dict) -> None:
+        return None
+
+    def record(self, added: Iterable[Triple], replaced: Iterable[Triple]) -> None:
+        added, replaced = list(added), list(replaced)
+        self.store.remove(replaced)
         self.store.add(added)
-        self._asserted.difference_update(t.key() for t in removed)
-        self._asserted.update(t.key() for t in added)
+        self._pending.difference_update(t.key() for t in replaced)
+        self._pending.update(t.key() for t in added)
 
     def send(self) -> dict:
-        fresh = [e for e in self.store.entities if e not in self._sent_words]
-        self._sent_words.update(fresh)
-        entities = [(e, self._encode(e)) for e in fresh]
+        words = [e for e in self.store.entities if e not in self._sent_words]
+        self._sent_words.update(words)
         current = {t.key() for t in self.store.triples}
-        asserted = [(s, self.rel_index[p], o)
-                    for s, p, o in sorted(self._asserted)
-                    if p in self.rel_index and (s, p, o) in current]
-        log.debug("%s send: %d new words, %d asserted", self.name, len(entities), len(asserted))
-        self._asserted.clear()
-        return {"source": self.name, "entities": entities, "asserted": asserted}
+        asserted = [(s, self.relation_index[p], o) for s, p, o in sorted(self._pending)
+                    if p in self.relation_index and (s, p, o) in current]
+        self._pending.clear()
+        log.debug("%s send: %d new words, %d asserted", self.name, len(words), len(asserted))
+        return {"source": self.name,
+                "entities": [(w, self._embed(w)) for w in words],
+                "asserted": asserted}
 
-    def receive(self, message: dict) -> None:
-        self.prototypes = message["prototypes"].detach().clone()
-        self.labels = list(message["labels"])
-        self.relation_matrices = {r: G.detach().clone()
-                                  for r, G in message["relation_matrices"].items()}
-
-    def render(self, slot: int) -> str | None:
-        if self.prototypes is None or not (0 <= slot < len(self.labels)):
-            return None
-        target = self.prototypes[slot]
-        best, best_d = None, float("inf")
-        for e in self.store.entities:
-            v = self._encode(e)
-            d = float(1 - (v @ target) / (torch.norm(v) * torch.norm(target) + 1e-9))
-            if d < best_d:
-                best, best_d = e, d
-        return best
+    def _embed(self, name: str) -> torch.Tensor:
+        if name not in self._embeddings:
+            self._embeddings[name] = self.encode_fn([name])[name]
+        return self._embeddings[name]

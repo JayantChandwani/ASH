@@ -20,6 +20,11 @@ extractor:
   mode: llm
   window: 4
 
+alignment:
+  retriever: lookup
+  ppr_damping: 0.85
+  ppr_iterations: 20
+
 rag:
   engine: hipporag
   save_dir: outputs/rag_baseline

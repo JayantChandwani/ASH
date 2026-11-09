@@ -115,7 +115,7 @@ def run_mode(cfg: Config, mode: SharingMode, out_dir: Path) -> tuple[dict, dict]
         "score": result["score"],
         "score_by_round": [h["score"] for h in result["history"]],
         "shared": result["shared"],
-        "slots": result["history"][-1].get("slots") if result["history"] else None,
+        "concepts": result["history"][-1].get("concepts") if result["history"] else None,
         "rejected": result["rejected"],
         "fallbacks": result["fallbacks"],
         "agent_calls": sum(r.calls for r in recorders.values()),

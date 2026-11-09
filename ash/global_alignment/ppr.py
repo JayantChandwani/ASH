@@ -1,104 +1,92 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Collection
+from collections.abc import Collection
 
 import numpy as np
 
-from ash.kg import KGStore, Triple, as_triple
+from ash.kg import KGStore, Triple
 from ash.logger import get_logger
 from ash.retrieval import Retriever, tokens
 
 log = get_logger(__name__)
 
+Graph = dict[str, dict[str, float]]
+
 
 class PPRRetriever(Retriever[Triple]):
 
-    def __init__(self, store: KGStore, damping: float = 0.85, iters: int = 20,
-                 synonym_fn: Callable[[list[str]], dict] | None = None):
+    def __init__(self, store: KGStore, damping: float = 0.85, iters: int = 20):
         self.store = store
         self.damping = damping
         self.iters = iters
-        self.synonym_fn = synonym_fn
-        self.graph: dict[str, dict[str, float]] = {}
-        self.syns: dict[str, dict[str, float]] = {}
-        self._synced_triples = 0
-        self._synced_entities = 0
-
-    def add_triples(self, triples: Collection[Triple | tuple]) -> None:
-        for raw in triples:
-            t = as_triple(raw)
-            for a, b in ((t.subject, t.object), (t.object, t.subject)):
-                self.graph.setdefault(a, {})
-                self.graph[a][b] = self.graph[a].get(b, 0.0) + 1.0
-
-    def refresh_synonyms(self) -> None:
-        self.syns = dict(self.synonym_fn(self.store.entities) or {}) \
-            if self.synonym_fn is not None else {}
-
-    def _sync(self) -> None:
-        triples = self.store.triples
-        if len(triples) != self._synced_triples:
-            self.add_triples(triples[self._synced_triples:])
-            self._synced_triples = len(triples)
-        if (self.synonym_fn is not None
-                and len(self.store.entities) != self._synced_entities):
-            self.refresh_synonyms()
-            self._synced_entities = len(self.store.entities)
-
-    def _merged(self) -> dict[str, dict[str, float]]:
-        if not self.syns:
-            return self.graph
-        merged = {n: dict(nbrs) for n, nbrs in self.graph.items()}
-        for a, nbrs in self.syns.items():
-            for b, w in nbrs.items():
-                merged.setdefault(a, {})[b] = w
-        return merged
-
-    def _seeds(self, wanted: set[str]) -> dict[str, float]:
-        seeds: dict[str, float] = {}
-        for e in self.store.entities:
-            hit = tokens(e) & wanted
-            if hit:
-                seeds[e] = len(hit) / len(wanted)
-        return seeds
-
-    def _ppr(self, graph: dict[str, dict[str, float]],
-             seeds: dict[str, float]) -> dict[str, float]:
-        nodes = sorted(set(graph) | set(seeds))
-        idx = {n: i for i, n in enumerate(nodes)}
-        e = np.zeros(len(nodes))
-        for s, w in seeds.items():
-            if s in idx:
-                e[idx[s]] += w
-        if e.sum() == 0:
-            return {}
-        e /= e.sum()
-        transition = np.zeros((len(nodes),) * 2)
-        for s, nbrs in graph.items():
-            total = sum(nbrs.values())
-            if total <= 0:
-                continue
-            for t, w in nbrs.items():
-                transition[idx[t], idx[s]] += w / total
-        dangling = transition.sum(axis=0) < 1e-12
-        p = e.copy()
-        for _ in range(self.iters):
-            p = ((1 - self.damping) * e
-                 + self.damping * (transition @ p + p[dangling].sum() * e))
-        return {nodes[i]: float(p[i]) for i in range(len(nodes))}
 
     def retrieve(self, terms: Collection[str], k: int = 8) -> list[Triple]:
-        self._sync()
         wanted = tokens(" ".join(terms))
         if not wanted or k <= 0:
             return []
-        scores = self._ppr(self._merged(), self._seeds(wanted))
-        if not scores:
+        rank = self._pagerank(self._graph(), self._seeds(wanted))
+        if not rank:
             return []
-        top = max(scores.values()) or 1.0
-        scored = [((scores.get(t.subject, 0.0) + scores.get(t.object, 0.0)) / 2 / top, t)
-                  for t in self.store.triples
-                  if scores.get(t.subject, 0.0) + scores.get(t.object, 0.0) > 0]
+        top = max(rank.values()) or 1.0
+        scored = []
+        for fact in self.store.triples:
+            weight = rank.get(fact.subject, 0.0) + rank.get(fact.object, 0.0)
+            if weight > 0:
+                scored.append((weight / 2 / top, fact))
         scored.sort(key=lambda pair: pair[0], reverse=True)
         log.debug("retrieve %r -> %d facts", sorted(wanted), len(scored))
-        return [t for _, t in scored[:k]]
+        return [fact for _, fact in scored[:k]]
+
+    def _graph(self) -> Graph:
+        graph: Graph = {}
+        for fact in self.store.triples:
+            for a, b in ((fact.subject, fact.object), (fact.object, fact.subject)):
+                graph.setdefault(a, {})
+                graph[a][b] = graph[a].get(b, 0.0) + 1.0
+        return graph
+
+    def _seeds(self, wanted: set[str]) -> dict[str, float]:
+        seeds: dict[str, float] = {}
+        for entity in self.store.entities:
+            hit = tokens(entity) & wanted
+            if hit:
+                seeds[entity] = len(hit) / len(wanted)
+        return seeds
+
+    def _pagerank(self, graph: Graph, seeds: dict[str, float]) -> dict[str, float]:
+        nodes = sorted(set(graph) | set(seeds))
+        index = {n: i for i, n in enumerate(nodes)}
+        restart = np.zeros(len(nodes))
+        for node, weight in seeds.items():
+            restart[index[node]] += weight
+        if restart.sum() == 0:
+            return {}
+        restart /= restart.sum()
+        transition = np.zeros((len(nodes), len(nodes)))
+        for source, neighbours in graph.items():
+            total = sum(neighbours.values())
+            for target, weight in neighbours.items():
+                transition[index[target], index[source]] += weight / total
+        dangling = transition.sum(axis=0) < 1e-12
+        p = restart.copy()
+        for _ in range(self.iters):
+            p = ((1 - self.damping) * restart
+                 + self.damping * (transition @ p + p[dangling].sum() * restart))
+        return {nodes[i]: float(p[i]) for i in range(len(nodes))}
+
+
+def demo():
+    store = KGStore([Triple("n0", "CONNECTED_TO", "n1"), Triple("n1", "CONNECTED_TO", "n2"),
+                     Triple("n5", "CONNECTED_TO", "n6")])
+    ppr = PPRRetriever(store)
+    found = ppr.retrieve(["n0"], k=2)
+    assert found[0] == Triple("n0", "CONNECTED_TO", "n1"), found
+    assert Triple("n1", "CONNECTED_TO", "n2") in found, "one hop further is reached through n1"
+    assert Triple("n5", "CONNECTED_TO", "n6") not in ppr.retrieve(["n0"], k=10), \
+        "a disconnected fact gets no weight"
+    assert ppr.retrieve([], k=3) == [] and ppr.retrieve(["n0"], k=0) == []
+    print("ppr demo ok: seeds from query words, multi-hop through the graph, disconnected facts out")
+
+
+if __name__ == "__main__":
+    demo()
