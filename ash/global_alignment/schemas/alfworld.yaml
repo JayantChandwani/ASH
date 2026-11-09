@@ -4,7 +4,6 @@ relations:
     description: >-
       subject is inside object, either placed there or put by an agent
     properties:
-      temporal: true
       single_valued: true
       shared_slot: location
     source: alfred.pddl
@@ -12,50 +11,42 @@ relations:
     description: >-
       subject is inside object, where object is itself inside a receptacle
     properties:
-      temporal: true
       single_valued: true
       shared_slot: location
     source: alfred.pddl
   - name: holds
     description: subject is carrying object in hand
     properties:
-      temporal: true
       single_valued: true
       shared_slot: location
     source: alfred.pddl
   - name: opened
     description: subject is open
     properties:
-      temporal: true
       single_valued: true
     source: alfred.pddl
   - name: isHot
     description: subject has been heated
     properties:
-      temporal: true
       single_valued: true
     source: alfred.pddl
   - name: isCool
     description: subject has been cooled
     properties:
-      temporal: true
       single_valued: true
     source: alfred.pddl
   - name: isClean
     description: subject has been cleaned
     properties:
-      temporal: true
       single_valued: true
     source: alfred.pddl
   - name: isToggled
     description: subject has been switched on
     properties:
-      temporal: true
       single_valued: true
     source: alfred.pddl
   - name: isSliced
     description: subject has been sliced
     properties:
-      temporal: true
       single_valued: true
     source: alfred.pddl

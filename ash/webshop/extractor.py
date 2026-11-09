@@ -54,16 +54,6 @@ def read_observation(observation: dict) -> list[Triple]:
     return facts
 
 
-def revise_observation(observation: dict, own: dict) -> list[Triple]:
-    text = observation.get("observation", "")
-    product = _asin(observation)
-    if not product or "[SEP]" not in text:
-        return []
-    present = {t.object for t in read_observation(observation) if t.predicate == "FEATURE"}
-    return [t for t in own.values()
-            if t.predicate == "FEATURE" and t.subject == product and t.object not in present]
-
-
 def write_observation(observation: dict) -> str:
     return observation.get("observation", "")
 
@@ -97,19 +87,10 @@ def demo():
     assert ("task", "BUDGET", "40") in goal_facts, goal_facts
     assert not any(f[2] in STOPWORDS for f in goal_facts), "filler words are not wants"
 
-    own = {t.key(): t for t in read_observation(
-        {"agent": "shopper", "product": "p1",
-         "observation": "Back to Search [SEP] 1 mug [SEP] 2 coasters"})}
-    assert len(own) == 2
-    stale = {t.key() for t in revise_observation(
-        {"agent": "shopper", "product": "p1",
-         "observation": "Back to Search [SEP] 1 mug"}, own)}
-    assert stale == {("p1", "FEATURE", "2 coasters")}, stale
-
     assert write_observation({"observation": page}) == page
     assert re.findall(r"\$([\d,]+\.\d\d)", "Price: $1,299.00") == ["1,299.00"]
     print("webshop extractor demo ok: price, rating and features from a real product page, "
-          "wants and budget from the instruction, and dropped features are retracted")
+          "and wants and budget from the instruction")
 
 
 if __name__ == "__main__":

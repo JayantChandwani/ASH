@@ -39,10 +39,10 @@ def schema_for(cfg: Config) -> tuple:
 def make_extractor(cfg: Config, contexts: Mapping[str, str]) -> Extractor:
     relations = schema_for(cfg)
     if ExtractorMode(cfg.extractor.mode) is ExtractorMode.rules:
-        from ash.envs import reader_for, revisioner_for
+        from ash.envs import reader_for
 
         return Extractor(read=reader_for(cfg), window=cfg.extractor.window,
-                         relations=relations, revise=revisioner_for(cfg))
+                         relations=relations)
     return Extractor(llm=make_provider(cfg.extractor_llm), window=cfg.extractor.window,
                      contexts=contexts, relations=relations)
 

@@ -55,7 +55,7 @@ def demo():
     env.act(SCOUT, {"inspect": "n1"})
     second = ex.observe(SCOUT, 1, env.observe(SCOUT), action={"inspect": "n1"})
     assert {t.key() for t in second.added} == {("n1", "CONNECTED_TO", n) for n in env.neighbors_of("n1")}
-    assert second.removed == [], "CONNECTED_TO is not temporal, edges are never taken back"
+    assert second.removed == [], "CONNECTED_TO is many-valued, a new edge never replaces an old one"
 
     env.act(COMMITTER, {"set": "n0", "to": YES})
     answer = ex.observe(COMMITTER, 0, env.observe(COMMITTER), action={"set": "n0", "to": YES})
@@ -73,7 +73,7 @@ def demo():
     revised = ex.observe(COMMITTER, 1, env.observe(COMMITTER), action={"set": "n0", "to": "No"})
     assert {t.key() for t in revised.added} == {("n0", "HAS_STATE", "No")}
     assert {t.key() for t in revised.removed} == {("n0", "HAS_STATE", "Yes")}, \
-        "HAS_STATE is temporal, the old answer is taken back"
+        "HAS_STATE is single-valued, the new answer replaces the old one"
 
     assert ex.dropped == 0, "every relation the extractor uses is in the set"
     print("agentsnet extractor demo ok: edges from the scout, answers from the committer")

@@ -37,18 +37,6 @@ def reader_for(cfg: Config):
     return read_observation
 
 
-def revisioner_for(cfg: Config):
-    if cfg.dataset == "webshop":
-        from ash.webshop.extractor import revise_observation
-
-        return revise_observation
-    if cfg.dataset == "alfworld":
-        from ash.alfworld.extractor import revise_observation
-
-        return revise_observation
-    return None
-
-
 def writer_for(cfg: Config):
     if cfg.dataset == "webshop":
         from ash.webshop.extractor import write_observation

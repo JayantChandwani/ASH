@@ -7,7 +7,7 @@ import torch
 
 from ash.fl.server import FLServer
 from ash.global_alignment.concepts import ConceptStore
-from ash.global_alignment.relations import RELATIONS, Relation, by_name
+from ash.global_alignment.relations import RELATIONS, Relation, by_name, conflict_group
 from ash.logger import get_logger
 
 log = get_logger(__name__)
@@ -42,21 +42,9 @@ class AlignmentServer(FLServer):
     def key(self, s: int, r: int, o: int) -> Key:
         return (min(s, o), r, max(s, o)) if self.relations[r].symmetric else (s, r, o)
 
-    def retract(self, source: str, key: Key) -> None:
-        support = self.facts.get(key)
-        if support is None:
-            return
-        support.pop(source, None)
-        if not support:
-            self._delete(key)
-
     def _conflict_relations(self, r: int) -> list[int]:
-        relation = self.relations[r]
-        group = [r] if relation.single_valued else []
-        if relation.shared_slot:
-            group += [i for i, other in enumerate(self.relations)
-                      if i != r and other.shared_slot == relation.shared_slot]
-        return sorted(set(group))
+        group = conflict_group(self.relations, self.relations[r].name)
+        return [i for i, other in enumerate(self.relations) if other.name in group]
 
     def assert_fact(self, source: str, key: Key) -> None:
         s, r, _ = key
@@ -91,12 +79,6 @@ class AlignmentServer(FLServer):
                 if (source, name) not in self._known_words:
                     self._known_words[(source, name)] = self.concepts.attach_or_mint(
                         emb, name, source)
-        for payload in contributions:
-            source = payload.get("source", "?")
-            for s_name, r, o_name in payload.get("retracted", []):
-                key = self._ground(source, s_name, r, o_name)
-                if key is not None:
-                    self.retract(source, key)
         for payload in contributions:
             source = payload.get("source", "?")
             for s_name, r, o_name in payload.get("asserted", []):
@@ -215,34 +197,34 @@ def demo():
     clients["s2"].record([t("B", "No")], [])
     sync()
     assert state("A") == {"Maybe", "Yes"} and state("B") == {"No", "Yes"}, "same round: disputed"
-    assert server.round_stats["disputes"] == 2 and server.overruled == 1, \
-        "retracting a fact that was already overruled does nothing"
+    assert server.round_stats["disputes"] == 2 and server.overruled == 2, \
+        "s1's newer Maybe overrules s2's older No"
     assert server.disputed() == {("A", "HAS_STATE"): ["Maybe", "Yes"],
                                  ("B", "HAS_STATE"): ["No", "Yes"]}
 
     clients["s2"].record([t("A", "Maybe")], [t("A", "Yes")])
     clients["s3"].record([t("B", "Maybe")], [])
     sync()
-    assert state("A") == {"Maybe"}, "resolved by retraction: s2 moved to Maybe"
+    assert state("A") == {"Maybe"}, "resolved when s2 moves to Maybe: its own older value goes"
     a_key = next(k for k in server.facts if k[0] == server._known_words[("s1", "A")]
                  and RELATIONS[k[1]].name == "HAS_STATE")
     assert server.facts[a_key] == {"s1": 3, "s2": 4}
     assert state("B") == {"Maybe"}, "resolved by newer information from a third source"
     assert server.round_stats["disputes"] == 0 and server.round_stats["lifetimes"] == [1, 1]
-    assert server.overruled == 3
+    assert server.overruled == 4
 
-    clients["s1"].record([], [t("A", "C", "CONNECTED_TO")])
     sync()
-    assert set(server.facts[edge_key]) == {"s2"}, "s1 only removes its own support"
-    clients["s2"].record([], [t("C", "A", "CONNECTED_TO")])
+    assert set(server.facts[edge_key]) == {"s1", "s2"}, "a fact is never withdrawn"
     clients["s3"].record([t("D", "Yes")], [])
-    clients["s3"].record([], [t("D", "Yes")])
+    clients["s3"].record([t("D", "No")], [t("D", "Yes")])
     payload = clients["s3"].send()
-    assert payload["asserted"] == [] and payload["retracted"] == [], "added then removed: nothing sent"
+    assert len(payload["asserted"]) == 1 and "retracted" not in payload, \
+        "replaced before sending: only the newest value goes up, and nothing is withdrawn"
     server.aggregate([c.send() for c in clients.values()] + [payload])
-    assert edge_key not in server.facts, "the edge goes when its last supporter retracts"
+    assert state("D") == {"No"}
     assert all(len(c.store) == len(set(c.store.triples)) for c in clients.values())
-    assert clients["s1"].store.triples == [t("A", "Maybe"), t("B", "Yes")], \
+    assert clients["s1"].store.triples == [t("A", "C", "CONNECTED_TO"), t("A", "Maybe"),
+                                           t("B", "Yes")], \
         "a client keeps its own view, even of a value the server overruled"
 
     same = server._known_words[("s1", "A")]
@@ -251,11 +233,11 @@ def demo():
         "two words aligned to one slot never make a self-loop"
 
     matrices = server.relation_matrices()
-    assert set(matrices) == {next(i for i, r in enumerate(RELATIONS) if r.name == "HAS_STATE")}
+    assert set(matrices) == set(range(len(RELATIONS))), "the edge and the states both remain"
 
-    shared = (Relation("IN", "subject is inside object", temporal=True,
+    shared = (Relation("IN", "subject is inside object",
                        single_valued=True, shared_slot="location"),
-              Relation("HELD_BY", "subject is carried by object", temporal=True,
+              Relation("HELD_BY", "subject is carried by object",
                        single_valued=True, shared_slot="location"))
     slot_server = AlignmentServer(relations=shared)
     slot_clients = {n: AlignmentClient(n, KGStore(), encode, relations=shared)
@@ -272,8 +254,8 @@ def demo():
     assert not any(s == "mug" and r == "IN" for s, r, _ in after), \
         "living in one slot: an object that is carried is no longer in a receptacle"
     assert ("pen", "IN", "desk") in after, "another object keeps its own slot"
-    print("server demo ok: the server stamps the round, newest round wins, retraction removes "
-          "own support, same-round dispute, both ways a dispute ends, "
+    print("server demo ok: the server stamps the round, newest round wins, a client's newer value "
+          "replaces its own, same-round dispute, both ways a dispute ends, nothing withdrawn, "
           "symmetric facts stored once, and relations sharing a slot displace each other")
 
 

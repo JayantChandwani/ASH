@@ -12,7 +12,6 @@ SCHEMAS = Path(__file__).with_name("schemas")
 class Relation:
     name: str
     description: str
-    temporal: bool = False
     single_valued: bool = False
     symmetric: bool = False
     shared_slot: str | None = None
@@ -36,10 +35,19 @@ def plain(relations: tuple[Relation, ...]) -> tuple[Relation, ...]:
     return tuple(Relation(name=r.name, description=r.description) for r in relations)
 
 
+def conflict_group(relations: tuple[Relation, ...], name: str) -> set[str]:
+    relation = by_name(relations)[name]
+    group = {name} if relation.single_valued else set()
+    if relation.shared_slot:
+        group |= {r.name for r in relations
+                  if r.name != name and r.shared_slot == relation.shared_slot}
+    return group
+
+
 def describe(relations: tuple[Relation, ...]) -> str:
     lines = []
     for r in relations:
-        tags = [p for p in ("temporal", "single_valued", "symmetric") if getattr(r, p)]
+        tags = [p for p in ("single_valued", "symmetric") if getattr(r, p)]
         if r.shared_slot:
             tags.append(f"shares a slot with {r.shared_slot}")
         suffix = "".join(f" [{t}]" for t in tags)
@@ -55,7 +63,7 @@ def demo():
     agentsnet = load("agentsnet")
     assert [r.name for r in agentsnet] == ["CONNECTED_TO", "HAS_STATE"], agentsnet
     connected = by_name(agentsnet)["CONNECTED_TO"]
-    assert connected.symmetric and not connected.temporal, connected
+    assert connected.symmetric and not connected.single_valued, connected
     assert connected.shared_slot is None
 
     text = describe(load("alfworld"))
@@ -66,7 +74,11 @@ def demo():
     alfworld = by_name(load("alfworld"))
     slot = {n for n, r in alfworld.items() if r.shared_slot == "location"}
     assert slot == {"inReceptacle", "inReceptacleObject", "holds"}, slot
-    assert alfworld["inReceptacle"].temporal and alfworld["inReceptacle"].single_valued
+    assert alfworld["inReceptacle"].single_valued
+    assert conflict_group(load("alfworld"), "holds") == {
+        "holds", "inReceptacle", "inReceptacleObject"}, "held or placed, never both"
+    assert conflict_group(agentsnet, "HAS_STATE") == {"HAS_STATE"}
+    assert conflict_group(agentsnet, "CONNECTED_TO") == set(), "many-valued: nothing competes"
 
     try:
         load("nope")
@@ -77,14 +89,15 @@ def demo():
 
     stripped = plain(agentsnet)
     assert [r.name for r in stripped] == [r.name for r in agentsnet], "names survive"
-    assert not any(r.temporal or r.single_valued or r.symmetric or r.shared_slot
+    assert not any(r.single_valued or r.symmetric or r.shared_slot
                    for r in stripped), "every property is off"
-    assert not any(r.temporal or r.single_valued or r.shared_slot
+    assert not any(r.single_valued or r.shared_slot
                    for r in plain(load("alfworld"))), "shared slots are off too"
     assert "[" not in describe(stripped), "plain relations carry no property tags"
 
     print("relations demo ok: schemas load per dataset, slots group relations, "
-          "the prompt form is compact text, and plain() strips every property")
+          "the prompt form is compact text, conflict groups follow the properties, "
+          "and plain() strips every property")
 
 
 if __name__ == "__main__":

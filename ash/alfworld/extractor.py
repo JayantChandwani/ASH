@@ -65,27 +65,6 @@ def read_observation(observation: dict) -> list[Triple]:
     return facts
 
 
-def revise_observation(observation: dict, own: dict) -> list[Triple]:
-    text = observation.get("observation", "")
-    agent = str(observation.get("agent", "agent"))
-    stale: list[Triple] = []
-    for pattern in LISTING:
-        for match in pattern.finditer(text):
-            recep = match.group("recep").strip()
-            present = set(listing(match.group("items")))
-            relation = "inReceptacleObject" if pattern is NORMAL else "inReceptacle"
-            stale += [t for t in own.values()
-                      if t.predicate == relation and t.object == recep
-                      and t.subject not in present]
-    for match in CARRY.finditer(text):
-        present = set(listing(match.group("items")))
-        stale += [t for t in own.values()
-                  if t.predicate == "holds" and t.object == agent and t.subject not in present]
-    if "You are not carrying anything." in text:
-        stale += [t for t in own.values() if t.predicate == "holds" and t.object == agent]
-    return list({t.key(): t for t in stale}.values())
-
-
 def write_observation(observation: dict) -> str:
     return observation.get("observation", "")
 
@@ -125,36 +104,11 @@ def demo():
         ("mug 1", "inReceptacleObject", "fridge 1")}
     assert read("You arrive at desk 1.") == set(), "arriving says nothing about contents"
 
-    own = {t.key(): t for t in read_observation(
-        {"agent": SCOUT,
-         "observation": "On the desk 1, you see a mug 1 and a pen 2."})}
-    assert len(own) == 2
-    stale = {t.key() for t in revise_observation(
-        {"agent": SCOUT, "observation": "On the desk 1, you see a mug 1."}, own)}
-    assert stale == {("pen 2", "inReceptacle", "desk 1")}, \
-        "a full listing retracts objects that have left, and keeps the ones still there"
-    empty = {t.key() for t in revise_observation(
-        {"agent": SCOUT, "observation": "On the desk 1, you see nothing."}, own)}
-    assert empty == {("mug 1", "inReceptacle", "desk 1"), ("pen 2", "inReceptacle", "desk 1")}, \
-        "an empty listing clears the whole receptacle"
-
-    carried = {t.key(): t for t in read_observation(
-        {"agent": SCOUT, "observation": "You are carrying: [a mug 1, a pen 2]."})}
-    dropped = {t.key() for t in revise_observation(
-        {"agent": SCOUT, "observation": "You are carrying: [a mug 1]."}, carried)}
-    assert dropped == {("pen 2", "holds", SCOUT)}
-    assert {t.key() for t in revise_observation(
-        {"agent": SCOUT, "observation": "You are not carrying anything."}, carried)} == {
-        ("mug 1", "holds", SCOUT), ("pen 2", "holds", SCOUT)}
-
-    assert revise_observation({"agent": SCOUT, "observation": "On the bed 1, you see a mug 1."},
-                              own) == [], "another receptacle says nothing about desk 1"
-
     view = {"observation": "On the desk 1, you see a mug 1."}
     assert write_observation(view) == view["observation"]
     assert write_observation({"observation": "Nothing happens."}) == "Nothing happens."
     print("alfworld extractor demo ok: surfaces, containers, closed, pickup, move, inventory, "
-          "heat, cool, clean, toggle, slice, and a full listing retracts what has left")
+          "heat, cool, clean, toggle and slice")
 
 
 if __name__ == "__main__":

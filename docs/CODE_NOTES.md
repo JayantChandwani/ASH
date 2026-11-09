@@ -16,10 +16,18 @@ follow the implementation without prose in the way.
   (2026-10): an agent cannot check a causal claim against anything it
   observes, so such a fact can be neither filtered nor rated. They sat last
   in the tuple, so ids 0-5 did not move and old logs stay comparable.
-- `temporal` — the object can change during a run, so the newest observation
-  replaces the old one. This is the only property the **rules** extractor
-  reads.
-- `single_valued` — a subject has at most one object at a time.
+- `single_valued` — a subject has at most one object at a time; a newer value
+  replaces the old one.
+- `shared_slot` — relations with the same slot name compete for one slot per
+  subject (ALFWorld: an object is in a receptacle *or* held, never both).
+  `relations.conflict_group` gives the competing relations; the server and
+  the extractor both use it.
+- There is **no retraction** and no `temporal` property (removed 2026-11).
+  Every change in our environments arrives as a new value in a single-valued
+  or shared slot, so newest-wins already replaced the old fact; retraction
+  was a second mechanism doing the same job. Cost: a fact that becomes false
+  with no replacement value stays. That does not happen in AgentsNet,
+  ALFWorld or WebShop.
 - `symmetric` — `(a, r, b)` also means `(b, r, a)`.
 - `description` — the one-line meaning extractors must follow, so two agents
   never state the same fact with different relations.
@@ -65,27 +73,20 @@ State: one `ConceptStore`, `_known_words` (`(source, word) → slot`), and the
 - Symmetric relations are keyed `(min(s, o), r, max(s, o))`, so both
   directions are one fact (`key()`).
 
-Clients upload changes, not their store: `asserted` and `retracted`, neither
-carrying a round. **The server stamps the round** — `self.round`, one per
+Clients upload only new facts (`asserted`), carrying no round. **The server stamps the round** — `self.round`, one per
 `aggregate` call — instead of trusting the client, because otherwise a buggy
 or weak client could claim a later round and overrule everyone. One
 consequence: a conflict inside a single sync is always a dispute, since both
 claims get the same stamp. `aggregate`:
 
 1. ground new words — reuse `_known_words`, else `attach_or_mint`;
-2. apply **every** payload's retractions before any assertion, so a source
-   that is changing its mind is not counted as overruled;
-3. apply assertions;
-4. update dispute tracking; `round_stats` reports open disputes, disputes
+2. apply assertions;
+3. update dispute tracking; `round_stats` reports open disputes, disputes
    resolved this round with their lifetimes (in aggregate calls), and the
    running `overruled` count.
 
-**`retract(source, key)`** removes only that source's entry from `support`;
-the fact is deleted when no supporter is left. Retracting a fact that is
-already gone is a no-op (newest-first may have deleted it first).
-
-**`assert_fact(source, key)`**, for single-valued relations, using the
-server's current round:
+**`assert_fact(source, key)`**, for every relation in the fact's conflict
+group, using the server's current round:
 
 1. the source's support leaves its other values in the slot (one value per
    source per slot);
@@ -93,19 +94,18 @@ server's current round:
    deleted, whoever supports it (counted in `overruled`);
 3. a competing value from the **same round** stays: the slot is disputed.
 
-Newest-first applies to every single-valued relation, temporal or not: the
-extractor never retracts non-temporal facts, so without it a non-temporal
-dispute could never end. The cost is that a wrong late claim beats a correct
-early one. Multi-valued relations are only ever removed by retraction.
+Step 1 is how a source changes its mind: its newer value replaces its own
+older one, so it is not counted as overruled. The cost of newest-first is
+that a wrong late claim beats a correct early one. Multi-valued facts are
+never removed.
 
-A dispute ends when a newer round's value arrives or a retraction leaves one
-value. Agents see it through `GlobalAlignmentSharing.recall` as one line,
+A dispute ends when a newer round's value arrives, or when one of the
+disputing sources moves to the other value. Agents see it through `GlobalAlignmentSharing.recall` as one line,
 `(A, HAS_STATE, No | Yes) disputed`.
 
 **Known gap.** A source whose value was overruled still holds it locally and
-never re-sends it (it only sends changes). If the newer value is later
-retracted, the slot goes empty even though that source still believes the
-old value. `overruled` counts how often the gap can open.
+never re-sends it (it only sends changes). `overruled` counts how often this
+happens.
 
 A client created with a filled store treats its contents as asserted; use
 `client.record(added, removed)` for later changes.
@@ -166,12 +166,12 @@ what made its threshold impossible to set.
 
 ## `global_alignment/client.py`
 
-Uplink payload is `{source, entities: [(name, emb, gloss)], asserted:
-[(s, rel_index, o, round)], retracted: [(s, rel_index, o)]}`, holding only
-what changed since the last `send`: words not sent before, and the net
-assertions and retractions queued by `record(added, removed, round)`. A fact
-added and removed between two sends cancels out and is not sent. `record`
-also applies the change to the local store. Triples whose predicate is not
+Uplink payload is `{source, entities: [(name, emb)], asserted:
+[(s, rel_index, o)]}`, holding only what is new since the last `send`: words
+not sent before, and facts queued by `record(added, removed)`. `removed` is
+local only: it keeps the client's own store current when a newer value
+replaces an older one, and is never uploaded. A fact added and replaced
+between two sends is not sent. Triples whose predicate is not
 in `RELATIONS` are **dropped silently**; it is not an error.
 
 `gloss` is a template built from the agent's own triple roles; it is not an
@@ -268,20 +268,18 @@ Two modes, chosen by `extractor.mode` in the config:
 
 - **`llm`** (default): one LLM call per step sees the agent's role prompt
   (`contexts`), its last `window` units and its own current facts, and
-  returns `asserted` and `retracted` lists. The reply schema offers **every
-  global relation** (six, all environmental), so it writes only facts the
-  agent can observe. Retractions are accepted only for facts the agent holds,
-  so it can retract non-temporal facts too. It never sees retrieved knowledge,
+  returns one `asserted` list. The reply schema offers every relation in the
+  active schema. It is told to assert a changed value rather than withdraw
+  the old one. It never sees retrieved knowledge,
   so it cannot re-upload other agents' facts as its own.
-- **`rules`**: the dataset's reader turns the observation into facts and the
-  diff against last time gives the change. A fact is retracted **only if its
-  relation is `temporal`**: a neighbour not seen this time has not stopped
-  being a neighbour. So `read` must report everything the agent currently
-  sees, every time. Exact and free; kept for debugging and as an upper bound
+- **`rules`**: the dataset's reader turns the observation into facts; facts
+  the agent already holds are skipped. Nothing unseen is ever removed: a
+  neighbour not seen this time has not stopped being a neighbour. Exact and
+  free; kept for debugging and as an upper bound
   on extraction quality.
 
-Both modes share `_apply`: a new single-valued fact replaces the agent's own
-old value, a fact both retracted and asserted in one step cancels out, and
+Both modes share `_apply`: a new fact replaces the agent's own old values in
+its conflict group (same single-valued relation, or a shared slot), and
 symmetric facts are keyed once (`fact_key`). `_valid` counts rejects in
 `dropped`.
 
@@ -429,8 +427,8 @@ is `1 - inconsistent / order`.
   upstream computes anyway. The parity check puts `None` in the alphabet and
   confirms 0 mismatches over 55730 answer sets.
 - Answers are written `(node, HAS_STATE, partner)`. `HAS_STATE` is
-  single-valued and temporal, which is the right shape — one partner at a
-  time, changeable — and its object is a bare node name, so it grounds to the
+  single-valued, which is the right shape — one partner at a time, and a new
+  partner replaces the old — and its object is a bare node name, so it grounds to the
   same slot the `CONNECTED_TO` edges use. There is deliberately no
   `PAIRED_WITH` relation: the set is closed, and adding one would change the
   extractor's schema for every task and confound runs against vertex cover.

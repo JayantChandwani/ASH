@@ -21,9 +21,8 @@ def extraction_schema(relations: tuple) -> dict:
         "type": "object",
         "properties": {
             "asserted": {"type": "array", "items": triple_schema(names)},
-            "retracted": {"type": "array", "items": triple_schema(names)},
         },
-        "required": ["asserted", "retracted"],
+        "required": ["asserted"],
         "additionalProperties": False,
     }
 
@@ -34,8 +33,8 @@ SYSTEM_PROMPT = (
     "Write only facts about the world the agent observes in its steps. Use only the relations "
     "listed. Name things exactly as they appear in the steps, never with pronouns or vague "
     "words.\n"
-    "Assert only facts that are new. Retract one of the agent's current facts when the steps "
-    "show it no longer holds. Write nothing the steps do not support; empty lists are fine."
+    "Assert only facts that are new. When something has changed, assert its new value; the old "
+    "value is replaced for you. Write nothing the steps do not support; an empty list is fine."
 )
 
 
@@ -79,15 +78,13 @@ def fact_key(t: Triple, by_name: dict | None = None) -> FactKey:
 class Extractor:
     def __init__(self, read: Reader | None = None, llm: LiteLLMProvider | None = None,
                  window: int = 4, contexts: Mapping[str, str] | None = None,
-                 relations: tuple | None = None,
-                 revise: Callable[..., list[Triple]] | None = None):
+                 relations: tuple | None = None):
         if read is None and llm is None:
             raise ValueError("an extractor needs a reader or an llm")
         self.read = read
         self.llm = llm
         self.window = window
         self.contexts = dict(contexts or {})
-        self.revise = revise
         self.relations = tuple(relations) if relations else schema.RELATIONS
         self.by_name = schema.by_name(self.relations)
         self.schema = extraction_schema(self.relations)
@@ -103,27 +100,18 @@ class Extractor:
         self.last_seen[agent] = observation
         own = self.facts.setdefault(agent, {})
         if self.llm is not None:
-            asserted, retracted = self._from_llm(agent, own)
+            asserted = self._from_llm(agent, own)
         else:
-            asserted, retracted = self._from_rules(observation, own)
-        return self._apply(own, asserted, retracted)
+            asserted = self._from_rules(observation)
+        return self._apply(own, asserted)
 
-    def _from_rules(self, observation: dict, own: dict[FactKey, Triple]) -> tuple[list, list]:
+    def _from_rules(self, observation: dict) -> list[Triple]:
         if self.read is None:
             raise ValueError("rules mode needs a reader")
-        now = {fact_key(t, self.by_name): t for t in self._valid(self.read(observation))}
-        mentioned = {t.subject for t in now.values()} | {t.object for t in now.values()}
-        gone = {fact_key(t, self.by_name): t for t in own.values()
-                if fact_key(t, self.by_name) not in now and self.by_name[t.predicate].temporal
-                and (t.subject in mentioned or t.object in mentioned)}
-        if self.revise is not None:
-            for t in self.revise(observation, own):
-                key = fact_key(t, self.by_name)
-                if key not in now:
-                    gone.setdefault(key, t)
-        return list(now.values()), list(gone.values())
+        return list({fact_key(t, self.by_name): t
+                     for t in self._valid(self.read(observation))}.values())
 
-    def _from_llm(self, agent: str, own: dict[FactKey, Triple]) -> tuple[list, list]:
+    def _from_llm(self, agent: str, own: dict[FactKey, Triple]) -> list[Triple]:
         if self.llm is None:
             raise ValueError("llm mode needs an llm")
         reply = self.llm.chat([{"role": "system", "content": SYSTEM_PROMPT},
@@ -135,16 +123,8 @@ class Extractor:
             parsed = None
         if not isinstance(parsed, dict):
             log.warning("extract(%s): reply was not the expected JSON", agent)
-            return [], []
-        asserted = self._valid(self._triples(parsed.get("asserted")))
-        retracted = []
-        for t in self._triples(parsed.get("retracted")):
-            if fact_key(t) in own:
-                retracted.append(t)
-            else:
-                self.dropped += 1
-                log.debug("dropped retraction of a fact %s does not hold: %r", agent, t)
-        return asserted, retracted
+            return []
+        return self._valid(self._triples(parsed.get("asserted")))
 
     @staticmethod
     def _triples(items) -> list[Triple]:
@@ -153,24 +133,17 @@ class Extractor:
         return [Triple(str(i.get("object1", "")).strip(), str(i.get("relation", "")),
                        str(i.get("object2", "")).strip()) for i in items if isinstance(i, dict)]
 
-    def _apply(self, own: dict[FactKey, Triple], asserted: Iterable[Triple],
-               retracted: Iterable[Triple]) -> Delta:
-        asserted = [canonical(t, self.by_name) for t in asserted]
-        retracted = [canonical(t, self.by_name) for t in retracted]
+    def _apply(self, own: dict[FactKey, Triple], asserted: Iterable[Triple]) -> Delta:
         removed: dict[FactKey, Triple] = {}
-        for t in retracted:
-            key = fact_key(t, self.by_name)
-            if key in own:
-                removed[key] = own.pop(key)
         added: dict[FactKey, Triple] = {}
-        for t in asserted:
+        for t in (canonical(t, self.by_name) for t in asserted):
             key = fact_key(t, self.by_name)
             if key in own:
                 continue
-            if self.by_name[t.predicate].single_valued:
-                for other in [k for k, o in own.items()
-                              if o.subject == t.subject and o.predicate == t.predicate]:
-                    removed[other] = own.pop(other)
+            group = schema.conflict_group(self.relations, t.predicate)
+            for other in [k for k, o in own.items()
+                          if o.subject == t.subject and o.predicate in group]:
+                removed[other] = own.pop(other)
             own[key] = t
             added[key] = t
         both = removed.keys() & added.keys()
@@ -228,7 +201,7 @@ def demo():
     drop = ex.observe("d", 2, {"agent": "d", "neighbors": ["x"], "charge": "empty"}, action={"go": "far"})
     assert {t.key() for t in drop.added} == {("d", "HAS_STATE", "empty")}
     assert {t.key() for t in drop.removed} == {("d", "HAS_STATE", "full")}, \
-        "the old temporal value is taken back; the unseen neighbour y is not"
+        "the new single-valued value replaces the old one; the unseen neighbour y stays"
     unit = ex.units["d"][2]
     assert unit.state is not None and unit.state["charge"] == "full" and unit.action == {"go": "far"}
     flipped = ex.observe("x", 0, {"agent": "x", "neighbors": ["d"], "charge": "full"})
@@ -241,18 +214,16 @@ def demo():
 
     model = Scripted([
         {"asserted": [triple("n0", "CONNECTED_TO", "n1"), triple("n0", "HAS_STATE", "Yes"),
-                      triple("n0", "HOVERS_OVER", "n2")],
-         "retracted": [triple("n5", "HAS_STATE", "No")]},
+                      triple("n0", "HOVERS_OVER", "n2")]},
         {"asserted": [triple("n1", "CONNECTED_TO", "n0"), triple("n0", "HAS_STATE", "No"),
-                      triple("n0", "CONNECTED_TO", "z9")],
-         "retracted": []},
-        {"asserted": [], "retracted": [triple("n0", "CONNECTED_TO", "n1")]},
+                      triple("n0", "CONNECTED_TO", "z9")]},
+        {"asserted": []},
         "not json",
     ])
     llm = Extractor(llm=model, window=2, contexts={"scout": "You are the Scout."})
     a = llm.observe("scout", 0, {"agent": "scout", "inspected": {"n0": ["n1"]}})
     assert {t.key() for t in a.added} == {("n0", "CONNECTED_TO", "n1"), ("n0", "HAS_STATE", "Yes")}
-    assert llm.dropped == 2, "an unknown relation and a retraction of a fact not held are dropped"
+    assert llm.dropped == 1, "an unknown relation is dropped"
     b = llm.observe("scout", 1, {"agent": "scout", "inspected": {"n1": ["n0"]}}, action={"inspect": "n1"})
     assert {t.key() for t in b.added} == {("n0", "HAS_STATE", "No"),
                                           ("n0", "CONNECTED_TO", "z9")}
@@ -260,42 +231,51 @@ def demo():
         "a single-valued fact replaces the agent's own old value"
 
     flat = Extractor(relations=schema.plain(schema.RELATIONS), llm=Scripted([
-        {"asserted": [triple("n0", "HAS_STATE", "Yes")], "retracted": []},
-        {"asserted": [triple("n0", "HAS_STATE", "No")], "retracted": []}]))
+        {"asserted": [triple("n0", "HAS_STATE", "Yes")]},
+        {"asserted": [triple("n0", "HAS_STATE", "No")]}]))
     flat.observe("scout", 0, {"agent": "scout"})
     flat.observe("scout", 1, {"agent": "scout"})
     assert set(flat.facts["scout"]) == {("n0", "HAS_STATE", "Yes"),
                                         ("n0", "HAS_STATE", "No")}, \
         "properties off: a changed value leaves both values, which is the E5 condition"
     c = llm.observe("scout", 2, {"agent": "scout", "inspected": None}, action={"inspect": "n2"})
-    assert c.added == [] and {t.key() for t in c.removed} == {("n0", "CONNECTED_TO", "n1")}, \
-        "the llm can retract a non-temporal fact"
+    assert c == Delta() and ("n0", "CONNECTED_TO", "n1") in llm.facts["scout"], \
+        "a fact is never withdrawn, only replaced by a newer value"
     assert llm.observe("scout", 3, {"agent": "scout"}) == Delta(), "a broken reply changes nothing"
 
     from ash.kg import KGStore
     store = KGStore()
     flip = Extractor(llm=Scripted([
-        {"asserted": [triple("Tyler", "CONNECTED_TO", "Sam")], "retracted": []},
-        {"asserted": [triple("Sam", "CONNECTED_TO", "Tyler")],
-         "retracted": [triple("Tyler", "CONNECTED_TO", "Sam")]},
-        {"asserted": [], "retracted": [triple("Sam", "CONNECTED_TO", "Tyler")]}]))
-    for step in range(3):
+        {"asserted": [triple("Tyler", "CONNECTED_TO", "Sam")]},
+        {"asserted": [triple("Sam", "CONNECTED_TO", "Tyler")]}]))
+    for step in range(2):
         delta = flip.observe("scout", step, {"agent": "scout"})
         store.remove(delta.removed)
         store.add(delta.added)
         assert set(store.triples) == set(flip.facts["scout"].values()), \
             "a symmetric fact written either way round keeps store and extractor in step"
-    assert store.triples == [], "the retraction removed it from the store too"
+    assert len(store) == 1, "written both ways round, the edge is stored once"
     assert canonical(Triple("b", "CONNECTED_TO", "a")) == Triple("a", "CONNECTED_TO", "b")
+
+    def placed(observation: dict) -> list[Triple]:
+        return [Triple(*f) for f in observation["facts"]]
+
+    house = Extractor(placed, relations=schema.load("alfworld"))
+    house.observe("scout", 0, {"facts": [("mug 1", "inReceptacle", "shelf 1")]})
+    taken = house.observe("scout", 1, {"facts": [("mug 1", "holds", "scout")]})
+    assert {t.key() for t in taken.removed} == {("mug 1", "inReceptacle", "shelf 1")}, \
+        "a shared slot: once held, the object is no longer on the shelf"
+    assert list(house.facts["scout"]) == [("mug 1", "holds", "scout")]
 
     second = model.prompts[1]
     assert "You are the Scout." in second and "(n0, HAS_STATE, Yes)" in second
     assert all(r.name in second for r in schema.RELATIONS), "every global relation is offered"
-    assert "[temporal]" in second and "[symmetric]" in second
+    assert "[single_valued]" in second and "[symmetric]" in second
+    assert "retract" not in second.lower()
     assert '"action": {"inspect": "n1"}' in second
     assert '"round": 0' not in model.prompts[2], "only the last window steps are shown"
-    print("extractor demo ok: rules diff, symmetric kept once, llm asserts and retracts with "
-          "every relation, single-valued replacement, bad replies change nothing")
+    print("extractor demo ok: rules diff, symmetric kept once, llm asserts with every relation, "
+          "single-valued and shared-slot replacement, nothing withdrawn, bad replies change nothing")
 
 
 if __name__ == "__main__":

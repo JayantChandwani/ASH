@@ -126,7 +126,7 @@ def count_uploads(sharing) -> dict[str, int]:
         def counted(send=send):
             payload = send()
             counts["items"] += sum(len(payload.get(k, ()))
-                                   for k in ("asserted", "retracted", "entities", "notes"))
+                                   for k in ("asserted", "entities", "notes"))
             return payload
 
         client.send = counted

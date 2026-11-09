@@ -3,19 +3,16 @@ relations:
   - name: PRICE
     description: subject costs object, in dollars
     properties:
-      temporal: true
       single_valued: true
     source: webshop
   - name: RATING
     description: subject has average rating object
     properties:
-      temporal: true
       single_valued: true
     source: webshop
   - name: FEATURE
     description: subject lists object among its features
-    properties:
-      temporal: true
+    properties: {}
     source: webshop
   - name: WANTS
     description: subject task asks for object

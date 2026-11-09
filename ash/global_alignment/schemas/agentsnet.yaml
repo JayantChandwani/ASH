@@ -9,6 +9,5 @@ relations:
   - name: HAS_STATE
     description: subject currently has state object, written attribute=value
     properties:
-      temporal: true
       single_valued: true
     source: agentsnet

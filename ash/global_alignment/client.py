@@ -27,7 +27,6 @@ class AlignmentClient(FLClient):
         self.labels: list[str] = []
         self.relation_matrices: dict[int, torch.Tensor] = {}
         self._asserted: set[tuple[str, str, str]] = {t.key() for t in store.triples}
-        self._retracted: set[tuple[str, str, str]] = set()
         self._sent_words: set[str] = set()
 
     def _encode(self, name: str) -> torch.Tensor:
@@ -42,16 +41,8 @@ class AlignmentClient(FLClient):
         removed, added = list(removed), list(added)
         self.store.remove(removed)
         self.store.add(added)
-        for t in removed:
-            if t.key() in self._asserted:
-                self._asserted.discard(t.key())
-            else:
-                self._retracted.add(t.key())
-        for t in added:
-            if t.key() in self._retracted:
-                self._retracted.discard(t.key())
-            else:
-                self._asserted.add(t.key())
+        self._asserted.difference_update(t.key() for t in removed)
+        self._asserted.update(t.key() for t in added)
 
     def send(self) -> dict:
         fresh = [e for e in self.store.entities if e not in self._sent_words]
@@ -61,14 +52,9 @@ class AlignmentClient(FLClient):
         asserted = [(s, self.rel_index[p], o)
                     for s, p, o in sorted(self._asserted)
                     if p in self.rel_index and (s, p, o) in current]
-        retracted = [(s, self.rel_index[p], o)
-                     for s, p, o in sorted(self._retracted) if p in self.rel_index]
-        log.debug("%s send: %d new words, %d asserted, %d retracted",
-                  self.name, len(entities), len(asserted), len(retracted))
+        log.debug("%s send: %d new words, %d asserted", self.name, len(entities), len(asserted))
         self._asserted.clear()
-        self._retracted.clear()
-        return {"source": self.name, "entities": entities,
-                "asserted": asserted, "retracted": retracted}
+        return {"source": self.name, "entities": entities, "asserted": asserted}
 
     def receive(self, message: dict) -> None:
         self.prototypes = message["prototypes"].detach().clone()
