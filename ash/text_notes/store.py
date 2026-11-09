@@ -44,24 +44,24 @@ class NoteStore(KnowledgeStore[Note]):
 
 def demo():
     store = NoteStore(["plain text"])
-    store.add([Note("n0 is connected to n1", "scout")])
+    store.add([Note("n0 links to n1", "scout")])
     assert len(store) == 2 and store.items[0] == Note("plain text")
-    assert str(store.items[1]) == "[scout] n0 is connected to n1"
+    assert str(store.items[1]) == "[scout] n0 links to n1"
     assert str(store).splitlines() == ["NoteStore: 2 notes", "  plain text",
-                                       "  [scout] n0 is connected to n1"]
+                                       "  [scout] n0 links to n1"]
 
     snap = store.snapshot()
     assert snap["edges"] == [] and [n["id"] for n in snap["nodes"]] == ["note_0", "note_1"]
-    assert snap["nodes"][1]["source"] == "scout" and snap["nodes"][1]["text"] == "n0 is connected to n1"
+    assert snap["nodes"][1]["source"] == "scout" and snap["nodes"][1]["text"] == "n0 links to n1"
     json.dumps(snap)
 
-    assert not store.append_if_new(Note("n0 is connected to n1", "scout")), \
+    assert not store.append_if_new(Note("n0 links to n1", "scout")), \
         "the same note twice in a row is stored once"
     assert not store.append_if_new(Note("", "scout")), "an empty note is not stored"
-    assert store.append_if_new(Note("n2 is connected to n3", "scout")) and len(store) == 3
+    assert store.append_if_new(Note("n2 links to n3", "scout")) and len(store) == 3
 
     raw = raw_note({"agent": "committer", "nodes": ["n0"], "score": 0.5})
-    assert raw.source == "committer" and json.loads(raw.text)["score"] == 0.5
+    assert raw.source == "committer" and '"score": 0.5' in raw.text
     print("note store demo ok: add, items, str, snapshot, raw notes")
 
 

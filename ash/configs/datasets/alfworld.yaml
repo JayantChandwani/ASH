@@ -11,6 +11,3 @@ alfworld:
 
 experiment:
   games: [0, 1, 2]
-
-alignment:
-  attach_distance: 0.0

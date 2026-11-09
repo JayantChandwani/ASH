@@ -27,8 +27,10 @@ class GlobalAlignmentSharing:
         self.cfg = cfg or AlignmentConfig()
         self.extractor = extractor
         self.local = {role: KGStore() for role in roles}
+        exact = self.cfg.attach_distance <= 0
         self.clients = {role: AlignmentClient(role, self.local[role], encode_fn,
-                                              relations=relations) for role in roles}
+                                              relations=relations, exact_names=exact)
+                        for role in roles}
         self.server = AlignmentServer(self.cfg, relations=relations)
         self.retriever: Retriever[Triple] | None = None
 

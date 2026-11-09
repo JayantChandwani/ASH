@@ -17,10 +17,11 @@ Encoder = Callable[[list[str]], dict[str, torch.Tensor]]
 class AlignmentClient(FLClient):
 
     def __init__(self, name: str, store: KGStore, encode_fn: Encoder,
-                 relations: tuple | None = None):
+                 relations: tuple | None = None, exact_names: bool = False):
         self.name = name
         self.store = store
         self.encode_fn = encode_fn
+        self.exact_names = exact_names
         self.relations = tuple(relations) if relations else RELATIONS
         self.relation_index = {r.name: i for i, r in enumerate(self.relations)}
         self._embeddings: dict[str, torch.Tensor] = {}
@@ -49,7 +50,7 @@ class AlignmentClient(FLClient):
         self._pending.clear()
         log.debug("%s send: %d new words, %d asserted", self.name, len(words), len(asserted))
         return {"source": self.name,
-                "entities": [(w, self._embed(w)) for w in words],
+                "entities": [(w, None if self.exact_names else self._embed(w)) for w in words],
                 "asserted": asserted}
 
     def _embed(self, name: str) -> torch.Tensor:

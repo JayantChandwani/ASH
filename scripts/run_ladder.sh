@@ -13,7 +13,7 @@ shift
 CONDA_ENV="${CONDA_ENV:-qmul}"
 export ALFWORLD_DATA="${ALFWORLD_DATA:-$HOME/.cache/alfworld}"
 
-CMD=(conda run -n "$CONDA_ENV" python experiments/agentsnet_experiment.py "dataset=$DATASET" "$@")
+CMD=(conda run -n "$CONDA_ENV" python experiments/agentsnet_experiment.py "datasets=$DATASET" "$@")
 
 if [ "${DRY_RUN:-0}" = "1" ]; then
     printf '%q ' "${CMD[@]}"

@@ -9,6 +9,7 @@ from ash.llm_providers import LiteLLMProvider
 @dataclass
 class AgentConfig:
     history_turns: int = 10
+    solo_history_turns: int = -1
 
 
 class Agent:
@@ -32,8 +33,9 @@ class Agent:
         raw = self.provider.chat(
             [{"role": "system", "content": self.system_prompt}, *self.thread, turn],
             schema=schema)
-        if self.history_turns > 0:
+        if self.history_turns != 0:
             self.thread += [turn, {"role": "assistant", "content": raw}]
+        if self.history_turns > 0:
             self.thread = self.thread[-2 * self.history_turns:]
         try:
             action = json.loads(raw)
@@ -94,7 +96,13 @@ def demo():
         "the oldest turns are dropped first"
     assert last[2]["content"] == '{"inspect": "n0"}', "the agent sees its own past replies"
 
-    print("agent demo ok: prompt, knowledge, schema, fallbacks, history window")
+    everything = Scripted({"inspect": "n0"})
+    full = Agent("solo", "p", everything, history_turns=-1)
+    for step in range(5):
+        full.decide({"step": step}, "", {"type": "object"})
+    assert [len(m) for m in everything.seen] == [2, 4, 6, 8, 10], "a negative window keeps every turn"
+
+    print("agent demo ok: prompt, knowledge, schema, fallbacks, history window, full history")
 
 
 if __name__ == "__main__":

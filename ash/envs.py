@@ -13,10 +13,10 @@ def make_env(cfg: Config, **kwargs: Any) -> Env:
         return WebShopEnv(cfg.webshop, rounds=cfg.simulation.global_rounds,
                           local_epochs=cfg.simulation.local_epochs)
     if cfg.dataset == "alfworld":
-        from ash.alfworld.env import AlfWorldEnv
+        from ash.alfworld.multi import MultiAgentAlfWorld
 
-        return AlfWorldEnv(cfg.alfworld, rounds=cfg.simulation.global_rounds,
-                           local_epochs=cfg.simulation.local_epochs)
+        return MultiAgentAlfWorld(cfg.alfworld, rounds=cfg.simulation.global_rounds,
+                                  local_epochs=cfg.simulation.local_epochs)
     from ash.agentsnet.registry import make_env as graph_env
 
     return graph_env(cfg.env, rounds=cfg.simulation.global_rounds,

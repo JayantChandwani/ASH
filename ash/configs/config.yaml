@@ -21,6 +21,7 @@ extractor:
   window: 4
 
 alignment:
+  attach_distance: 0.0
   retriever: lookup
   ppr_damping: 0.85
   ppr_iterations: 20
@@ -54,6 +55,7 @@ agent_llm:
 
 agent:
   history_turns: 10
+  solo_history_turns: -1
 
 experiment:
   arms: [rag_baseline, "global_alignment:llm", solo]

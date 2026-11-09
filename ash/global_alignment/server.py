@@ -23,7 +23,7 @@ class RetrieverKind(StrEnum):
 
 @dataclass
 class AlignmentConfig:
-    attach_distance: float = 0.25
+    attach_distance: float = 0.0
     retriever: RetrieverKind = RetrieverKind.lookup
     ppr_damping: float = 0.85
     ppr_iterations: int = 20
@@ -254,6 +254,20 @@ def demo():
     assert not any(s == "mug" and r == "IN" for s, r, _ in after), \
         "living in one slot: an object that is carried is no longer in a receptacle"
     assert ("pen", "IN", "desk") in after, "another object keeps its own slot"
+
+    def refuse(names: list[str]) -> dict:
+        raise AssertionError("exact names never call the embedder")
+
+    exact_server = AlignmentServer(AlignmentConfig(attach_distance=0.0))
+    exact_clients = {n: AlignmentClient(n, KGStore(), refuse, exact_names=True)
+                     for n in ("scout", "executor")}
+    exact_clients["scout"].record([t("A", "C", "CONNECTED_TO")], [])
+    exact_clients["executor"].record([t("A", "Yes")], [])
+    exact_payloads = [c.send() for c in exact_clients.values()]
+    assert all(emb is None for p in exact_payloads for _, emb in p["entities"])
+    exact_server.aggregate(exact_payloads)
+    assert len(exact_server.concepts.slots) == 3, \
+        "the same name from two agents is one concept: A, C and Yes"
     print("server demo ok: the server stamps the round, newest round wins, a client's newer value "
           "replaces its own, same-round dispute, both ways a dispute ends, nothing withdrawn, "
           "symmetric facts stored once, and relations sharing a slot displace each other")

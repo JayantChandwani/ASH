@@ -64,11 +64,8 @@ def build_env(cfg: Config, spec: dict, graphs: dict):
         cfg.webshop.goal_index = spec["goal"]
         return make_env(cfg)
     if "game" in spec:
-        from ash.alfworld.env import AlfWorldEnv
-
         cfg.alfworld.game_index = spec["game"]
-        return AlfWorldEnv(cfg.alfworld, rounds=cfg.simulation.global_rounds,
-                           local_epochs=cfg.simulation.local_epochs)
+        return make_env(cfg)
     key = (spec["graph_model"], spec["graph_size"], spec["graph_index"])
     if key not in graphs:
         cfg.env.graph_model, cfg.env.graph_size, cfg.env.graph_index = key
@@ -76,28 +73,37 @@ def build_env(cfg: Config, spec: dict, graphs: dict):
     return make_env(cfg, graph=graphs[key])
 
 
+RAG_ENGINES = ("standard", "hipporag")
+
+
 @dataclass(frozen=True)
 class Arm:
     name: str
     sharing: SharingMode
-    extractor: ExtractorMode | None
+    extractor: ExtractorMode | None = None
+    rag_engine: str | None = None
     solo: bool = False
 
 
 def parse_arm(name: str) -> Arm:
     if name == SOLO:
-        return Arm(name, SharingMode.none, None, solo=True)
-    sharing, _, extractor = name.partition(":")
+        return Arm(name, SharingMode.none, solo=True)
+    sharing, _, option = name.partition(":")
     try:
         mode = SharingMode(sharing)
-        ext = ExtractorMode(extractor) if extractor else None
     except ValueError as err:
         raise ValueError(f"bad arm {name!r}: {err}") from err
-    if mode is SharingMode.global_alignment and ext is None:
-        raise ValueError(f"arm {name!r}: say which extractor, e.g. {sharing}:rules")
-    if mode is not SharingMode.global_alignment and ext is not None:
-        raise ValueError(f"arm {name!r}: only global_alignment uses an extractor")
-    return Arm(name, mode, ext)
+    if mode is SharingMode.global_alignment:
+        if option not in {m.value for m in ExtractorMode}:
+            raise ValueError(f"arm {name!r}: say which extractor, e.g. {sharing}:rules")
+        return Arm(name, mode, extractor=ExtractorMode(option))
+    if mode is SharingMode.rag_baseline:
+        if option and option not in RAG_ENGINES:
+            raise ValueError(f"arm {name!r}: the rag engine is one of {RAG_ENGINES}")
+        return Arm(name, mode, rag_engine=option or None)
+    if option:
+        raise ValueError(f"arm {name!r}: {sharing} takes no option")
+    return Arm(name, mode)
 
 
 class Recorder:
@@ -159,6 +165,10 @@ def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None) -> dict
     cfg.sharing.mode = arm.sharing
     if arm.extractor is not None:
         cfg.extractor.mode = arm.extractor
+    if arm.rag_engine is not None:
+        cfg.rag.engine = arm.rag_engine
+    if arm.solo:
+        cfg.agent.history_turns = cfg.agent.solo_history_turns
     random.seed(seed)
     torch.manual_seed(seed)
     agents = {role: Recorder(agent) for role, agent in build_agents(env, cfg.agent_llm, cfg.agent).items()}
@@ -246,14 +256,14 @@ def summarize(runs: list[dict], arms: list[str], reference: str, n_boot: int) ->
 
 
 def print_summary(summary: dict) -> None:
-    print(f"\n{'arm':<26}{'runs':>5}{'perfect':>9}{'score':>8}{'shared':>8}"
-          f"{'up_it':>7}{'up_kB':>8}{'dn_kB':>8}{'rep.insp':>9}{'secs':>7}")
+    print(f"\n{'arm':<26}{'runs':>5}{'perfect':>9}{'score':>8}{'ctx_ch':>8}{'shared':>8}"
+          f"{'up_kB':>8}{'dn_kB':>8}{'secs':>7}")
     for arm, s in summary["arms"].items():
         print(f"{arm:<26}{s['runs']:>5}{s['perfect_rate']:>9.2f}{s['mean_score']:>8.3f}"
-              f"{s.get('mean_shared', 0):>8.1f}{s.get('mean_uploaded_items', 0):>7.1f}"
+              f"{s.get('mean_context_chars_mean', 0):>8.0f}"
+              f"{s.get('mean_shared', 0):>8.1f}"
               f"{s.get('mean_upload_bytes', 0) / 1024:>8.1f}"
               f"{s.get('mean_download_bytes', 0) / 1024:>8.1f}"
-              f"{s.get('mean_repeated_inspections', 0):>9.1f}"
               f"{s.get('mean_seconds', 0):>7.1f}")
     for arm, p in summary["paired_vs_reference"].items():
         lo, hi = p["perfect_diff_ci95"]
@@ -292,6 +302,9 @@ def main(raw: DictConfig) -> None:
     setup_logging(cfg.debug)
     if not cfg.debug:
         logging.getLogger("ash.llm_providers").setLevel(logging.WARNING)
+    if cfg.relations != cfg.dataset:
+        raise SystemExit(f"dataset {cfg.dataset!r} with relations {cfg.relations!r}: "
+                         f"pick the environment with datasets={cfg.dataset}, not dataset=")
     exp = cfg.experiment
     arms = [parse_arm(a) for a in exp.arms]
     reference = exp.reference_arm or exp.arms[0]

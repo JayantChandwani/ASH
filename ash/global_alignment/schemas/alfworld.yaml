@@ -15,7 +15,7 @@ relations:
       shared_slot: location
     source: alfred.pddl
   - name: holds
-    description: subject is carrying object in hand
+    description: subject is being carried by object, the agent holding it
     properties:
       single_valued: true
       shared_slot: location
