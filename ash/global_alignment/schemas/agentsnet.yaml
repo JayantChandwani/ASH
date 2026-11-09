@@ -1,0 +1,14 @@
+environment: agentsnet
+relations:
+  - name: CONNECTED_TO
+    description: >-
+      subject and object are directly linked (neighbours, adjacent places)
+    properties:
+      symmetric: true
+    source: agentsnet
+  - name: HAS_STATE
+    description: subject currently has state object, written attribute=value
+    properties:
+      temporal: true
+      single_valued: true
+    source: agentsnet

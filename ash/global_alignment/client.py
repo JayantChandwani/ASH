@@ -11,20 +11,20 @@ from ash.logger import get_logger
 
 log = get_logger(__name__)
 
-_REL_INDEX = {r.name: i for i, r in enumerate(RELATIONS)}
-
 
 class AlignmentClient(FLClient):
 
     def __init__(self, name: str, store: KGStore,
-                 encode_fn: Callable[[list[str]], dict[str, torch.Tensor]]):
+                 encode_fn: Callable[[list[str]], dict[str, torch.Tensor]],
+                 relations: tuple | None = None):
         self.name = name
         self.store = store
         self.encode_fn = encode_fn
+        self.relations = tuple(relations) if relations else RELATIONS
+        self.rel_index = {r.name: i for i, r in enumerate(self.relations)}
         self._enc_cache: dict[str, torch.Tensor] = {}
         self.prototypes: torch.Tensor | None = None  # broadcast copy, frozen
         self.labels: list[str] = []
-        self.glosses: list[str] = []
         self.relation_matrices: dict[int, torch.Tensor] = {}
         self._asserted: set[tuple[str, str, str]] = {t.key() for t in store.triples}
         self._retracted: set[tuple[str, str, str]] = set()
@@ -37,13 +37,6 @@ class AlignmentClient(FLClient):
 
     def fit(self, *args, **kwargs) -> list[float]:
         return []
-
-    def _gloss(self, name: str) -> str:
-        roles = ([f"subject of {t.predicate}" for t in self.store.triples
-                  if t.subject == name]
-                 + [f"object of {t.predicate}" for t in self.store.triples
-                    if t.object == name])
-        return f"{name} ({'; '.join(roles)})" if roles else name
 
     def record(self, added: Iterable[Triple], removed: Iterable[Triple]) -> None:
         removed, added = list(removed), list(added)
@@ -63,11 +56,13 @@ class AlignmentClient(FLClient):
     def send(self) -> dict:
         fresh = [e for e in self.store.entities if e not in self._sent_words]
         self._sent_words.update(fresh)
-        entities = [(e, self._encode(e), self._gloss(e)) for e in fresh]
-        asserted = [(s, _REL_INDEX[p], o)
-                    for s, p, o in sorted(self._asserted) if p in _REL_INDEX]
-        retracted = [(s, _REL_INDEX[p], o)
-                     for s, p, o in sorted(self._retracted) if p in _REL_INDEX]
+        entities = [(e, self._encode(e)) for e in fresh]
+        current = {t.key() for t in self.store.triples}
+        asserted = [(s, self.rel_index[p], o)
+                    for s, p, o in sorted(self._asserted)
+                    if p in self.rel_index and (s, p, o) in current]
+        retracted = [(s, self.rel_index[p], o)
+                     for s, p, o in sorted(self._retracted) if p in self.rel_index]
         log.debug("%s send: %d new words, %d asserted, %d retracted",
                   self.name, len(entities), len(asserted), len(retracted))
         self._asserted.clear()
@@ -78,7 +73,6 @@ class AlignmentClient(FLClient):
     def receive(self, message: dict) -> None:
         self.prototypes = message["prototypes"].detach().clone()
         self.labels = list(message["labels"])
-        self.glosses = list(message["glosses"])
         self.relation_matrices = {r: G.detach().clone()
                                   for r, G in message["relation_matrices"].items()}
 

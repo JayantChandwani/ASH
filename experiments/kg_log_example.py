@@ -2,11 +2,11 @@
 
 Each round one more client joins and shares a few facts in its own words:
 
-    A  drone HOLDS battery
+    A  drone CONNECTED_TO battery
     B  highway CONNECTED_TO objective
-    C  power_cell PART_OF uav, uav LOCATED_AT street   (synonyms of A's and B's words)
-    D  rotorcraft LOCATED_AT highway                   (a synonym nobody used yet)
-    E  trombone HOLDS goal                             (an unrelated word)
+    C  power_cell CONNECTED_TO uav, uav CONNECTED_TO street  (synonyms of A's and B's words)
+    D  rotorcraft CONNECTED_TO highway                       (a synonym nobody used yet)
+    E  trombone CONNECTED_TO goal                            (an unrelated word)
 
     conda run -n qmul python experiments/kg_log_example.py --log-kg
 
@@ -24,11 +24,11 @@ from ash.global_alignment import AlignmentClient, AlignmentConfig, AlignmentServ
 from ash.kg import KGLog, KGStore, Triple
 
 JOINING = [
-    ("A", [("drone", "HOLDS", "battery")]),
+    ("A", [("drone", "CONNECTED_TO", "battery")]),
     ("B", [("highway", "CONNECTED_TO", "objective")]),
-    ("C", [("power_cell", "PART_OF", "uav"), ("uav", "LOCATED_AT", "street")]),
-    ("D", [("rotorcraft", "LOCATED_AT", "highway")]),
-    ("E", [("trombone", "HOLDS", "goal")]),
+    ("C", [("power_cell", "CONNECTED_TO", "uav"), ("uav", "CONNECTED_TO", "street")]),
+    ("D", [("rotorcraft", "CONNECTED_TO", "highway")]),
+    ("E", [("trombone", "CONNECTED_TO", "goal")]),
 ]
 
 

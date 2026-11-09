@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from collections.abc import Collection
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import Protocol
 
 from ash.kg import Snapshottable
@@ -20,7 +20,7 @@ def _plain(value):
     return tolist()
 
 
-class SharingMode(str, Enum):
+class SharingMode(StrEnum):
     none = "none"
     global_alignment = "global_alignment"
     text_notes = "text_notes"

@@ -1,39 +1,20 @@
 defaults:
   - base_config
+  - datasets: agentsnet
   - _self_
 
 debug: false
 log_kg: false
-dataset: agentsnet
+plain_relations: false
 
 simulation:
   global_rounds: 10
   local_epochs: 5
   seed: 0
 
-env:
-  task: vertex_cover
-  graph_model: ws
-  graph_size: 8
-  graph_index: 0
-  seed: 42
-  split: true
-
-alfworld:
-  split: true
-  train_eval: eval_out_of_distribution
-  config_path: ash/alfworld/config.yaml
-  max_steps: 50
-  game_index: 0
-
 sharing:
   mode: global_alignment
   retrieve_k: 8
-
-alignment:
-  attach_distance: 0.25
-  ppr_damping: 0.85
-  ppr_iterations: 20
 
 extractor:
   mode: llm
@@ -71,11 +52,7 @@ agent:
 
 experiment:
   arms: [rag_baseline, "global_alignment:llm", solo]
-  reference_arm: rag_baseline
-  graph_models: [ws, ba, dt]
-  graph_sizes: [8]
-  graph_indices: [0, 1, 2, 3]
-  games: [0, 1, 2]
+  reference_arm: ""
   seeds: [0]
   out_dir: ""
   max_consecutive_errors: 3

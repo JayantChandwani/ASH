@@ -50,6 +50,7 @@ class AlfWorldConfig:
     train_eval: str = "eval_out_of_distribution"
     config_path: str = "ash/alfworld/config.yaml"
     max_steps: int = 50
+    episode_steps: int = 200
     game_index: int = 0
 
 

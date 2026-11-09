@@ -1,6 +1,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+SCHEMAS = Path(__file__).with_name("schemas")
 
 
 @dataclass(frozen=True)
@@ -10,26 +15,77 @@ class Relation:
     temporal: bool = False
     single_valued: bool = False
     symmetric: bool = False
+    shared_slot: str | None = None
 
 
-RELATIONS: tuple[Relation, ...] = (
-    Relation("LOCATED_AT",
-             "subject is currently at the place object",
-             temporal=True, single_valued=True),
-    Relation("HAS_STATE",
-             "subject currently has state object, written attribute=value",
-             temporal=True, single_valued=True),
-    Relation("HOLDS",
-             "subject currently holds or carries object",
-             temporal=True),
-    Relation("CONNECTED_TO",
-             "subject and object are directly linked (neighbours, adjacent places)",
-             symmetric=True),
-    Relation("PART_OF",
-             "subject is a component or region of object",
-             single_valued=True),
-    Relation("IS_A",
-             "subject is an instance or kind of object"),
-)
+def load(name: str) -> tuple[Relation, ...]:
+    path = SCHEMAS / f"{name}.yaml"
+    if not path.is_file():
+        raise FileNotFoundError(f"no relation schema {name!r} at {path}")
+    data = yaml.safe_load(path.read_text()) or {}
+    return tuple(Relation(name=entry["name"], description=entry["description"],
+                          **entry.get("properties", {}))
+                 for entry in data.get("relations", ()))
 
-BY_NAME: dict[str, Relation] = {r.name: r for r in RELATIONS}
+
+def by_name(relations: tuple[Relation, ...]) -> dict[str, Relation]:
+    return {r.name: r for r in relations}
+
+
+def plain(relations: tuple[Relation, ...]) -> tuple[Relation, ...]:
+    return tuple(Relation(name=r.name, description=r.description) for r in relations)
+
+
+def describe(relations: tuple[Relation, ...]) -> str:
+    lines = []
+    for r in relations:
+        tags = [p for p in ("temporal", "single_valued", "symmetric") if getattr(r, p)]
+        if r.shared_slot:
+            tags.append(f"shares a slot with {r.shared_slot}")
+        suffix = "".join(f" [{t}]" for t in tags)
+        lines.append(f"- {r.name}: {r.description}{suffix}")
+    return "\n".join(lines)
+
+
+RELATIONS: tuple[Relation, ...] = load("agentsnet")
+BY_NAME: dict[str, Relation] = by_name(RELATIONS)
+
+
+def demo():
+    agentsnet = load("agentsnet")
+    assert [r.name for r in agentsnet] == ["CONNECTED_TO", "HAS_STATE"], agentsnet
+    connected = by_name(agentsnet)["CONNECTED_TO"]
+    assert connected.symmetric and not connected.temporal, connected
+    assert connected.shared_slot is None
+
+    text = describe(load("alfworld"))
+    assert "inReceptacle:" in text and "[shares a slot with location]" in text, text
+    assert "json" not in text.lower(), "schemas are offered to the agent as compact text"
+    assert len(text.splitlines()) == len(load("alfworld"))
+
+    alfworld = by_name(load("alfworld"))
+    slot = {n for n, r in alfworld.items() if r.shared_slot == "location"}
+    assert slot == {"inReceptacle", "inReceptacleObject", "holds"}, slot
+    assert alfworld["inReceptacle"].temporal and alfworld["inReceptacle"].single_valued
+
+    try:
+        load("nope")
+    except FileNotFoundError:
+        pass
+    else:
+        raise AssertionError("a missing schema must fail loudly")
+
+    stripped = plain(agentsnet)
+    assert [r.name for r in stripped] == [r.name for r in agentsnet], "names survive"
+    assert not any(r.temporal or r.single_valued or r.symmetric or r.shared_slot
+                   for r in stripped), "every property is off"
+    assert not any(r.temporal or r.single_valued or r.shared_slot
+                   for r in plain(load("alfworld"))), "shared slots are off too"
+    assert "[" not in describe(stripped), "plain relations carry no property tags"
+
+    print("relations demo ok: schemas load per dataset, slots group relations, "
+          "the prompt form is compact text, and plain() strips every property")
+
+
+if __name__ == "__main__":
+    demo()

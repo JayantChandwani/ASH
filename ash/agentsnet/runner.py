@@ -29,13 +29,22 @@ def build_agents(env: Env, llm_cfg: LLMConfig,
     return {role: Agent(role, env.prompts[role], provider, turns) for role in env.roles}
 
 
-def make_extractor(cfg: Config, contexts: Mapping[str, str]) -> Extractor:
-    if ExtractorMode(cfg.extractor.mode) is ExtractorMode.rules:
-        from ash.envs import reader_for
+def schema_for(cfg: Config) -> tuple:
+    from ash.global_alignment.relations import load, plain
 
-        return Extractor(read=reader_for(cfg), window=cfg.extractor.window)
+    relations = load(cfg.relations)
+    return plain(relations) if cfg.plain_relations else relations
+
+
+def make_extractor(cfg: Config, contexts: Mapping[str, str]) -> Extractor:
+    relations = schema_for(cfg)
+    if ExtractorMode(cfg.extractor.mode) is ExtractorMode.rules:
+        from ash.envs import reader_for, revisioner_for
+
+        return Extractor(read=reader_for(cfg), window=cfg.extractor.window,
+                         relations=relations, revise=revisioner_for(cfg))
     return Extractor(llm=make_provider(cfg.extractor_llm), window=cfg.extractor.window,
-                     contexts=contexts)
+                     contexts=contexts, relations=relations)
 
 
 def make_sharing(cfg: Config, roles: Collection[str],
@@ -44,7 +53,8 @@ def make_sharing(cfg: Config, roles: Collection[str],
     if mode is SharingMode.global_alignment:
         from ash.global_alignment.sharing import GlobalAlignmentSharing
         return GlobalAlignmentSharing(roles, make_extractor(cfg, contexts or {}),
-                                      make_embedder(cfg.embedder), cfg.alignment)
+                                      make_embedder(cfg.embedder), cfg.alignment,
+                                      relations=schema_for(cfg))
     if mode is SharingMode.text_notes:
         from ash.text_notes.sharing import TextNotesSharing
         return TextNotesSharing(roles)

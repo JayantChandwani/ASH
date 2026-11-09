@@ -1,0 +1,16 @@
+# @package _global_
+dataset: agentsnet
+relations: agentsnet
+
+env:
+  task: vertex_cover
+  graph_model: ws
+  graph_size: 8
+  graph_index: 0
+  seed: 42
+  split: true
+
+experiment:
+  graph_models: [ws, ba, dt]
+  graph_sizes: [8]
+  graph_indices: [0, 1, 2, 3]

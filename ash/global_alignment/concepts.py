@@ -15,7 +15,6 @@ class Slot:
     mass: float = 0.0
     label: str = ""
     label_emb: torch.Tensor | None = None
-    gloss: str = ""
     aliases: dict[str, int] = field(default_factory=dict)
     source: str = ""
 
@@ -48,15 +47,14 @@ class ConceptStore:
         s.aliases[word] = s.aliases.get(word, 0) + 1
         self._relabel(idx)
 
-    def attach_or_mint(self, emb: torch.Tensor, word: str, gloss: str = "",
+    def attach_or_mint(self, emb: torch.Tensor, word: str,
                        source: str = "", weight: float = 1.0) -> int:
         emb = emb.detach().float()
         idx, d = self.nearest(emb)
         if idx is None or d > self.attach_distance:
             self.slots.append(Slot(
                 prototype=emb.clone(), mass=weight, label=word,
-                label_emb=emb.clone(), gloss=gloss,
-                aliases={word: 1}, source=source))
+                label_emb=emb.clone(), aliases={word: 1}, source=source))
             log.debug("mint slot %d label=%r d=%.3f", len(self.slots) - 1, word, d)
             return len(self.slots) - 1
         self.attach_to(idx, emb, word, weight)

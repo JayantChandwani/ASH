@@ -46,18 +46,23 @@ log = get_logger("agentsnet_experiment")
 ConfigStore.instance().store(name="base_config", node=Config)
 
 GRID_KEYS = {"arms", "reference_arm", "graph_models", "graph_sizes", "graph_indices",
-             "games", "seeds", "out_dir", "max_consecutive_errors", "bootstrap",
-             "summarize_only"}
+             "games", "goals", "seeds", "out_dir", "max_consecutive_errors",
+             "bootstrap", "summarize_only"}
 PERFECT = 1 - 1e-9
 
 
 def task_of(spec: dict, seed: int) -> str:
+    if "goal" in spec:
+        return f"goal_{spec['goal']}|seed{seed}"
     if "game" in spec:
         return f"game_{spec['game']}|seed{seed}"
     return f"{spec['graph_model']}_{spec['graph_size']}_{spec['graph_index']}|seed{seed}"
 
 
 def build_env(cfg: Config, spec: dict, graphs: dict):
+    if "goal" in spec:
+        cfg.webshop.goal_index = spec["goal"]
+        return make_env(cfg)
     if "game" in spec:
         from ash.alfworld.env import AlfWorldEnv
 
@@ -289,8 +294,9 @@ def main(raw: DictConfig) -> None:
         logging.getLogger("ash.llm_providers").setLevel(logging.WARNING)
     exp = cfg.experiment
     arms = [parse_arm(a) for a in exp.arms]
-    if exp.reference_arm not in exp.arms:
-        raise SystemExit(f"reference arm {exp.reference_arm!r} is not in experiment.arms")
+    reference = exp.reference_arm or exp.arms[0]
+    if exp.reference_arm and exp.reference_arm not in exp.arms:
+        raise SystemExit(f"reference arm {reference!r} is not in experiment.arms")
     out = Path(exp.out_dir) if exp.out_dir else Path(HydraConfig.get().runtime.output_dir)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -303,7 +309,9 @@ def main(raw: DictConfig) -> None:
                          "use a new experiment.out_dir")
     saved.write_text(json.dumps(current, indent=2))
 
-    if cfg.dataset == "alfworld":
+    if cfg.dataset == "webshop":
+        specs = [{"goal": g} for g in exp.goals]
+    elif cfg.dataset == "alfworld":
         specs = [{"game": g} for g in exp.games]
     else:
         specs = [{"graph_model": m, "graph_size": s, "graph_index": i}
@@ -327,6 +335,7 @@ def main(raw: DictConfig) -> None:
             try:
                 cfg.env.split = not arm.solo
                 cfg.alfworld.split = not arm.solo
+                cfg.webshop.split = not arm.solo
                 env = build_env(cfg, spec, graphs)
                 cfg.rag.save_dir = str(out / "rag" / run_id.replace("|", "_"))
                 kg_path = out / "kg" / f"{run_id.replace('|', '_')}.jsonl" if cfg.log_kg else None
@@ -351,7 +360,7 @@ def main(raw: DictConfig) -> None:
                   f"({record['seconds']}s)", flush=True)
 
     runs = [r for r in read_jsonl(runs_path) if r["run_id"] in planned]
-    summary = summarize(runs, [a.name for a in arms], exp.reference_arm, exp.bootstrap)
+    summary = summarize(runs, [a.name for a in arms], reference, exp.bootstrap)
     summary["missing_runs"] = len(planned) - len(runs)
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
     print_summary(summary)

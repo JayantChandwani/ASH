@@ -1,0 +1,17 @@
+# @package _global_
+dataset: webshop
+relations: webshop
+
+webshop:
+  split: true
+  root: ~/.cache/webshop
+  num_products: 1000
+  observation_mode: text
+  max_steps: 12
+  goal_index: null
+
+experiment:
+  goals: [0, 1, 2]
+
+alignment:
+  attach_distance: 0.0

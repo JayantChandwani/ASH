@@ -471,3 +471,24 @@ unchanged from v1 and never ported, so it was knowingly broken: `extractor`,
 over. Nothing outside the package imported it. Its findings are kept in
 `~/archive/ash_docs/HEMAC_FINDINGS.md`; recover the code with
 `git checkout HEAD -- ash/hemac`.
+
+## Known issue: `canonical()` ignores the injected schema
+
+Raised 2026-11-07 while moving relations into per-dataset schema files.
+
+`Extractor` now receives its relation set (`relations=`) and keeps its own
+`self.by_name`, but two free functions in `extractor.py` still read the
+module-level `schema.BY_NAME`: `canonical()` and therefore `fact_key()`. Both are
+called from `_apply`, `_from_rules` and `_valid`, so a dataset whose schema has a
+symmetric relation would canonicalise with the wrong registry — AgentsNet's
+`CONNECTED_TO` instead of its own.
+
+Nothing is wrong today only because ALFWorld's schema declares no symmetric
+relation, so canonicalisation is the identity there either way. It becomes a real
+bug the moment an environment has a symmetric relation under a non-default
+`schema`, or two environments disagree about symmetry for the same name.
+
+The fix is to thread the relation map through both functions (`canonical(t, by_name)`
+and `fact_key(t, by_name)`), with every in-class call site passing `self.by_name`.
+Deferred to B2, which rewrites the ALFWorld extractor and will exercise these
+paths with a non-AgentsNet schema.

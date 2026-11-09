@@ -127,18 +127,19 @@ def read_log(path: str | Path) -> list[dict]:
 
 
 def demo():
-    store = KGStore([("a", "PART_OF", "b"), Triple("b", "HOLDS", "c")])
+    store = KGStore([("a", "CONNECTED_TO", "b"), Triple("b", "HAS_STATE", "c")])
     assert len(store) == 2 and store.triples == store.items
-    assert store.triples[0] == Triple("a", "PART_OF", "b")
+    assert store.triples[0] == Triple("a", "CONNECTED_TO", "b")
     assert store.entities == ["a", "b", "c"]
     assert str(store).splitlines() == ["KGStore: 3 entities, 2 triples",
-                                       "  (a, PART_OF, b)", "  (b, HOLDS, c)"]
-    store.items.append(Triple("x", "PART_OF", "y"))
+                                       "  (a, CONNECTED_TO, b)",
+                                       "  (b, HAS_STATE, c)"]
+    store.items.append(Triple("x", "CONNECTED_TO", "y"))
     assert len(store) == 2, "items is a copy"
-    store.remove([("a", "PART_OF", "b"), ("q", "PART_OF", "z")])
-    assert store.triples == [Triple("b", "HOLDS", "c")], "absent items are ignored"
+    store.remove([("a", "CONNECTED_TO", "b"), ("q", "CONNECTED_TO", "z")])
+    assert store.triples == [Triple("b", "HAS_STATE", "c")], "absent items are ignored"
     assert store.entities == ["b", "c"]
-    store.add([("a", "PART_OF", "b")])
+    store.add([("a", "CONNECTED_TO", "b")])
 
     class Counting:
         calls = 0
@@ -152,18 +153,18 @@ def demo():
         KGLog(off_path, enabled=False).log_round(0, {"g": Counting()})
         assert not off_path.exists() and Counting.calls == 0, "disabled log must do nothing"
 
-        grown = KGStore([("drone_0", "HOLDS", "charge")])
+        grown = KGStore([("drone_0", "HAS_STATE", "charge")])
         on_path = Path(tmp) / "nested" / "on.jsonl"
         on = KGLog(on_path, enabled=True)
         for rd in range(3):
-            grown.add([Triple(f"zone_{rd}", "PART_OF", "map")])
+            grown.add([Triple(f"zone_{rd}", "CONNECTED_TO", "map")])
             on.log_round(rd, {"A": grown})
 
         rounds = read_log(on_path)
         assert [r["round"] for r in rounds] == [0, 1, 2]
         assert [len(r["graphs"]["A"]["edges"]) for r in rounds] == [2, 3, 4], "state grows per round"
         last = rounds[-1]["graphs"]["A"]
-        assert last["edges"][1] == {"source": "zone_0", "relation": "PART_OF",
+        assert last["edges"][1] == {"source": "zone_0", "relation": "CONNECTED_TO",
                                     "target": "map"}
         assert [n["id"] for n in last["nodes"]] == ["drone_0", "charge", "zone_0", "map",
                                                     "zone_1", "zone_2"]

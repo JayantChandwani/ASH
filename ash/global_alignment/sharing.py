@@ -15,11 +15,13 @@ Encoder = Callable[[list[str]], dict]
 class GlobalAlignmentSharing:
 
     def __init__(self, roles: Collection[str], extractor: Extractor, encode_fn: Encoder,
-                 cfg: AlignmentConfig | None = None):
+                 cfg: AlignmentConfig | None = None, relations: tuple | None = None):
         self.extractor = extractor
+        self.relations = relations
         self.local = {role: KGStore() for role in roles}
-        self.clients = {role: AlignmentClient(role, self.local[role], encode_fn) for role in roles}
-        self.server = AlignmentServer(cfg)
+        self.clients = {role: AlignmentClient(role, self.local[role], encode_fn,
+                                              relations=relations) for role in roles}
+        self.server = AlignmentServer(cfg, relations=relations)
         self.retriever: PPRRetriever | None = None
 
     def record(self, role: str, round_id: int, observation: dict,

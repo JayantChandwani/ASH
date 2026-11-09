@@ -24,9 +24,9 @@ VOCAB = {
 CLIENTS = ["A", "B", "C"]
 
 REL_TRIPLES = [
-    ("DRONE", "REQUIRES", "BATTERY"),
-    ("DRONE", "ASSOCIATED_WITH", "TARGET"),
-    ("TARGET", "PART_OF", "ROAD"),
+    ("DRONE", "CONNECTED_TO", "BATTERY"),
+    ("DRONE", "CONNECTED_TO", "TARGET"),
+    ("TARGET", "CONNECTED_TO", "ROAD"),
 ]
 
 
@@ -107,9 +107,9 @@ def retrieval_check(server):
     store = KGStore(server.labeled_triples())
     hits = PPRRetriever(store).retrieve(["drone"], k=8)
     keys = [h.key() for h in hits]
-    assert set(keys[:2]) == {("drone", "REQUIRES", "battery"),
-                             ("drone", "ASSOCIATED_WITH", "target")}, keys
-    assert ("target", "PART_OF", "road") in keys, keys  # no query tokens
+    assert set(keys[:2]) == {("drone", "CONNECTED_TO", "battery"),
+                             ("drone", "CONNECTED_TO", "target")}, keys
+    assert ("target", "CONNECTED_TO", "road") in keys, keys  # no query tokens
     print("retrieval ok:", [(k[0], k[1], k[2]) for k in keys])
 
 
