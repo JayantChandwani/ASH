@@ -47,7 +47,7 @@ ConfigStore.instance().store(name="base_config", node=Config)
 
 GRID_KEYS = {"arms", "reference_arm", "graph_models", "graph_sizes", "graph_indices",
              "games", "goals", "seeds", "out_dir", "max_consecutive_errors",
-             "bootstrap", "summarize_only"}
+             "bootstrap", "summarize_only", "log_trajectory"}
 PERFECT = 1 - 1e-9
 
 
@@ -160,7 +160,20 @@ def wasted(actions: list[dict | None], key: str) -> tuple[int, int]:
     return len(done), len(done) - len(set(done))
 
 
-def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None) -> dict:
+def goal_of(env) -> str | None:
+    return getattr(env, "task", None) or getattr(env, "instruction", None)
+
+
+def write_trajectory(path: Path, run_id: str, env, steps: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w") as f:
+        f.write(json.dumps({"run_id": run_id, "goal": goal_of(env), "roles": list(env.roles)}) + "\n")
+        for step in steps:
+            f.write(json.dumps(step, default=str) + "\n")
+
+
+def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None,
+            trajectory: list[dict] | None = None) -> dict:
     cfg = cast(Config, OmegaConf.to_object(OmegaConf.structured(cfg)))
     cfg.sharing.mode = arm.sharing
     if arm.extractor is not None:
@@ -178,7 +191,7 @@ def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None) -> dict
 
     graph_task = isinstance(env, GraphTaskEnv)
     start = time.monotonic()
-    result = run_protocol(env, agents, sharing, cfg.sharing.retrieve_k, kg_log)
+    result = run_protocol(env, agents, sharing, cfg.sharing.retrieve_k, kg_log, trajectory)
     solo_agent = agents.get(SOLO)
     inspector = solo_agent or agents.get(SCOUT)
     committer = solo_agent or agents.get(COMMITTER)
@@ -189,6 +202,7 @@ def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None) -> dict
     chars = [c for a in agents.values() for c in a.knowledge_chars]
     steps = len(env.roles) * (1 + env.rounds * env.local_epochs)
     record = {
+        "goal": goal_of(env),
         "score": result["score"], "perfect": result["score"] >= PERFECT,
         "score_by_round": [h["score"] for h in result["history"]],
         **env.breakdown(),
@@ -351,8 +365,12 @@ def main(raw: DictConfig) -> None:
                 cfg.webshop.split = not arm.solo
                 env = build_env(cfg, spec, graphs)
                 cfg.rag.save_dir = str(out / "rag" / run_id.replace("|", "_"))
-                kg_path = out / "kg" / f"{run_id.replace('|', '_')}.jsonl" if cfg.log_kg else None
-                record = run_one(cfg, arm, env, seed, kg_path)
+                stem = run_id.replace("|", "_")
+                kg_path = out / "kg" / f"{stem}.jsonl" if cfg.log_kg else None
+                steps: list[dict] | None = [] if exp.log_trajectory else None
+                record = run_one(cfg, arm, env, seed, kg_path, steps)
+                if steps is not None:
+                    write_trajectory(out / "traj" / f"{stem}.jsonl", run_id, env, steps)
             except Exception as err:
                 failures += 1
                 with errors_path.open("a") as f:

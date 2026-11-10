@@ -22,7 +22,8 @@ SCOUT_PROMPT = (
     "and check your inventory. You cannot pick anything up or change anything; "
     "the other agent does that.\n"
     "Facts the team has published are given to you. Prefer going somewhere "
-    "nobody has reported yet, and say plainly what you find.\n"
+    "nobody has reported yet, and say plainly what you find. Some tasks need two "
+    "objects of the same kind, so keep looking until both have been found.\n"
     'Reply with JSON: {"action": "<one of the listed commands>"}.'
 )
 
@@ -31,8 +32,20 @@ EXECUTOR_PROMPT = (
     "clean, heat or cool them. You can also go to a receptacle. You cannot open "
     "containers.\n"
     "The task asks you to put an object somewhere, sometimes after cleaning, "
-    "heating or cooling it. Use the facts the team has published to find where "
-    "things are instead of searching the house again.\n"
+    "heating or cooling it. Some tasks need two objects of the same kind: then "
+    "place both. Use the facts the team has published to find where things are "
+    "instead of searching the house again.\n"
+    'Reply with JSON: {"action": "<one of the listed commands>"}.'
+)
+
+SOLO_PROMPT = (
+    "You work alone in a house. You can go to a receptacle, open or close it, "
+    "examine an object, look around and check your inventory. You can also "
+    "handle objects: pick them up, put them down, and clean, heat or cool them.\n"
+    "The task asks you to put an object somewhere, sometimes after cleaning, "
+    "heating or cooling it. Some tasks need two objects of the same kind: then "
+    "place both. Remember what you have already seen instead of searching the "
+    "same places again.\n"
     'Reply with JSON: {"action": "<one of the listed commands>"}.'
 )
 
@@ -76,8 +89,7 @@ class AlfWorldEnv:
         self.local_epochs = local_epochs if self.cfg.split else local_epochs * len(ROLES)
         self.budget = rounds * self.local_epochs
         offered = dict(PROMPTS)
-        self.prompts = offered if self.cfg.split else {
-            SOLO: "\n\n".join(offered[r] for r in ROLES)}
+        self.prompts = offered if self.cfg.split else {SOLO: SOLO_PROMPT}
         self.used = dict.fromkeys(self.roles, 0)
         self.rejected = 0
         self.steps = 0
@@ -220,6 +232,8 @@ def demo():
     solo = AlfWorldEnv(AlfWorldConfig(split=False), rounds=2, local_epochs=2,
                        engine=FakeEngine())
     assert solo.roles == (SOLO,) and solo.budget == 8, (solo.roles, solo.budget)
+    assert solo.prompts == {SOLO: SOLO_PROMPT} and "cannot" not in SOLO_PROMPT, \
+        "solo gets one consistent prompt, not the role prompts pasted together"
     assert solo.observe(SOLO)["commands"] == ["go to desk 1", "go to drawer 1"]
     assert solo.act(SOLO, {"action": "go to desk 1"})
     assert solo.observe(SOLO)["commands"] == ["take mug 1 from desk 1", "go to drawer 1"], \

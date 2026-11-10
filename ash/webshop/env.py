@@ -33,6 +33,15 @@ SHOPPER_PROMPT = (
     'Reply with JSON: {"action": "<one of the listed actions>"}.'
 )
 
+SOLO_PROMPT = (
+    "You work alone. You can read the shopping instruction, search the shop and "
+    "open product pages. Choose a product that matches the instruction's kind, "
+    "attributes, options and price ceiling, then buy it.\n"
+    "Actions you can take: search[keywords] to look something up, and "
+    "click[label] for one of the listed on-page labels.\n"
+    'Reply with JSON: {"action": "<one of the listed actions>"}.'
+)
+
 PROMPTS = {REQUESTER: REQUESTER_PROMPT, SHOPPER: SHOPPER_PROMPT}
 STOPWORDS = frozenset({
     "the", "and", "for", "with", "you", "are", "your", "this", "that",
@@ -111,8 +120,7 @@ class WebShopEnv:
         self.budget = rounds * self.local_epochs
         self.step_cap = self.budget * len(self.roles)
         offered = dict(PROMPTS)
-        self.prompts = offered if self.cfg.split else {
-            SOLO: "\n\n".join(offered[r] for r in ROLES)}
+        self.prompts = offered if self.cfg.split else {SOLO: SOLO_PROMPT}
         self.used = dict.fromkeys(self.roles, 0)
         self.engine = engine if engine is not None else WebShopEngine(self.cfg)
         self.rejected = 0
@@ -295,6 +303,8 @@ def demo():
 
     solo = WebShopEnv(WebShopConfig(split=False), rounds=2, local_epochs=4, engine=FakeEngine())
     assert solo.roles == (SOLO,) and solo.budget == 16, (solo.roles, solo.budget)
+    assert solo.prompts == {SOLO: SOLO_PROMPT} and "cannot" not in SOLO_PROMPT, \
+        "solo gets one consistent prompt, not the role prompts pasted together"
     view = solo.observe(SOLO)["observation"]
     assert "red mug" in view and "welcome" in view, "solo sees the instruction and the page"
     assert solo.act(SOLO, {"action": "search[red mug]"})

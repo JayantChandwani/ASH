@@ -65,6 +65,7 @@ experiment:
   max_consecutive_errors: 3
   bootstrap: 2000
   summarize_only: false
+  log_trajectory: true
 
 hydra:
   run:

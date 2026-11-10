@@ -58,7 +58,7 @@ class GraphTaskEnv(ABC):
         self.local_epochs = local_epochs if self.split else local_epochs * len(ROLES)
         self.budget = rounds * self.local_epochs
         offered = dict(self.prompts_for())
-        self.prompts = offered if self.split else {
+        self.prompts = {r: offered[r] for r in self.roles} if self.split else {
             SOLO: offered.get(SOLO) or "\n\n".join(offered[r] for r in ROLES if r in offered)}
         self.used = dict.fromkeys(self.roles, 0)
         self.rejected = 0

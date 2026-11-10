@@ -67,20 +67,25 @@ def make_sharing(cfg: Config, roles: Collection[str],
 
 
 def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
-                 retrieve_k: int = 8, kg_log: KGLog | None = None) -> dict:
+                 retrieve_k: int = 8, kg_log: KGLog | None = None,
+                 trajectory: list[dict] | None = None) -> dict:
     history: list[dict] = []
     for role in agents:
         sharing.record(role, 0, env.observe(role), None)
     for rd in range(env.rounds):
         received = dict.fromkeys(agents, 0)
-        for _ in range(env.local_epochs):
+        for epoch in range(env.local_epochs):
             for role, agent in agents.items():
                 observation = env.observe(role)
                 knowledge = sharing.recall(observation["terms"], retrieve_k)
                 received[role] += len(knowledge.encode())
                 action = agent.decide(observation, knowledge, env.action_schema(role))
-                if action is not None:
-                    env.act(role, action)
+                accepted = env.act(role, action) if action is not None else False
+                if trajectory is not None:
+                    trajectory.append({"round": rd, "epoch": epoch, "role": role,
+                                       "observation": observation, "knowledge": knowledge,
+                                       "action": action, "accepted": accepted,
+                                       "score": env.score()})
                 sharing.record(role, rd, env.observe(role), action)
         stats = sharing.sync()
         history.append({"round": rd, "score": env.score(), "used": dict(env.used),

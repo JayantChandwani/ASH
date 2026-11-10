@@ -29,6 +29,7 @@ class ExperimentConfig:
     max_consecutive_errors: int = 3
     bootstrap: int = 2000
     summarize_only: bool = False
+    log_trajectory: bool = True
 
 
 @dataclass

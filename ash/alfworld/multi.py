@@ -13,6 +13,7 @@ from ash.alfworld.env import (
     ROLES,
     SCOUT,
     SOLO,
+    SOLO_PROMPT,
     STOPWORDS,
     AlfWorldConfig,
     commands_for,
@@ -108,8 +109,7 @@ class MultiAgentAlfWorld:
         self.budget = rounds * self.local_epochs
         self.step_cap = self.budget * len(self.roles)
         offered = dict(PROMPTS)
-        self.prompts = offered if self.cfg.split else {
-            SOLO: "\n\n".join(offered[r] for r in ROLES)}
+        self.prompts = offered if self.cfg.split else {SOLO: SOLO_PROMPT}
         self.used = dict.fromkeys(self.roles, 0)
         self.positions: dict[str, str | None] = dict.fromkeys(self.roles)
         self.rejected = 0
@@ -320,6 +320,8 @@ def demo():
     engine = FakeEngine()
     env = MultiAgentAlfWorld(AlfWorldConfig(), rounds=2, local_epochs=2, engine=engine)
     assert env.roles == (SCOUT, "executor"), env.roles
+    solo = MultiAgentAlfWorld(AlfWorldConfig(split=False), engine=FakeEngine())
+    assert solo.prompts == {SOLO: SOLO_PROMPT} and "cannot" not in SOLO_PROMPT
     assert env.budget == 4, env.budget
     assert env.positions[SCOUT] == env.positions["executor"] == "desk 1"
     assert env.task == "put a mug in desk", env.task

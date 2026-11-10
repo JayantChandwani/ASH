@@ -4,7 +4,7 @@ import itertools
 
 import networkx as nx
 
-from ash.agentsnet.env import COMMITTER, SCOUT, EnvConfig, GraphTaskEnv
+from ash.agentsnet.env import COMMITTER, SCOUT, SOLO, EnvConfig, GraphTaskEnv
 
 YES, NO = "Yes", "No"
 
@@ -30,7 +30,19 @@ COMMITTER_PROMPT = (
     'Reply with JSON: {"set": "<node name>", "to": "Yes" or "No"}.'
 )
 
-PROMPTS = {SCOUT: SCOUT_PROMPT, COMMITTER: COMMITTER_PROMPT}
+SOLO_PROMPT = (
+    "You work alone. You decide whether each node is a coordinator: \"Yes\" or "
+    "\"No\". You can inspect a node, which reveals its neighbours, and you can "
+    "set any node's answer. You see every answer so far and the current score.\n"
+    "The rule: every edge must have at least one coordinator endpoint, and "
+    "every coordinator must have at least one neighbour that is not a "
+    "coordinator. Remember the edges you have found instead of inspecting the "
+    "same node again.\n"
+    'Reply with JSON: either {"inspect": "<node name>"} or '
+    '{"set": "<node name>", "to": "Yes" or "No"}.'
+)
+
+PROMPTS = {SCOUT: SCOUT_PROMPT, COMMITTER: COMMITTER_PROMPT, SOLO: SOLO_PROMPT}
 
 
 def get_score(graph: nx.Graph, answers: list) -> float:
@@ -93,6 +105,9 @@ def demo():
     nx.set_node_attributes(graph, {n: f"n{n}" for n in graph.nodes}, "name")
     env = VertexCoverEnv(EnvConfig(), rounds=2, local_epochs=3, graph=graph)
     assert env.budget == 6 and env.score() == 0.0
+    solo = VertexCoverEnv(EnvConfig(split=False), rounds=2, local_epochs=3, graph=graph)
+    assert solo.prompts == {SOLO: SOLO_PROMPT} and "cannot" not in SOLO_PROMPT, \
+        "solo gets one consistent prompt, not the role prompts pasted together"
 
     scout_view, committer_view = env.observe(SCOUT), env.observe(COMMITTER)
     assert "score" in scout_view and "answers" not in scout_view
