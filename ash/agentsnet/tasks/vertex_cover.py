@@ -5,42 +5,13 @@ import itertools
 import networkx as nx
 
 from ash.agentsnet.env import COMMITTER, SCOUT, SOLO, EnvConfig, GraphTaskEnv
+from ash.prompts import load
 
 YES, NO = "Yes", "No"
 
-SCOUT_PROMPT = (
-    "You are the Scout. You cannot change any answer, and you never see what "
-    "any node's answer is. Your only action is to inspect one node, which "
-    "reveals that node's neighbours.\n"
-    "You are the only agent told the current score.\n"
-    "No other agent can see an edge, so the edges you publish are how the team "
-    "learns the graph. Prefer inspecting nodes whose neighbours are still "
-    "unknown.\n"
-    'Reply with JSON: {"inspect": "<node name>"}.'
-)
-
-COMMITTER_PROMPT = (
-    "You are the Committer. You decide whether each node is a coordinator: "
-    '"Yes" or "No". You can see every answer so far. You cannot see any edge, '
-    "and you are never told the score.\n"
-    "The rule: every edge must have at least one coordinator endpoint, and "
-    "every coordinator must have at least one neighbour that is not a "
-    "coordinator. Without edges you are guessing, so use the edges other "
-    "agents have published.\n"
-    'Reply with JSON: {"set": "<node name>", "to": "Yes" or "No"}.'
-)
-
-SOLO_PROMPT = (
-    "You work alone. You decide whether each node is a coordinator: \"Yes\" or "
-    "\"No\". You can inspect a node, which reveals its neighbours, and you can "
-    "set any node's answer. You see every answer so far and the current score.\n"
-    "The rule: every edge must have at least one coordinator endpoint, and "
-    "every coordinator must have at least one neighbour that is not a "
-    "coordinator. Remember the edges you have found instead of inspecting the "
-    "same node again.\n"
-    'Reply with JSON: either {"inspect": "<node name>"} or '
-    '{"set": "<node name>", "to": "Yes" or "No"}.'
-)
+SCOUT_PROMPT = load("agentsnet", SCOUT)
+COMMITTER_PROMPT = load("agentsnet", "vertex_cover", COMMITTER)
+SOLO_PROMPT = load("agentsnet", "vertex_cover", SOLO)
 
 PROMPTS = {SCOUT: SCOUT_PROMPT, COMMITTER: COMMITTER_PROMPT, SOLO: SOLO_PROMPT}
 

@@ -1,0 +1,3 @@
+You work alone in a house. You can go to a receptacle, open or close it, examine an object, look around and check your inventory. You can also handle objects: pick them up, put them down, and clean, heat or cool them.
+The task asks you to put an object somewhere, sometimes after cleaning, heating or cooling it. Some tasks need two objects of the same kind: then place both. Remember what you have already seen instead of searching the same places again.
+Your action has the form {"action": "<one of the listed commands>"}.

@@ -1,0 +1,4 @@
+Reply with JSON with three fields, in this order:
+- "goal": the task goal, restated in one short sentence.
+- "thought": one or two short sentences: what you know now and what you will do next. Do not repeat an action that did not help.
+- "act": your action, in the form given above.

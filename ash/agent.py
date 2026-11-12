@@ -2,29 +2,53 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from enum import StrEnum
 
 from ash.llm_providers import LiteLLMProvider
+from ash.prompts import load
+
+THOUGHT_CHARS = 400
+GOAL_CHARS = 200
+
+
+class Reasoning(StrEnum):
+    stateact = "stateact"
+    plain = "plain"
 
 
 @dataclass
 class AgentConfig:
     history_turns: int = 10
     solo_history_turns: int = 30
+    reasoning: Reasoning = Reasoning.stateact
+
+
+def stateact_schema(action_schema: dict) -> dict:
+    return {"type": "object",
+            "properties": {"goal": {"type": "string", "maxLength": GOAL_CHARS},
+                           "thought": {"type": "string", "maxLength": THOUGHT_CHARS},
+                           "act": action_schema},
+            "required": ["goal", "thought", "act"],
+            "additionalProperties": False}
 
 
 class Agent:
 
     def __init__(self, role: str, system_prompt: str, provider: LiteLLMProvider,
-                 history_turns: int = 0):
+                 history_turns: int = 0, reasoning: Reasoning = Reasoning.plain):
         self.role = role
-        self.system_prompt = system_prompt
+        self.reasoning = Reasoning(reasoning)
+        self.system_prompt = f"{system_prompt}\n\n{load('agent', self.reasoning.value)}"
         self.provider = provider
         self.history_turns = history_turns
         self.thread: list[dict] = []
         self.calls = 0
         self.fallbacks = 0
+        self.last_thought: str | None = None
 
     def decide(self, observation: dict, knowledge: str, schema: dict) -> dict | None:
+        stateact = self.reasoning is Reasoning.stateact
+        self.last_thought = None
         user = json.dumps(observation, indent=2)
         if knowledge:
             user += f"\n\nEdges and facts the team has published:\n{knowledge}"
@@ -32,19 +56,23 @@ class Agent:
         turn = {"role": "user", "content": user}
         raw = self.provider.chat(
             [{"role": "system", "content": self.system_prompt}, *self.thread, turn],
-            schema=schema)
+            schema=stateact_schema(schema) if stateact else schema)
         if self.history_turns != 0:
             self.thread += [turn, {"role": "assistant", "content": raw}]
         if self.history_turns > 0:
             self.thread = self.thread[-2 * self.history_turns:]
         try:
-            action = json.loads(raw)
+            reply = json.loads(raw)
         except ValueError:
-            action = None
-        if not isinstance(action, dict):
+            reply = None
+        if stateact and isinstance(reply, dict):
+            thought = reply.get("thought")
+            self.last_thought = thought if isinstance(thought, str) else None
+            reply = reply.get("act")
+        if not isinstance(reply, dict):
             self.fallbacks += 1
             return None
-        return action
+        return reply
 
 
 def demo():
@@ -55,9 +83,11 @@ def demo():
             super().__init__("scripted")
             self.reply = reply
             self.seen: list = []
+            self.schemas: list = []
 
         def chat(self, messages, temperature=None, schema=None):
             self.seen.append(messages)
+            self.schemas.append(schema)
             return self.reply if isinstance(self.reply, str) else json.dumps(self.reply)
 
     model = Scripted({"inspect": "n0"})
@@ -66,8 +96,28 @@ def demo():
                         {"type": "object"}) == {"inspect": "n0"}
     assert agent.calls == 1 and agent.fallbacks == 0
     sent = model.seen[0]
-    assert sent[0] == {"role": "system", "content": "you are the scout"}
+    assert sent[0]["role"] == "system" and sent[0]["content"].startswith("you are the scout\n\n")
+    assert sent[0]["content"].endswith(load("agent", "plain"))
     assert "published edges" in sent[1]["content"]
+    assert model.schemas[0] == {"type": "object"}, "plain passes the action schema through"
+
+    action_schema = {"type": "object", "properties": {"inspect": {"type": "string"}}}
+    thinker = Scripted({"goal": "cover the graph", "thought": "n0 unexplored",
+                        "act": {"inspect": "n0"}})
+    stateact = Agent("scout", "you are the scout", thinker, history_turns=2,
+                     reasoning=Reasoning.stateact)
+    assert stateact.decide({"agent": "scout"}, "", action_schema) == {"inspect": "n0"}, \
+        "stateact returns only the action, so the environment never sees goal or thought"
+    assert stateact.last_thought == "n0 unexplored"
+    wrapped = thinker.schemas[0]
+    assert wrapped["required"] == ["goal", "thought", "act"] and wrapped["properties"]["act"] == action_schema
+    assert wrapped["properties"]["thought"]["maxLength"] == THOUGHT_CHARS
+    assert thinker.seen[0][0]["content"].endswith(load("agent", "stateact"))
+    stateact.decide({"agent": "scout"}, "", action_schema)
+    assert '"thought"' in thinker.seen[1][2]["content"], "the agent's past thoughts stay in its history"
+    for bad in ({"goal": "g", "thought": "t"}, {"goal": "g", "thought": "t", "act": "inspect n0"}):
+        broken = Agent("scout", "p", Scripted(bad), reasoning=Reasoning.stateact)
+        assert broken.decide({}, "", action_schema) is None and broken.fallbacks == 1
 
     quiet = Scripted({"inspect": "n1"})
     Agent("scout", "p", quiet).decide({"agent": "scout"}, "", {"type": "object"})
@@ -102,7 +152,8 @@ def demo():
         full.decide({"step": step}, "", {"type": "object"})
     assert [len(m) for m in everything.seen] == [2, 4, 6, 8, 10], "a negative window keeps every turn"
 
-    print("agent demo ok: prompt, knowledge, schema, fallbacks, history window, full history")
+    print("agent demo ok: prompt, knowledge, schema, fallbacks, history window, full history, "
+          "stateact goal/thought/act with the action handed on alone")
 
 
 if __name__ == "__main__":

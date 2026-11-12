@@ -117,6 +117,10 @@ class Recorder:
     def fallbacks(self) -> int:
         return self.agent.fallbacks
 
+    @property
+    def last_thought(self) -> str | None:
+        return getattr(self.agent, "last_thought", None)
+
     def decide(self, observation: dict, knowledge: str, schema: dict) -> dict | None:
         self.knowledge_chars.append(len(knowledge))
         action = self.agent.decide(observation, knowledge, schema)
@@ -200,7 +204,7 @@ def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None,
     sets, repeated_sets = (wasted(committer.actions, "set")
                            if graph_task and committer else (0, 0))
     chars = [c for a in agents.values() for c in a.knowledge_chars]
-    steps = len(env.roles) * (1 + env.rounds * env.local_epochs)
+    decisions = sum(len(a.actions) for a in agents.values())
     record = {
         "goal": goal_of(env),
         "score": result["score"], "perfect": result["score"] >= PERFECT,
@@ -214,8 +218,8 @@ def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None,
         "distinct_inspected": inspections - repeated_inspections,
         "sets": sets, "repeated_sets": repeated_sets,
         "fallbacks": result["fallbacks"], "rejected": result["rejected"],
-        "agent_calls": sum(len(a.actions) for a in agents.values()),
-        "extractor_calls": steps if (arm.sharing is SharingMode.global_alignment
+        "agent_calls": decisions,
+        "extractor_calls": len(env.roles) + decisions if (arm.sharing is SharingMode.global_alignment
                                      and arm.extractor is ExtractorMode.llm) else 0,
         "seconds": round(time.monotonic() - start, 1),
     }

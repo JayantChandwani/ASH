@@ -25,8 +25,9 @@ class Decider(Protocol):
 def build_agents(env: Env, llm_cfg: LLMConfig,
                  agent_cfg: AgentConfig | None = None) -> dict[str, Agent]:
     provider = make_provider(llm_cfg)
-    turns = (agent_cfg or AgentConfig()).history_turns
-    return {role: Agent(role, env.prompts[role], provider, turns) for role in env.roles}
+    cfg = agent_cfg or AgentConfig()
+    return {role: Agent(role, env.prompts[role], provider, cfg.history_turns, cfg.reasoning)
+            for role in env.roles}
 
 
 def schema_for(cfg: Config) -> tuple:
@@ -76,6 +77,8 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
         received = dict.fromkeys(agents, 0)
         for epoch in range(env.local_epochs):
             for role, agent in agents.items():
+                if getattr(env, "done", False):
+                    break
                 observation = env.observe(role)
                 knowledge = sharing.recall(role, observation["terms"], retrieve_k)
                 received[role] += len(knowledge.encode())
@@ -84,6 +87,7 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
                 if trajectory is not None:
                     trajectory.append({"round": rd, "epoch": epoch, "role": role,
                                        "observation": observation, "knowledge": knowledge,
+                                       "thought": getattr(agent, "last_thought", None),
                                        "action": action, "accepted": accepted,
                                        "score": env.score()})
                 sharing.record(role, rd, env.observe(role), action)

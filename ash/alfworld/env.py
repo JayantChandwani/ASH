@@ -7,6 +7,8 @@ from typing import Any
 
 import yaml
 
+from ash.prompts import load
+
 SCOUT = "scout"
 EXECUTOR = "executor"
 SOLO = "solo"
@@ -16,38 +18,9 @@ SCOUT_PREFIXES = ("go to", "open", "close", "examine", "look", "inventory")
 EXECUTOR_PREFIXES = ("go to", "take", "move", "heat", "cool", "clean", "use")
 PREFIXES = {SCOUT: SCOUT_PREFIXES, EXECUTOR: EXECUTOR_PREFIXES}
 
-SCOUT_PROMPT = (
-    "You are the Scout. You move through a house and report what you find. You "
-    "can go to a receptacle, open or close it, examine an object, look around, "
-    "and check your inventory. You cannot pick anything up or change anything; "
-    "the other agent does that.\n"
-    "Facts the team has published are given to you. Prefer going somewhere "
-    "nobody has reported yet, and say plainly what you find. Some tasks need two "
-    "objects of the same kind, so keep looking until both have been found.\n"
-    'Reply with JSON: {"action": "<one of the listed commands>"}.'
-)
-
-EXECUTOR_PROMPT = (
-    "You are the Executor. You handle objects: pick them up, put them down, and "
-    "clean, heat or cool them. You can also go to a receptacle. You cannot open "
-    "containers.\n"
-    "The task asks you to put an object somewhere, sometimes after cleaning, "
-    "heating or cooling it. Some tasks need two objects of the same kind: then "
-    "place both. Use the facts the team has published to find where things are "
-    "instead of searching the house again.\n"
-    'Reply with JSON: {"action": "<one of the listed commands>"}.'
-)
-
-SOLO_PROMPT = (
-    "You work alone in a house. You can go to a receptacle, open or close it, "
-    "examine an object, look around and check your inventory. You can also "
-    "handle objects: pick them up, put them down, and clean, heat or cool them.\n"
-    "The task asks you to put an object somewhere, sometimes after cleaning, "
-    "heating or cooling it. Some tasks need two objects of the same kind: then "
-    "place both. Remember what you have already seen instead of searching the "
-    "same places again.\n"
-    'Reply with JSON: {"action": "<one of the listed commands>"}.'
-)
+SCOUT_PROMPT = load("alfworld", SCOUT)
+EXECUTOR_PROMPT = load("alfworld", EXECUTOR)
+SOLO_PROMPT = load("alfworld", SOLO)
 
 PROMPTS = {SCOUT: SCOUT_PROMPT, EXECUTOR: EXECUTOR_PROMPT}
 

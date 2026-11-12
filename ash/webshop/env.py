@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from ash.prompts import load
+
 REQUESTER = "requester"
 SHOPPER = "shopper"
 SOLO = "solo"
@@ -16,31 +18,9 @@ SEARCH = "search["
 CLICK = "click["
 PRODUCT_ID = re.compile(r"\(([A-Za-z0-9_]{4,})\)")
 
-REQUESTER_PROMPT = (
-    "You are the Requester. You can read the shopping instruction and nothing "
-    "else. You cannot search or open pages; the Shopper does that. Say what the "
-    "shopper needs to know about the instruction: the product kind, the required "
-    "attributes and options, and the price ceiling if one is given.\n"
-    f'Reply with JSON: {{"action": "{WAIT}"}}.'
-)
-
-SHOPPER_PROMPT = (
-    "You are the Shopper. You search a shop and open product pages. You cannot "
-    "see the instruction; you only know what the team has published. Use those "
-    "facts to choose a product that matches, then buy it.\n"
-    "Actions you can take: search[keywords] to look something up, and "
-    "click[label] for one of the listed on-page labels.\n"
-    'Reply with JSON: {"action": "<one of the listed actions>"}.'
-)
-
-SOLO_PROMPT = (
-    "You work alone. You can read the shopping instruction, search the shop and "
-    "open product pages. Choose a product that matches the instruction's kind, "
-    "attributes, options and price ceiling, then buy it.\n"
-    "Actions you can take: search[keywords] to look something up, and "
-    "click[label] for one of the listed on-page labels.\n"
-    'Reply with JSON: {"action": "<one of the listed actions>"}.'
-)
+REQUESTER_PROMPT = load("webshop", REQUESTER)
+SHOPPER_PROMPT = load("webshop", SHOPPER)
+SOLO_PROMPT = load("webshop", SOLO)
 
 PROMPTS = {REQUESTER: REQUESTER_PROMPT, SHOPPER: SHOPPER_PROMPT}
 STOPWORDS = frozenset({

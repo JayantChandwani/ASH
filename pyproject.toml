@@ -24,3 +24,6 @@ dev = ["pytest==9.1.1"]
 
 [tool.setuptools.packages.find]
 where = ["."]
+
+[tool.setuptools.package-data]
+ash = ["prompts/**/*.txt", "global_alignment/schemas/*.yaml"]

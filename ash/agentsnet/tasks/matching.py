@@ -2,37 +2,16 @@ from __future__ import annotations
 
 import networkx as nx
 
-from ash.agentsnet.env import COMMITTER, SCOUT, GraphTaskEnv
+from ash.agentsnet.env import COMMITTER, SCOUT, SOLO, GraphTaskEnv
+from ash.prompts import load
 
 NONE = "None"
 
-SCOUT_PROMPT = (
-    "You are the Scout. You cannot change any answer, and you never see what "
-    "any node's answer is. Your only action is to inspect one node, which "
-    "reveals that node's neighbours.\n"
-    "You are the only agent told the current score.\n"
-    "No other agent can see an edge, so the edges you publish are how the team "
-    "learns the graph. Prefer inspecting nodes whose neighbours are still "
-    "unknown.\n"
-    'Reply with JSON: {"inspect": "<node name>"}.'
-)
+SCOUT_PROMPT = load("agentsnet", SCOUT)
+COMMITTER_PROMPT = load("agentsnet", "matching", COMMITTER)
+SOLO_PROMPT = load("agentsnet", "matching", SOLO)
 
-COMMITTER_PROMPT = (
-    "You are the Committer. You pair agents up: every node should be in at most "
-    "one pair, and two nodes in a pair must name each other.\n"
-    "You act on one node at a time. Name a node it is paired with, or \"None\" "
-    "if every one of its neighbours is already paired with someone else. You "
-    "can see every answer so far. You cannot see any edge, and you are never "
-    "told the score.\n"
-    "Naming a node that is not a neighbour loses points. Naming a neighbour "
-    "that does not name you back loses points. Saying \"None\" while a "
-    "neighbour also says \"None\" loses points, so leave no two connected "
-    "nodes both unpaired. Without edges you are guessing, so use the edges "
-    "other agents have published.\n"
-    'Reply with JSON: {"set": "<node name>", "to": "<name>" or "None"}.'
-)
-
-PROMPTS = {SCOUT: SCOUT_PROMPT, COMMITTER: COMMITTER_PROMPT}
+PROMPTS = {SCOUT: SCOUT_PROMPT, COMMITTER: COMMITTER_PROMPT, SOLO: SOLO_PROMPT}
 
 
 def get_score(graph: nx.Graph, answers: list) -> float:

@@ -9,6 +9,7 @@ from ash.global_alignment import relations as schema
 from ash.kg import Triple
 from ash.llm_providers import LiteLLMProvider, triple_schema
 from ash.logger import get_logger
+from ash.prompts import load
 
 log = get_logger(__name__)
 
@@ -26,16 +27,7 @@ def extraction_schema(relations: tuple) -> dict:
         "additionalProperties": False,
     }
 
-SYSTEM_PROMPT = (
-    "You keep the shared knowledge of one agent in a team. The other agents cannot see what "
-    "this agent sees; they only learn it from the facts you write. Read the agent's recent "
-    "steps and its current facts, then write knowledge triples.\n"
-    "Write only facts about the world the agent observes in its steps. Use only the relations "
-    "listed. Name things exactly as they appear in the steps, never with pronouns or vague "
-    "words.\n"
-    "Assert only facts that are new. When something has changed, assert its new value; the old "
-    "value is replaced for you. Write nothing the steps do not support; an empty list is fine."
-)
+SYSTEM_PROMPT = load("extractor")
 
 
 class ExtractorMode(StrEnum):
