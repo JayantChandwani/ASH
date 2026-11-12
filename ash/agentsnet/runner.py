@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Collection, Mapping
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 from ash.agent import Agent, AgentConfig
 from ash.agentsnet.registry import make_env
@@ -39,13 +39,20 @@ def schema_for(cfg: Config) -> tuple:
 
 def make_extractor(cfg: Config, contexts: Mapping[str, str]) -> Extractor:
     relations = schema_for(cfg)
+    options: dict[str, Any] = {
+        "window": cfg.extractor.window,
+        "relations": relations,
+        "layout": cfg.extractor.layout,
+        "show_own_facts": cfg.extractor.show_own_facts,
+        "guidelines": cfg.extractor.guidelines,
+        "grounding": cfg.extractor.grounding,
+        "ignore_keys": cfg.extractor.ignore_keys,
+    }
     if ExtractorMode(cfg.extractor.mode) is ExtractorMode.rules:
         from ash.envs import reader_for
 
-        return Extractor(read=reader_for(cfg), window=cfg.extractor.window,
-                         relations=relations)
-    return Extractor(llm=make_provider(cfg.extractor_llm), window=cfg.extractor.window,
-                     contexts=contexts, relations=relations)
+        return Extractor(read=reader_for(cfg), **options)
+    return Extractor(llm=make_provider(cfg.extractor_llm), contexts=contexts, **options)
 
 
 def make_sharing(cfg: Config, roles: Collection[str],

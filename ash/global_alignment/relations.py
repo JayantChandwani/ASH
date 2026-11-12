@@ -15,6 +15,9 @@ class Relation:
     single_valued: bool = False
     symmetric: bool = False
     shared_slot: str | None = None
+    guideline: str = ""
+    values: tuple[str, ...] = ()
+    observed_by: tuple[str, ...] = ()
 
 
 def load(name: str) -> tuple[Relation, ...]:
@@ -23,6 +26,9 @@ def load(name: str) -> tuple[Relation, ...]:
         raise FileNotFoundError(f"no relation schema {name!r} at {path}")
     data = yaml.safe_load(path.read_text()) or {}
     return tuple(Relation(name=entry["name"], description=entry["description"],
+                          guideline=entry.get("guideline", ""),
+                          values=tuple(entry.get("values", ())),
+                          observed_by=tuple(entry.get("observed_by", ())),
                           **entry.get("properties", {}))
                  for entry in data.get("relations", ()))
 
@@ -32,7 +38,14 @@ def by_name(relations: tuple[Relation, ...]) -> dict[str, Relation]:
 
 
 def plain(relations: tuple[Relation, ...]) -> tuple[Relation, ...]:
-    return tuple(Relation(name=r.name, description=r.description) for r in relations)
+    return tuple(Relation(name=r.name, description=r.description,
+                          guideline=r.guideline, values=r.values,
+                          observed_by=r.observed_by)
+                 for r in relations)
+
+
+def visible(relations: tuple[Relation, ...], role: str) -> tuple[Relation, ...]:
+    return tuple(r for r in relations if not r.observed_by or role in r.observed_by)
 
 
 def conflict_group(relations: tuple[Relation, ...], name: str) -> set[str]:
@@ -44,7 +57,7 @@ def conflict_group(relations: tuple[Relation, ...], name: str) -> set[str]:
     return group
 
 
-def describe(relations: tuple[Relation, ...]) -> str:
+def describe(relations: tuple[Relation, ...], guidelines: bool = False) -> str:
     lines = []
     for r in relations:
         tags = [p for p in ("single_valued", "symmetric") if getattr(r, p)]
@@ -52,6 +65,8 @@ def describe(relations: tuple[Relation, ...]) -> str:
             tags.append(f"shares a slot with {r.shared_slot}")
         suffix = "".join(f" [{t}]" for t in tags)
         lines.append(f"- {r.name}: {r.description}{suffix}")
+        if guidelines and r.guideline:
+            lines.append(f"  {r.guideline}")
     return "\n".join(lines)
 
 
@@ -94,6 +109,15 @@ def demo():
     assert not any(r.single_valued or r.shared_slot
                    for r in plain(load("alfworld"))), "shared slots are off too"
     assert "[" not in describe(stripped), "plain relations carry no property tags"
+
+    guided = describe(load("alfworld"), guidelines=True)
+    assert guided.count("\n") > describe(load("alfworld")).count("\n"), \
+        "guidelines add a line under their relation"
+    assert "Counts:" in guided and "Does not count:" in guided, guided
+    assert by_name(load("alfworld"))["opened"].values == ("True", "False"), \
+        "a fixed literal is declared, not read off the observation"
+    assert plain(load("alfworld"))[3].guideline, "plain() keeps the guideline"
+    assert not plain(load("alfworld"))[3].single_valued, "plain() still strips properties"
 
     print("relations demo ok: schemas load per dataset, slots group relations, "
           "the prompt form is compact text, conflict groups follow the properties, "

@@ -5,21 +5,47 @@ relations:
     properties:
       single_valued: true
     source: webshop
+    observed_by: [shopper, solo]
+    guideline: >-
+      The subject product costs the object, in dollars.
+      Counts: "Price: $44.99" gives (cgb_1, PRICE, 44.99).
+      Does not count: the instruction's budget is BUDGET, never PRICE.
   - name: RATING
     description: subject has average rating object
     properties:
       single_valued: true
     source: webshop
+    observed_by: [shopper, solo]
+    guideline: >-
+      The subject product's average rating.
+      Counts: "Rating: N.A." gives (cgb_1, RATING, N.A.).
+      Does not count: a page with no rating line gives nothing.
   - name: FEATURE
     description: subject lists object among its features
     properties: {}
     source: webshop
+    observed_by: [shopper, solo]
+    guideline: >-
+      One feature bullet from the subject product's feature list.
+      Counts: "Includes: 1 15oz mug" gives
+      (cgb_1, FEATURE, Includes: 1 15oz mug).
+      Does not count: navigation text such as "Back to Search".
   - name: WANTS
     description: subject task asks for object
     properties: {}
     source: webshop
+    observed_by: [requester, solo]
+    guideline: >-
+      A requirement the instruction states; the subject is always task.
+      Counts: "Find me slim fit jumpsuits" gives (task, WANTS, jumpsuits).
+      Does not count: filler words such as "find" or "with".
   - name: BUDGET
     description: subject task must be satisfied under object dollars
     properties:
       single_valued: true
     source: webshop
+    observed_by: [requester, solo]
+    guideline: >-
+      The price ceiling the instruction states.
+      Counts: "under $40" gives (task, BUDGET, 40).
+      Does not count: a price printed on a product page.

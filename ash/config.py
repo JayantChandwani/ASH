@@ -33,6 +33,13 @@ class ExperimentConfig:
 
 
 @dataclass
+class BenchConfig:
+    traj_dirs: list[str] = field(default_factory=lambda: ["outputs/check/matching_echo_fix/traj"])
+    max_steps: int = 0
+    out: str = "outputs/bench"
+
+
+@dataclass
 class Config:
     debug: bool = False
     log_kg: bool = False
@@ -51,4 +58,5 @@ class Config:
     extractor_llm: LLMConfig = field(default_factory=LLMConfig)
     agent_llm: LLMConfig = field(default_factory=LLMConfig)
     agent: AgentConfig = field(default_factory=AgentConfig)
+    bench: BenchConfig = field(default_factory=BenchConfig)
     experiment: ExperimentConfig = field(default_factory=ExperimentConfig)

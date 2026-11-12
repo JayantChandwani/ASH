@@ -6,8 +6,21 @@ relations:
     properties:
       symmetric: true
     source: agentsnet
+    observed_by: [scout, solo]
+    guideline: >-
+      Two nodes are neighbours, read from an inspected field.
+      Counts: {"inspected": {"Tyler": ["Cheryl", "Sam"]}} gives
+      (Tyler, CONNECTED_TO, Cheryl).
+      Does not count: {"answers": {"Tyler": "Cheryl"}} is an answer, no edge.
+      The terms list is a bag of words, never a fact.
   - name: HAS_STATE
     description: subject currently has state object, written attribute=value
     properties:
       single_valued: true
     source: agentsnet
+    observed_by: [committer, solo]
+    guideline: >-
+      A node's current answer; the object is the answer value.
+      Counts: {"answers": {"Tyler": "Cheryl"}} gives (Tyler, HAS_STATE, Cheryl).
+      Does not count: {"inspected": {"Tyler": ["Cheryl"]}} gives no state.
+      An answer that is null is not a fact.

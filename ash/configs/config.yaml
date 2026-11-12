@@ -19,6 +19,11 @@ sharing:
 extractor:
   mode: llm
   window: 4
+  layout: newest
+  show_own_facts: false
+  guidelines: false
+  grounding: false
+  ignore_keys: [terms, score]
 
 alignment:
   attach_distance: 0.0
@@ -67,6 +72,11 @@ experiment:
   bootstrap: 2000
   summarize_only: false
   log_trajectory: true
+
+bench:
+  traj_dirs: [outputs/check/matching_echo_fix/traj]
+  max_steps: 0
+  out: outputs/bench
 
 hydra:
   run:

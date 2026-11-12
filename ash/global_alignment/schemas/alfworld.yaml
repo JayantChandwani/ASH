@@ -7,6 +7,12 @@ relations:
       single_valued: true
       shared_slot: location
     source: alfred.pddl
+    observed_by: [scout, executor, solo]
+    guideline: >-
+      An object lying on or inside a receptacle, read from a listing.
+      Counts: "On the desk 1, you see a mug 1" gives
+      (mug 1, inReceptacle, desk 1).
+      Does not count: "You are in the middle of a room" names no object.
   - name: inReceptacleObject
     description: >-
       subject is inside object, where object is itself inside a receptacle
@@ -14,39 +20,92 @@ relations:
       single_valued: true
       shared_slot: location
     source: alfred.pddl
+    observed_by: [scout, executor, solo]
+    guideline: >-
+      An object inside a container that is itself inside a receptacle.
+      Counts: "This is a normal fridge 1. In it, you see a mug 1" gives
+      (mug 1, inReceptacleObject, fridge 1).
+      Does not count: "The fridge 1 is closed." names no object.
   - name: holds
     description: subject is being carried by object, the agent holding it
     properties:
       single_valued: true
       shared_slot: location
     source: alfred.pddl
+    observed_by: [executor, solo]
+    guideline: >-
+      The object is the agent carrying the subject.
+      Counts: "You pick up the mug 1 from the desk 1" gives
+      (mug 1, holds, executor).
+      Does not count: "You move the mug 1 to the desk 1" is inReceptacle.
   - name: opened
     description: subject is open
     properties:
       single_valued: true
     source: alfred.pddl
+    observed_by: [scout, executor, solo]
+    values: ["True", "False"]
+    guideline: >-
+      Whether a receptacle is open.
+      Counts: "The drawer 1 is closed." gives (drawer 1, opened, False).
+      Does not count: "On the drawer 1, you see a key 1" says
+      nothing about open.
   - name: isHot
     description: subject has been heated
     properties:
       single_valued: true
     source: alfred.pddl
+    observed_by: [executor, solo]
+    values: ["True"]
+    guideline: >-
+      The subject has been heated.
+      Counts: "You heat the mug 1 using the microwave 1" gives
+      (mug 1, isHot, True).
+      Does not count: picking the mug up changes no attribute.
   - name: isCool
     description: subject has been cooled
     properties:
       single_valued: true
     source: alfred.pddl
+    observed_by: [executor, solo]
+    values: ["True"]
+    guideline: >-
+      The subject has been cooled.
+      Counts: "You cool the apple 1 using the fridge 1" gives
+      (apple 1, isCool, True).
+      Does not count: opening the fridge cools nothing.
   - name: isClean
     description: subject has been cleaned
     properties:
       single_valued: true
     source: alfred.pddl
+    observed_by: [executor, solo]
+    values: ["True"]
+    guideline: >-
+      The subject has been cleaned.
+      Counts: "You clean the mug 1 using the sinkbasin 1" gives
+      (mug 1, isClean, True).
+      Does not count: moving the mug to the sink cleans nothing.
   - name: isToggled
     description: subject has been switched on
     properties:
       single_valued: true
     source: alfred.pddl
+    observed_by: [executor, solo]
+    values: ["True"]
+    guideline: >-
+      The subject has been switched on.
+      Counts: "You turn on the desklamp 1" gives (desklamp 1, isToggled, True).
+      Does not count: turning something off gives no fact.
   - name: isSliced
     description: subject has been sliced
     properties:
       single_valued: true
     source: alfred.pddl
+    observed_by: [executor, solo]
+    values: ["True"]
+    guideline: >-
+      The subject has been sliced.
+      Counts: "You sliced the apple 1 with the knife 1" gives
+      (apple 1, isSliced, True).
+      Does not count: holding the knife slices nothing.
