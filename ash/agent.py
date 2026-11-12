@@ -9,7 +9,7 @@ from ash.llm_providers import LiteLLMProvider
 @dataclass
 class AgentConfig:
     history_turns: int = 10
-    solo_history_turns: int = -1
+    solo_history_turns: int = 30
 
 
 class Agent:

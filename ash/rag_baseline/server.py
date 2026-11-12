@@ -27,6 +27,7 @@ class RAGServer(FLServer):
     def __init__(self, cfg: RAGConfig | None = None, engine=None):
         self.cfg = cfg or RAGConfig()
         self.store = NoteStore()
+        self.sources: dict[str, set[str]] = {}
         self._seen: set[tuple[str, str]] = set()
         self._engine = engine
 
@@ -81,6 +82,7 @@ class RAGServer(FLServer):
 
     def _store(self, fresh: list[tuple[str, str]]) -> None:
         for source, text in fresh:
+            self.sources.setdefault(text, set()).add(source)
             self.store.add([Note(text, source)])
         log.debug("rag: indexed %d new documents, %d total", len(fresh), len(self.store))
 
@@ -93,15 +95,23 @@ class RAGServer(FLServer):
                         self.cfg.engine, len(texts), err)
             return False
 
-    def retrieve(self, terms: Collection[str], k: int = 8) -> list[str]:
+    def retrieve(self, terms: Collection[str], k: int = 8,
+                 exclude_source: str | None = None) -> list[str]:
         query = " ".join(terms)
         if not query or k <= 0 or not len(self.store):
             return []
-        result = self.engine().retrieve([query], num_to_retrieve=k)
+        result = self.engine().retrieve([query], num_to_retrieve=len(self.store))
         solutions = result[0] if isinstance(result, tuple) else result
         if not solutions:
             return []
-        return list(solutions[0].docs)
+        kept: list[str] = []
+        for text in solutions[0].docs:
+            if exclude_source is not None and self.sources.get(text, set()) <= {exclude_source}:
+                continue
+            kept.append(text)
+            if len(kept) >= k:
+                break
+        return kept
 
     def broadcast(self) -> dict:
         return {"notes": len(self.store)}

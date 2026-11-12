@@ -77,7 +77,7 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
         for epoch in range(env.local_epochs):
             for role, agent in agents.items():
                 observation = env.observe(role)
-                knowledge = sharing.recall(observation["terms"], retrieve_k)
+                knowledge = sharing.recall(role, observation["terms"], retrieve_k)
                 received[role] += len(knowledge.encode())
                 action = agent.decide(observation, knowledge, env.action_schema(role))
                 accepted = env.act(role, action) if action is not None else False

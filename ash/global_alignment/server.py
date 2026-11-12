@@ -114,7 +114,9 @@ class AlignmentServer(FLServer):
                 del self.slots[(subject, relation)]
 
     def _track_disputes(self) -> None:
-        open_now = {slot for slot, values in self.slots.items() if len(values) > 1}
+        open_now = {slot for slot, values in self.slots.items()
+                    if len(values) > 1
+                    and conflict_group(self.relations, self.relations[slot[1]].name)}
         for slot in open_now - self._dispute_opened.keys():
             self._dispute_opened[slot] = self.round
         closed = [slot for slot in self._dispute_opened if slot not in open_now]
@@ -133,7 +135,9 @@ class AlignmentServer(FLServer):
     def disputed(self) -> dict[tuple[str, str], list[str]]:
         labels = self._labels()
         return {(labels[s], self.relations[r].name): sorted(labels[o] for _, _, o in values)
-                for (s, r), values in self.slots.items() if len(values) > 1}
+                for (s, r), values in self.slots.items()
+                if len(values) > 1
+                and conflict_group(self.relations, self.relations[r].name)}
 
     def snapshot(self) -> dict:
         nodes = [{"id": str(i), "label": slot.label, "aliases": dict(slot.aliases),
@@ -268,9 +272,29 @@ def demo():
     exact_server.aggregate(exact_payloads)
     assert len(exact_server.concepts.slots) == 3, \
         "the same name from two agents is one concept: A, C and Yes"
+
+    neighbour_server = AlignmentServer()
+    neighbour_clients = {n: AlignmentClient(n, KGStore(), encode) for n in ("s1", "s2")}
+    neighbour_clients["s1"].record([t("Cheryl", "Ashley", "CONNECTED_TO"),
+                                    t("Cheryl", "Judy", "CONNECTED_TO"),
+                                    t("Cheryl", "Tyler", "CONNECTED_TO")], [])
+    neighbour_clients["s2"].record([t("Cheryl", "Zachary", "CONNECTED_TO")], [])
+    neighbour_server.aggregate([c.send() for c in neighbour_clients.values()])
+    listed = {o for s, r, o in neighbour_server.labeled_triples() if r == "CONNECTED_TO"}
+    assert listed == {"Ashley", "Judy", "Tyler", "Zachary"}, listed
+    assert neighbour_server.disputed() == {}, \
+        "a neighbour list is many values, not a conflict"
+    assert neighbour_server.round_stats["disputes"] == 0, neighbour_server.round_stats
+
+    neighbour_clients["s1"].record([t("Cheryl", "Yes")], [])
+    neighbour_clients["s2"].record([t("Cheryl", "No")], [])
+    neighbour_server.aggregate([c.send() for c in neighbour_clients.values()])
+    assert neighbour_server.disputed() == {("Cheryl", "HAS_STATE"): ["No", "Yes"]}, \
+        "two values for a single-valued relation are still a dispute"
     print("server demo ok: the server stamps the round, newest round wins, a client's newer value "
           "replaces its own, same-round dispute, both ways a dispute ends, nothing withdrawn, "
-          "symmetric facts stored once, and relations sharing a slot displace each other")
+          "symmetric facts stored once, relations sharing a slot displace each other, and "
+          "many-valued relations never look disputed")
 
 
 if __name__ == "__main__":

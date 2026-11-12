@@ -30,8 +30,8 @@ class RAGBaselineSharing:
                 "local": {role: len(store) for role, store in self.local.items()},
                 "upload": {role: payload_bytes(p) for role, p in payloads.items()}}
 
-    def recall(self, terms: Collection[str], k: int) -> str:
-        return "\n".join(self.server.retrieve(terms, k=k))
+    def recall(self, role: str, terms: Collection[str], k: int) -> str:
+        return "\n".join(self.server.retrieve(terms, k=k, exclude_source=role))
 
     def stores(self) -> dict[str, Snapshottable]:
         return {"global": self.server, **self.local}
@@ -54,7 +54,7 @@ def demo():
             return [SimpleNamespace(docs=hits, doc_scores=[1.0] * len(hits))]
 
     sharing = RAGBaselineSharing(["scout", "committer"], engine=FakeEngine())
-    assert sharing.recall(["n0"], 4) == "", "nothing indexed yet"
+    assert sharing.recall("committer", ["n0"], 4) == "", "nothing indexed yet"
 
     view = {"agent": "scout", "inspected": {"n0": ["n1"]}}
     sharing.record("scout", 0, view, None)
@@ -66,8 +66,18 @@ def demo():
     assert stats["shared"] == 2 and stats["local"] == {"scout": 1, "committer": 1}, stats
     assert all(size > 0 for size in stats["upload"].values()), stats
 
-    assert "n1" in sharing.recall(["n0"], 4)
-    assert sharing.sync()["shared"] == 2, "a second sync indexes nothing new"
+    assert "n1" in sharing.recall("committer", ["n0"], 4)
+    assert sharing.recall("scout", ["n0"], 4) == "", "no echo: the scout's own upload"
+    assert sharing.recall("scout", ["n2"], 4) != "", "the other agent's upload still arrives"
+    assert sharing.recall("committer", ["n2"], 4) == "", "no echo: the committer's own upload"
+
+    for i in range(6):
+        sharing.record("committer", 0, {"agent": "committer", "answers": {f"m{i}": "Yes"}}, None)
+    sharing.sync()
+    many = sharing.recall("scout", ["committer"], 3).splitlines()
+    assert len(many) == 3, many
+
+    assert sharing.sync()["shared"] > 2, "a second sync indexes nothing new"
     assert set(sharing.stores()) == {"global", "scout", "committer"}
     print("rag baseline demo ok: observations go up as text, indexed once, clients query the server")
 

@@ -15,9 +15,11 @@ class BM25Retriever(Retriever[Note]):
         self.k1 = k1
         self.b = b
 
-    def retrieve(self, terms: Collection[str], k: int = 8) -> list[Note]:
+    def retrieve(self, terms: Collection[str], k: int = 8,
+                 exclude_source: str | None = None) -> list[Note]:
         wanted = tokens(" ".join(terms))
-        notes = self.store.items
+        notes = [n for n in self.store.items if n.source != exclude_source] \
+            if exclude_source is not None else self.store.items
         if not wanted or k <= 0 or not notes:
             return []
         counts = [Counter(words(n.text)) for n in notes]

@@ -40,7 +40,7 @@ class Sharing(Protocol):
 
     def sync(self) -> dict: ...
 
-    def recall(self, terms: Collection[str], k: int) -> str: ...
+    def recall(self, role: str, terms: Collection[str], k: int) -> str: ...
 
     def stores(self) -> dict[str, Snapshottable]: ...
 
@@ -54,7 +54,7 @@ class NoSharing:
     def sync(self) -> dict:
         return {"shared": 0, "upload": {}}
 
-    def recall(self, terms: Collection[str], k: int) -> str:
+    def recall(self, role: str, terms: Collection[str], k: int) -> str:
         return ""
 
     def stores(self) -> dict[str, Snapshottable]:

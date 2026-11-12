@@ -43,19 +43,19 @@ extractor_llm:
   model: openai/Qwen/Qwen2.5-7B-Instruct
   api_base: http://localhost:8100/v1
   timeout: 120
-  temperature: 0.2
-  num_ctx: 8192
+  temperature: 0.0
+  num_ctx: 32768
 
 agent_llm:
   model: openai/Qwen/Qwen2.5-7B-Instruct
   api_base: http://localhost:8100/v1
   timeout: 120
-  temperature: 0.6
-  num_ctx: 8192
+  temperature: 0.0
+  num_ctx: 32768
 
 agent:
   history_turns: 10
-  solo_history_turns: -1
+  solo_history_turns: 30
 
 experiment:
   arms: [rag_baseline, "global_alignment:llm", solo]
