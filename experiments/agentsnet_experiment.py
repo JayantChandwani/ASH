@@ -121,6 +121,10 @@ class Recorder:
     def last_thought(self) -> str | None:
         return getattr(self.agent, "last_thought", None)
 
+    @property
+    def trimmed(self) -> int:
+        return getattr(self.agent, "trimmed", 0)
+
     def decide(self, observation: dict, knowledge: str, schema: dict) -> dict | None:
         self.knowledge_chars.append(len(knowledge))
         action = self.agent.decide(observation, knowledge, schema)
@@ -218,6 +222,7 @@ def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None,
         "distinct_inspected": inspections - repeated_inspections,
         "sets": sets, "repeated_sets": repeated_sets,
         "fallbacks": result["fallbacks"], "rejected": result["rejected"],
+        "trimmed_turns": sum(a.trimmed for a in agents.values()),
         "agent_calls": decisions,
         "extractor_calls": len(env.roles) + decisions if (arm.sharing is SharingMode.global_alignment
                                      and arm.extractor is ExtractorMode.llm) else 0,

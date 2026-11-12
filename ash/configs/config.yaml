@@ -52,6 +52,7 @@ extractor_llm:
   timeout: 120
   temperature: 0.0
   num_ctx: 32768
+  max_reply_tokens: 2048
 
 agent_llm:
   model: openai/Qwen/Qwen2.5-7B-Instruct
@@ -59,6 +60,7 @@ agent_llm:
   timeout: 120
   temperature: 0.0
   num_ctx: 32768
+  max_reply_tokens: 1024
 
 agent:
   history_turns: 10

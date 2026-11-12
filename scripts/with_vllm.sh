@@ -4,6 +4,7 @@ set -euo pipefail
 if [ "$#" -eq 0 ]; then
     echo "usage: $(basename "$0") <command...>" >&2
     echo "  starts vLLM, runs the command, then stops vLLM so the GPU is free again" >&2
+    echo "  MAX_LEN is passed to the run as ASH_CONTEXT_TOKENS"
     echo "  env: MODEL PORT GPU MAX_LEN GPU_UTIL WAIT_SECS LOG VLLM_BIN PYTHON CONDA_ENV" >&2
     exit 2
 fi
@@ -14,6 +15,7 @@ MODEL="${MODEL:-Qwen/Qwen2.5-7B-Instruct}"
 PORT="${PORT:-8100}"
 GPU="${GPU:-0}"
 MAX_LEN="${MAX_LEN:-32768}"
+export ASH_CONTEXT_TOKENS="${MAX_LEN}"
 GPU_UTIL="${GPU_UTIL:-0.85}"
 WAIT_SECS="${WAIT_SECS:-900}"
 LOG="${LOG:-vllm_${PORT}.log}"

@@ -27,14 +27,17 @@ class LLMConfig:
     timeout: int = 120
     temperature: float = 0.2
     num_ctx: int = 8192
+    max_reply_tokens: int = 1024
 
 
 class LiteLLMProvider:
 
     def __init__(self, model: str, api_base: str | None = None,
                  api_key_env: str | None = None, timeout: int = 120,
-                 temperature: float = 0.2, num_ctx: int = 8192):
+                 temperature: float = 0.2, num_ctx: int = 8192,
+                 max_reply_tokens: int = 1024):
         self.model = model
+        self.max_reply_tokens = max_reply_tokens
         self.api_base = api_base
         self.timeout = timeout
         self.temperature = temperature
@@ -48,6 +51,9 @@ class LiteLLMProvider:
         else:
             self.api_key = LOCAL_API_KEY
 
+    def prompt_budget(self) -> int:
+        return int(0.95 * (self.num_ctx - self.max_reply_tokens))
+
     def prompt_tokens(self, messages: list[dict]) -> int:
         try:
             return int(litellm.token_counter(model=self.model, messages=messages))
@@ -56,7 +62,8 @@ class LiteLLMProvider:
 
     def chat(self, messages: list[dict], temperature: float | None = None,
              schema: dict | None = None) -> str:
-        kwargs: dict = {"temperature": self.temperature if temperature is None else temperature}
+        kwargs: dict = {"temperature": self.temperature if temperature is None else temperature,
+                        "max_tokens": self.max_reply_tokens}
         if self.model.startswith("ollama/"):
             kwargs["num_ctx"] = self.num_ctx
         if schema is not None:
@@ -65,9 +72,10 @@ class LiteLLMProvider:
                 "json_schema": {"name": "response", "schema": schema, "strict": True},
             }
         tokens = self.prompt_tokens(messages)
-        if tokens > 0.9 * self.num_ctx:
-            log.warning("prompt is %d tokens against a %d cap: the start of the prompt "
-                        "will be cut", tokens, self.num_ctx)
+        if tokens > self.prompt_budget():
+            log.warning("prompt is %d tokens against a %d-token budget (%d context, %d kept "
+                        "for the reply)", tokens, self.prompt_budget(), self.num_ctx,
+                        self.max_reply_tokens)
         log.debug("chat model=%s messages=%r", self.model, messages)
         start = time.monotonic()
         response = cast(ModelResponse, litellm.completion(
@@ -84,7 +92,8 @@ class LiteLLMProvider:
 def make_provider(cfg: LLMConfig) -> LiteLLMProvider:
     return LiteLLMProvider(cfg.model, api_base=cfg.api_base,
                            api_key_env=cfg.api_key_env, timeout=cfg.timeout,
-                           temperature=cfg.temperature, num_ctx=cfg.num_ctx)
+                           temperature=cfg.temperature, num_ctx=cfg.num_ctx,
+                           max_reply_tokens=cfg.max_reply_tokens)
 
 
 @dataclass

@@ -44,7 +44,17 @@ class Agent:
         self.thread: list[dict] = []
         self.calls = 0
         self.fallbacks = 0
+        self.trimmed = 0
         self.last_thought: str | None = None
+
+    def _fit(self, turn: dict) -> list[dict]:
+        system = {"role": "system", "content": self.system_prompt}
+        budget = getattr(self.provider, "prompt_budget", None)
+        while self.thread and budget is not None \
+                and self.provider.prompt_tokens([system, *self.thread, turn]) > budget():
+            self.thread = self.thread[2:]
+            self.trimmed += 1
+        return [system, *self.thread, turn]
 
     def decide(self, observation: dict, knowledge: str, schema: dict) -> dict | None:
         stateact = self.reasoning is Reasoning.stateact
@@ -54,9 +64,8 @@ class Agent:
             user += f"\n\nEdges and facts the team has published:\n{knowledge}"
         self.calls += 1
         turn = {"role": "user", "content": user}
-        raw = self.provider.chat(
-            [{"role": "system", "content": self.system_prompt}, *self.thread, turn],
-            schema=stateact_schema(schema) if stateact else schema)
+        raw = self.provider.chat(self._fit(turn),
+                                 schema=stateact_schema(schema) if stateact else schema)
         if self.history_turns != 0:
             self.thread += [turn, {"role": "assistant", "content": raw}]
         if self.history_turns > 0:
@@ -151,6 +160,21 @@ def demo():
     for step in range(5):
         full.decide({"step": step}, "", {"type": "object"})
     assert [len(m) for m in everything.seen] == [2, 4, 6, 8, 10], "a negative window keeps every turn"
+
+    class Tight(Scripted):
+        def prompt_budget(self):
+            return 200
+
+        def prompt_tokens(self, messages):
+            return sum(len(m["content"]) for m in messages) // 4
+
+    tight = Tight({"inspect": "n0"})
+    squeezed = Agent("solo", "p", tight, history_turns=-1)
+    for step in range(12):
+        squeezed.decide({"step": step, "pad": "x" * 120}, "", {"type": "object"})
+    assert all(tight.prompt_tokens(m) <= 200 for m in tight.seen), \
+        "the oldest turns are dropped until the prompt fits the budget"
+    assert squeezed.trimmed > 0 and '"step": 11' in tight.seen[-1][-1]["content"]
 
     print("agent demo ok: prompt, knowledge, schema, fallbacks, history window, full history, "
           "stateact goal/thought/act with the action handed on alone")
