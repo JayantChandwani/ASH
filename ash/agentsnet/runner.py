@@ -46,6 +46,8 @@ def make_extractor(cfg: Config, contexts: Mapping[str, str]) -> Extractor:
         "show_own_facts": cfg.extractor.show_own_facts,
         "guidelines": cfg.extractor.guidelines,
         "grounding": cfg.extractor.grounding,
+        "forms": cfg.extractor.forms,
+        "role_context": cfg.extractor.role_context,
         "ignore_keys": cfg.extractor.ignore_keys,
     }
     if ExtractorMode(cfg.extractor.mode) is ExtractorMode.rules:

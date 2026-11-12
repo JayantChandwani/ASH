@@ -174,6 +174,8 @@ def main(raw: DictConfig) -> None:
         "show_own_facts": cfg.extractor.show_own_facts,
         "guidelines": cfg.extractor.guidelines,
         "grounding": cfg.extractor.grounding,
+        "forms": cfg.extractor.forms,
+        "role_context": cfg.extractor.role_context,
         "ignore_keys": cfg.extractor.ignore_keys,
     }
 
@@ -210,7 +212,9 @@ def main(raw: DictConfig) -> None:
                            "layout": str(cfg.extractor.layout),
                            "show_own_facts": cfg.extractor.show_own_facts,
                            "guidelines": cfg.extractor.guidelines,
-                           "grounding": cfg.extractor.grounding}
+                           "grounding": cfg.extractor.grounding,
+                           "forms": cfg.extractor.forms,
+                           "role_context": cfg.extractor.role_context}
 
     out = Path(bench.out)
     out.mkdir(parents=True, exist_ok=True)

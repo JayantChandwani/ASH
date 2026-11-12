@@ -6,6 +6,7 @@ relations:
     properties:
       symmetric: true
     source: agentsnet
+    form: "(Tyler, CONNECTED_TO, Cheryl)"
     observed_by: [scout, solo]
     guideline: >-
       Two nodes are neighbours, read from an inspected field.
@@ -18,6 +19,7 @@ relations:
     properties:
       single_valued: true
     source: agentsnet
+    form: "(Tyler, HAS_STATE, Yes)"
     observed_by: [committer, solo]
     guideline: >-
       A node's current answer; the object is the answer value.

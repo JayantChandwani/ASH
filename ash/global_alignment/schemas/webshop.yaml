@@ -5,6 +5,7 @@ relations:
     properties:
       single_valued: true
     source: webshop
+    form: "(cgb_1, PRICE, 44.99)"
     observed_by: [shopper, solo]
     guideline: >-
       The subject product costs the object, in dollars.
@@ -15,6 +16,7 @@ relations:
     properties:
       single_valued: true
     source: webshop
+    form: "(cgb_1, RATING, 4.5)"
     observed_by: [shopper, solo]
     guideline: >-
       The subject product's average rating.
@@ -24,6 +26,7 @@ relations:
     description: subject lists object among its features
     properties: {}
     source: webshop
+    form: "(cgb_1, FEATURE, machine wash)"
     observed_by: [shopper, solo]
     guideline: >-
       One feature bullet from the subject product's feature list.
@@ -34,6 +37,7 @@ relations:
     description: subject task asks for object
     properties: {}
     source: webshop
+    form: "(task, WANTS, jumpsuits)"
     observed_by: [requester, solo]
     guideline: >-
       A requirement the instruction states; the subject is always task.
@@ -44,6 +48,7 @@ relations:
     properties:
       single_valued: true
     source: webshop
+    form: "(task, BUDGET, 40)"
     observed_by: [requester, solo]
     guideline: >-
       The price ceiling the instruction states.

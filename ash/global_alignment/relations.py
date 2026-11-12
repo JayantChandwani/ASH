@@ -18,6 +18,7 @@ class Relation:
     guideline: str = ""
     values: tuple[str, ...] = ()
     observed_by: tuple[str, ...] = ()
+    form: str = ""
 
 
 def load(name: str) -> tuple[Relation, ...]:
@@ -29,6 +30,7 @@ def load(name: str) -> tuple[Relation, ...]:
                           guideline=entry.get("guideline", ""),
                           values=tuple(entry.get("values", ())),
                           observed_by=tuple(entry.get("observed_by", ())),
+                          form=entry.get("form", ""),
                           **entry.get("properties", {}))
                  for entry in data.get("relations", ()))
 
@@ -40,7 +42,7 @@ def by_name(relations: tuple[Relation, ...]) -> dict[str, Relation]:
 def plain(relations: tuple[Relation, ...]) -> tuple[Relation, ...]:
     return tuple(Relation(name=r.name, description=r.description,
                           guideline=r.guideline, values=r.values,
-                          observed_by=r.observed_by)
+                          observed_by=r.observed_by, form=r.form)
                  for r in relations)
 
 
@@ -57,7 +59,8 @@ def conflict_group(relations: tuple[Relation, ...], name: str) -> set[str]:
     return group
 
 
-def describe(relations: tuple[Relation, ...], guidelines: bool = False) -> str:
+def describe(relations: tuple[Relation, ...], guidelines: bool = False,
+             forms: bool = False) -> str:
     lines = []
     for r in relations:
         tags = [p for p in ("single_valued", "symmetric") if getattr(r, p)]
@@ -65,6 +68,8 @@ def describe(relations: tuple[Relation, ...], guidelines: bool = False) -> str:
             tags.append(f"shares a slot with {r.shared_slot}")
         suffix = "".join(f" [{t}]" for t in tags)
         lines.append(f"- {r.name}: {r.description}{suffix}")
+        if forms and r.form:
+            lines.append(f"  Form: {r.form}")
         if guidelines and r.guideline:
             lines.append(f"  {r.guideline}")
     return "\n".join(lines)
@@ -118,6 +123,13 @@ def demo():
         "a fixed literal is declared, not read off the observation"
     assert plain(load("alfworld"))[3].guideline, "plain() keeps the guideline"
     assert not plain(load("alfworld"))[3].single_valued, "plain() still strips properties"
+
+    for env in ("agentsnet", "alfworld", "webshop"):
+        for r in load(env):
+            assert r.form.startswith("(") and f", {r.name}, " in r.form, (env, r.name, r.form)
+    assert "Form:" in describe(load("alfworld"), forms=True)
+    assert "Form:" not in describe(load("alfworld"))
+    assert plain(load("alfworld"))[0].form, "plain() keeps the form"
 
     print("relations demo ok: schemas load per dataset, slots group relations, "
           "the prompt form is compact text, conflict groups follow the properties, "

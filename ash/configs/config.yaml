@@ -22,7 +22,9 @@ extractor:
   layout: newest
   show_own_facts: false
   guidelines: false
-  grounding: false
+  grounding: true
+  forms: true
+  role_context: false
   ignore_keys: [terms, score]
 
 alignment:

@@ -48,6 +48,8 @@ class ExtractorConfig:
     show_own_facts: bool = True
     guidelines: bool = False
     grounding: bool = False
+    forms: bool = False
+    role_context: bool = True
     ignore_keys: list[str] = field(default_factory=lambda: ["terms", "score"])
 
 
@@ -83,7 +85,8 @@ class Extractor:
                  relations: tuple | None = None,
                  layout: str = ExtractorLayout.window,
                  show_own_facts: bool = True, guidelines: bool = False,
-                 grounding: bool = False,
+                 grounding: bool = False, forms: bool = False,
+                 role_context: bool = True,
                  ignore_keys: Iterable[str] = ("terms", "score")):
         if read is None and llm is None:
             raise ValueError("an extractor needs a reader or an llm")
@@ -95,6 +98,8 @@ class Extractor:
         self.show_own_facts = show_own_facts
         self.guidelines = guidelines
         self.grounding = grounding
+        self.forms = forms
+        self.role_context = role_context
         self.ignore_keys = tuple(ignore_keys)
         self.ungrounded = 0
         self.relations = tuple(relations) if relations else schema.RELATIONS
@@ -200,19 +205,28 @@ class Extractor:
         good = []
         for t in triples:
             if t.predicate in names and t.subject and t.object and t.subject != t.object:
-                good.append(t)
-            else:
-                self.dropped += 1
-                log.debug("dropped %r", t)
+                literal = self._literal(names[t.predicate], t.object)
+                if literal is not None:
+                    good.append(Triple(t.subject, t.predicate, literal))
+                    continue
+            self.dropped += 1
+            log.debug("dropped %r", t)
         return good
+
+    @staticmethod
+    def _literal(relation, value: str) -> str | None:
+        if not relation.values:
+            return value
+        return next((v for v in relation.values if v.lower() == value.lower()), None)
 
     def _prompt(self, agent: str, own: dict[FactKey, Triple]) -> str:
         units = self.units.get(agent, [])[-self.window:]
         steps = [{k: v for k, v in {"round": u.round, "before": u.state, "action": u.action,
                                     "after": u.observation}.items() if v is not None}
                  for u in units]
-        relations = schema.describe(self._relations_for(agent), guidelines=self.guidelines)
-        context = self.contexts.get(agent, "")
+        relations = schema.describe(self._relations_for(agent), guidelines=self.guidelines,
+                                    forms=self.forms)
+        context = self.contexts.get(agent, "") if self.role_context else ""
         head = f"The agent's role and task:\n{context}\n\n" if context else ""
         if self.layout is ExtractorLayout.newest:
             body = ("Earlier steps (context only, do not extract from them):\n"
@@ -391,6 +405,27 @@ def demo():
     assert {t.key() for t in kept.added} == {("n0", "HAS_STATE", "Yes")}, kept.added
     assert restricted.dropped == 1, "a relation the role cannot observe never becomes a fact"
 
+    cased = Extractor(llm=Scripted([{"asserted": [triple("drawer 1", "opened", "true"),
+                                                  triple("drawer 2", "opened", "ajar")]}]),
+                      relations=HOUSE)
+    kept = cased.observe("scout", 0, {"agent": "scout",
+                                      "observation": "The drawer 1 is open. The drawer 2 is ajar."})
+    assert {t.key() for t in kept.added} == {("drawer 1", "opened", "True")}, \
+        "a declared literal is matched whatever its case, and anything else is dropped"
+
+    tasked = Scripted([{"asserted": []}, {"asserted": []}])
+    for role_context in (True, False):
+        Extractor(llm=tasked, contexts={"scout": "ROLE PROMPT"}, role_context=role_context,
+                  layout=ExtractorLayout.newest).observe("scout", 0, {"agent": "scout"})
+    assert "ROLE PROMPT" in tasked.prompts[0] and "ROLE PROMPT" not in tasked.prompts[1], \
+        "role_context=False keeps the acting agent's task out of the extractor"
+
+    shaped = Scripted([{"asserted": []}, {"asserted": []}])
+    for forms in (False, True):
+        Extractor(llm=shaped, relations=HOUSE, forms=forms).observe(
+            "scout", 0, {"agent": "scout", "observation": ""})
+    assert "Form: (mug 1, inReceptacle, desk 1)" in shaped.prompts[1]
+    assert "Form:" not in shaped.prompts[0], "forms are shown only when switched on"
     print("extractor demo ok: rules diff, symmetric kept once, llm asserts with every relation, "
           "single-valued and shared-slot replacement, nothing withdrawn, bad replies change nothing")
 

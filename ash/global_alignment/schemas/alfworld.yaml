@@ -7,6 +7,7 @@ relations:
       single_valued: true
       shared_slot: location
     source: alfred.pddl
+    form: "(mug 1, inReceptacle, desk 1)"
     observed_by: [scout, executor, solo]
     guideline: >-
       An object lying on or inside a receptacle, read from a listing.
@@ -20,6 +21,7 @@ relations:
       single_valued: true
       shared_slot: location
     source: alfred.pddl
+    form: "(mug 1, inReceptacleObject, fridge 1)"
     observed_by: [scout, executor, solo]
     guideline: >-
       An object inside a container that is itself inside a receptacle.
@@ -32,6 +34,7 @@ relations:
       single_valued: true
       shared_slot: location
     source: alfred.pddl
+    form: "(mug 1, holds, executor)"
     observed_by: [executor, solo]
     guideline: >-
       The object is the agent carrying the subject.
@@ -43,6 +46,7 @@ relations:
     properties:
       single_valued: true
     source: alfred.pddl
+    form: "(drawer 1, opened, True)"
     observed_by: [scout, executor, solo]
     values: ["True", "False"]
     guideline: >-
@@ -55,6 +59,7 @@ relations:
     properties:
       single_valued: true
     source: alfred.pddl
+    form: "(mug 1, isHot, True)"
     observed_by: [executor, solo]
     values: ["True"]
     guideline: >-
@@ -67,6 +72,7 @@ relations:
     properties:
       single_valued: true
     source: alfred.pddl
+    form: "(apple 1, isCool, True)"
     observed_by: [executor, solo]
     values: ["True"]
     guideline: >-
@@ -79,6 +85,7 @@ relations:
     properties:
       single_valued: true
     source: alfred.pddl
+    form: "(mug 1, isClean, True)"
     observed_by: [executor, solo]
     values: ["True"]
     guideline: >-
@@ -91,6 +98,7 @@ relations:
     properties:
       single_valued: true
     source: alfred.pddl
+    form: "(desklamp 1, isToggled, True)"
     observed_by: [executor, solo]
     values: ["True"]
     guideline: >-
@@ -102,6 +110,7 @@ relations:
     properties:
       single_valued: true
     source: alfred.pddl
+    form: "(apple 1, isSliced, True)"
     observed_by: [executor, solo]
     values: ["True"]
     guideline: >-
