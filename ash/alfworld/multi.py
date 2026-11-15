@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import random
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,6 +20,9 @@ from ash.alfworld.env import (
     commands_for,
     task_line,
 )
+from ash.probes import UNKNOWN, Question
+
+CARRIED = "carried"
 
 
 class SyncError(RuntimeError):
@@ -79,6 +83,29 @@ class AlfWorldEngine:
         info = self._names().get(variable.name)
         return str(info) if info is not None else variable.name
 
+    def objects(self) -> list[str]:
+        return sorted({self._human(f.arguments[0]) for f in self._facts()
+                       if str(f).startswith("pickupable(")})
+
+    def receptacles(self) -> list[str]:
+        return sorted({self._human(f.arguments[0]) for f in self._facts()
+                       if str(f).startswith("receptacletype(")})
+
+    def containers(self) -> list[str]:
+        return sorted({self._human(f.arguments[0]) for f in self._facts()
+                       if str(f).startswith("isreceptacleobject(")})
+
+    def location_of(self, name: str) -> str | None:
+        for fact in self._facts():
+            head = str(fact)
+            if head.startswith(("inreceptacle(", "inreceptacleobject(")):
+                if self._human(fact.arguments[0]) == name:
+                    return self._human(fact.arguments[1])
+            elif head.startswith("holds(") and any(
+                    self._human(a) == name for a in fact.arguments):
+                return CARRIED
+        return None
+
     def loc_of(self, name: str) -> str | None:
         for fact in self._facts():
             if str(fact).startswith("receptacleatlocation"):
@@ -121,6 +148,9 @@ class MultiAgentAlfWorld:
         self.task = ""
         self.observation = ""
         self.commands: list[str] = []
+        self.seen_objects: set[str] = set()
+        self._objects: list[str] | None = None
+        self._probe_objects: list[str] = []
         self.engine = engine if engine is not None else AlfWorldEngine(self.cfg)
         for _ in range(self.cfg.game_index + 1):
             self.reset()
@@ -131,12 +161,16 @@ class MultiAgentAlfWorld:
         self._uncount()
         text = obs[0]
         self.observation = re.sub(r"^You arrive at ", "You are at ", text) if quiet else text
+        self._note_seen(self.observation)
         self.commands = list(infos["admissible_commands"][0])
         self.done = bool(dones[0])
 
     def reset(self) -> str:
+        self._objects = None
+        self.seen_objects = set()
         obs, infos = self.engine.reset()
         self.observation = obs[0]
+        self._note_seen(self.observation)
         self.commands = list(infos["admissible_commands"][0])
         self.won = bool(infos["won"][0])
         self.task = task_line(self.observation)
@@ -185,6 +219,38 @@ class MultiAgentAlfWorld:
     def _commands_for(self, agent: str) -> list[str]:
         return commands_for(agent, self.commands)
 
+    def _object_names(self) -> list[str]:
+        if self._objects is None:
+            self._objects = self.engine.objects()
+        return self._objects
+
+    def _note_seen(self, text: str) -> None:
+        self.seen_objects.update(o for o in self._object_names()
+                                 if re.search(rf"(?<!\w){re.escape(o)}(?!\w)", text))
+
+    def prepare_probes(self, seed: int, count: int = 64) -> None:
+        rng = random.Random(seed)
+        names = list(self._object_names())
+        rng.shuffle(names)
+        self._probe_objects = names[:count]
+
+    def probe(self, index: int) -> Question | None:
+        if not self._probe_objects:
+            return None
+        name = self._probe_objects[index % len(self._probe_objects)]
+        options = tuple(sorted((set(self.engine.receptacles())
+                                | set(self.engine.containers())
+                                | {CARRIED, UNKNOWN}) - {name}))
+        answer = self.engine.location_of(name)
+        if answer is None or answer not in options:
+            return None
+        return Question(f"Where is {name}?", options, answer,
+                        name in self.seen_objects)
+
+    @property
+    def probe_count(self) -> int:
+        return len(self._probe_objects)
+
     def observe(self, agent: str) -> dict:
         if agent not in self.used:
             raise ValueError(f"unknown agent {agent!r}")
@@ -216,6 +282,7 @@ class MultiAgentAlfWorld:
         obs, _scores, dones, infos = self.engine.step(command)
         self.engine_steps += 1
         self.observation = obs[0]
+        self._note_seen(self.observation)
         self.commands = list(infos["admissible_commands"][0])
         self.won = bool(infos["won"][0])
         self.done = bool(dones[0])
@@ -315,6 +382,20 @@ class FakeEngine:
                 return room.name
         return None
 
+    def objects(self) -> list[str]:
+        return ["key 1", "mug 1"]
+
+    def receptacles(self) -> list[str]:
+        return sorted(r for room in self.rooms for r in room.receptacles)
+
+    def containers(self) -> list[str]:
+        return ["drawer 1"]
+
+    def location_of(self, name: str) -> str | None:
+        if name in self.held:
+            return CARRIED
+        return {"mug 1": "desk 1", "key 1": "drawer 1"}.get(name)
+
 
 def demo():
     engine = FakeEngine()
@@ -351,6 +432,35 @@ def demo():
     env.observe(SCOUT)
     env.observe("executor")
     assert engine._limit.nb_steps <= 7, "syncs must not inflate the episode clock"
+
+    probed = MultiAgentAlfWorld(AlfWorldConfig(), rounds=1, local_epochs=4,
+                                engine=FakeEngine())
+    probed.prepare_probes(seed=3, count=8)
+    asked = [q for q in (probed.probe(i) for i in range(2)) if q is not None]
+    assert len(asked) == 2, "the fake house has two pickupable objects"
+    assert all(UNKNOWN in q.options and CARRIED in q.options for q in asked)
+    assert all(q.answer in q.options for q in asked), "a skipped question never reaches an agent"
+    assert not any(q.seen for q in asked), "nothing has been seen yet"
+    assert "mug 1" not in probed.seen_objects
+    assert probed.act("executor", {"action": "take mug 1 from desk 1"})
+    assert "mug 1" in probed.seen_objects, "an object named in an observation counts as seen"
+    again = [q for q in (probed.probe(i) for i in range(2)) if q is not None]
+    seen_texts = [q.text for q in again if q.seen]
+    assert any(t.startswith("Where is mug") for t in seen_texts), seen_texts
+    answers = [q.answer for q in again]
+    assert any(a.startswith(CARRIED) for a in answers), "a carried object answers carried"
+
+    bounded = MultiAgentAlfWorld(AlfWorldConfig(), rounds=1, local_epochs=4,
+                                 engine=FakeEngine())
+    bounded._note_seen("On the shelf 1, you see a mug 10.")
+    assert "mug 1" not in bounded.seen_objects, "mug 10 is not mug 1"
+    bounded._note_seen("On the shelf 1, you see a mug 1, and a key 1.")
+    assert {"mug 1", "key 1"} <= bounded.seen_objects
+    bounded.engine.containers = lambda: ["drawer 1", "mug 1"]
+    bounded.prepare_probes(seed=3, count=8)
+    asked_mug = [q for q in (bounded.probe(i) for i in range(2)) if q]
+    mug = next(q for q in asked_mug if q.text.endswith("mug 1?"))
+    assert "mug 1" not in mug.options, "an object is never offered as its own location"
     print("multi-agent alfworld demo ok: per-agent positions, engine-synced views, "
           "role-filtered commands, and syncs do not inflate the episode clock")
 

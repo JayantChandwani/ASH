@@ -76,6 +76,7 @@ experiment:
   bootstrap: 2000
   summarize_only: false
   log_trajectory: true
+  probe_every: 0
 
 bench:
   traj_dirs: [outputs/check/matching_echo_fix/traj]

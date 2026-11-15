@@ -30,6 +30,7 @@ class ExperimentConfig:
     bootstrap: int = 2000
     summarize_only: bool = False
     log_trajectory: bool = True
+    probe_every: int = 0
 
 
 @dataclass

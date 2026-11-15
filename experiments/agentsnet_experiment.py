@@ -21,6 +21,7 @@ import random
 import sys
 import time
 import traceback
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
@@ -40,6 +41,7 @@ from ash.extractor import ExtractorMode
 from ash.global_alignment.sharing import GlobalAlignmentSharing
 from ash.kg import KGLog, read_log
 from ash.logger import get_logger, setup_logging
+from ash.probes import tally as tally_probes
 from ash.sharing import SharingMode
 
 log = get_logger("agentsnet_experiment")
@@ -114,6 +116,13 @@ class Recorder:
         self.knowledge_chars: list[int] = []
 
     @property
+    def probe_calls(self) -> int:
+        return getattr(self.agent, "probe_calls", 0)
+
+    def probe(self, observation: dict, knowledge: str, question):
+        return self.agent.probe(observation, knowledge, question)
+
+    @property
     def fallbacks(self) -> int:
         return self.agent.fallbacks
 
@@ -180,6 +189,14 @@ def write_trajectory(path: Path, run_id: str, env, steps: list[dict]) -> None:
             f.write(json.dumps(step, default=str) + "\n")
 
 
+def probe_seed_of(env, seed: int) -> int:
+    env_cfg = getattr(env, "cfg", None)
+    parts = [type(env).__name__, str(seed)]
+    parts += [str(getattr(env_cfg, name, "")) for name in
+              ("graph_model", "graph_size", "graph_index", "game_index", "goal_index")]
+    return zlib.crc32("|".join(parts).encode()) % (2 ** 31)
+
+
 def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None,
             trajectory: list[dict] | None = None) -> dict:
     cfg = cast(Config, OmegaConf.to_object(OmegaConf.structured(cfg)))
@@ -199,7 +216,9 @@ def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None,
 
     graph_task = isinstance(env, GraphTaskEnv)
     start = time.monotonic()
-    result = run_protocol(env, agents, sharing, cfg.sharing.retrieve_k, kg_log, trajectory)
+    result = run_protocol(env, agents, sharing, cfg.sharing.retrieve_k, kg_log, trajectory,
+                          probe_every=cfg.experiment.probe_every,
+                          probe_seed=probe_seed_of(env, seed))
     solo_agent = agents.get(SOLO)
     inspector = solo_agent or agents.get(SCOUT)
     committer = solo_agent or agents.get(COMMITTER)
@@ -224,6 +243,9 @@ def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None,
         "fallbacks": result["fallbacks"], "rejected": result["rejected"],
         "trimmed_turns": sum(a.trimmed for a in agents.values()),
         "agent_calls": decisions,
+        **tally_probes(result["probes"]),
+        "probe_calls": sum(a.probe_calls for a in agents.values()),
+        "probes": result["probes"],
         "extractor_calls": len(env.roles) + decisions if (arm.sharing is SharingMode.global_alignment
                                      and arm.extractor is ExtractorMode.llm) else 0,
         "seconds": round(time.monotonic() - start, 1),

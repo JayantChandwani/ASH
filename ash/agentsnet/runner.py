@@ -11,6 +11,7 @@ from ash.env import Env
 from ash.extractor import Extractor, ExtractorMode
 from ash.kg import KGLog
 from ash.llm_providers import LLMConfig, make_embedder, make_provider
+from ash.probes import record as record_probe
 from ash.sharing import NoSharing, Sharing, SharingMode
 
 
@@ -78,8 +79,23 @@ def make_sharing(cfg: Config, roles: Collection[str],
 
 def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
                  retrieve_k: int = 8, kg_log: KGLog | None = None,
-                 trajectory: list[dict] | None = None) -> dict:
+                 trajectory: list[dict] | None = None,
+                 probe_every: int = 0, probe_seed: int = 0) -> dict:
     history: list[dict] = []
+    asked_probes: list[dict] = []
+    decided = dict.fromkeys(agents, 0)
+    asked = dict.fromkeys(agents, 0)
+    probing = probe_every > 0
+    ask_question: Any = getattr(env, "probe", None)
+    prepare: Any = getattr(env, "prepare_probes", None)
+    probe_count: int = getattr(env, "probe_count", 0)
+    probers: dict[str, Any] = {role: getattr(a, "probe", None) for role, a in agents.items()}
+    if probing:
+        if ask_question is None or prepare is None:
+            raise ValueError(f"{type(env).__name__} cannot be probed")
+        if any(fn is None for fn in probers.values()):
+            raise ValueError("every agent must be able to answer a probe")
+        prepare(probe_seed)
     for role in agents:
         sharing.record(role, 0, env.observe(role), None)
     for rd in range(env.rounds):
@@ -91,12 +107,27 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
                 observation = env.observe(role)
                 knowledge = sharing.recall(role, observation["terms"], retrieve_k)
                 received[role] += len(knowledge.encode())
+                probe = None
+                if probing and decided[role] % probe_every == 0:
+                    question = ask_question(asked[role])
+                    skipped = 0
+                    while question is None and skipped < probe_count:
+                        asked[role] += 1
+                        question = ask_question(asked[role])
+                        skipped += 1
+                    if question is not None:
+                        reply = probers[role](observation, knowledge, question)
+                        probe = record_probe(role, decided[role], question, reply)
+                        asked_probes.append(probe)
+                        asked[role] += 1
+                decided[role] += 1
                 action = agent.decide(observation, knowledge, env.action_schema(role))
                 accepted = env.act(role, action) if action is not None else False
                 if trajectory is not None:
                     trajectory.append({"round": rd, "epoch": epoch, "role": role,
                                        "observation": observation, "knowledge": knowledge,
                                        "thought": getattr(agent, "last_thought", None),
+                                       "probe": probe,
                                        "action": action, "accepted": accepted,
                                        "score": env.score()})
                 sharing.record(role, rd, env.observe(role), action)
@@ -110,6 +141,7 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
             "rejected": env.rejected,
             "fallbacks": sum(a.fallbacks for a in agents.values()),
             "shared": history[-1]["shared"] if history else 0,
+            "probes": asked_probes,
             "history": history}
 
 
@@ -140,6 +172,11 @@ def demo():
             self.fallbacks = 0
             self.i = 0
             self.knowledge: list[str] = []
+            self.asks: list[str] = []
+
+        def probe(self, observation: dict, knowledge: str, question) -> str:
+            self.asks.append(question.text)
+            return question.options[0]
 
         def decide(self, observation: dict, knowledge: str, schema: dict) -> dict:
             self.knowledge.append(knowledge)
@@ -225,9 +262,39 @@ def demo():
         assert [r["round"] for r in rounds] == [0, 1]
         assert set(rounds[-1]["graphs"]) == {"global", SCOUT, COMMITTER}
 
+    def probed(mode: SharingMode, every: int):
+        cfg = Config()
+        cfg.sharing.mode = mode
+        cfg.extractor.mode = ExtractorMode.rules
+        env = VertexCoverEnv(EnvConfig(), rounds=3, local_epochs=2, graph=graph)
+        agents = {SCOUT: Scripted(SCOUT), COMMITTER: Scripted(COMMITTER)}
+        sharing = make_sharing(cfg, env.roles, env.prompts)
+        traj: list[dict] = []
+        out = run_protocol(env, agents, sharing, 4, None, traj,
+                           probe_every=every, probe_seed=5)
+        return out, agents, env, sharing, traj
+
+    def stored(sharing) -> int:
+        return len(sharing.stores()["global"].snapshot()["nodes"])
+
+    quiet, quiet_agents, quiet_env, quiet_share, quiet_traj = probed(SharingMode.text_notes, 0)
+    loud, loud_agents, loud_env, loud_share, loud_traj = probed(SharingMode.text_notes, 2)
+    assert not quiet["probes"], "probes are off by default"
+    assert loud["probes"], "probe_every asks questions"
+    assert len(loud["probes"]) == sum(1 for t in loud_traj if t["probe"]), \
+        "every probe reaches the trajectory"
+    assert [t["action"] for t in quiet_traj] == [t["action"] for t in loud_traj], \
+        "a probe never changes an action"
+    assert loud_env.used == quiet_env.used and loud["score"] == quiet["score"]
+    assert stored(loud_share) == stored(quiet_share), "a probe never reaches the store"
+    same, same_agents, _, _, _ = probed(SharingMode.none, 2)
+    assert same_agents[SCOUT].asks == loud_agents[SCOUT].asks, \
+        "every arm of a task is asked the same questions"
+    assert [p["text"] for p in same["probes"]] == [p["text"] for p in loud["probes"]]
+
     print(f"agentsnet runner demo ok: {[m.value for m in offline]} run end to end, "
           "rag_baseline is wired and builds its engine lazily, "
-          "the log records every round")
+          "the log records every round, and probes change neither action nor store")
 
 
 if __name__ == "__main__":

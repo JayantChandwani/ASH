@@ -113,6 +113,29 @@ def demo():
     full = VertexCoverEnv(EnvConfig(), graph=graph)
     assert full.budget == 1 and full.used[SCOUT] == 0
 
+    probed = VertexCoverEnv(EnvConfig(), rounds=2, local_epochs=3, graph=graph)
+    probed.prepare_probes(seed=7, count=8)
+    questions = [q for q in (probed.probe(i) for i in range(8)) if q is not None]
+    assert len(questions) == 8, "a graph with edges has questions"
+    assert {q.answer for q in questions} == {"yes", "no"}, \
+        "half the pairs are edges and half are not"
+    assert all(q.options == ("yes", "no", "unknown") for q in questions)
+    wide = VertexCoverEnv(EnvConfig(), rounds=2, local_epochs=3, graph=graph)
+    wide.prepare_probes(seed=7, count=64)
+    pool = [q for q in (wide.probe(i) for i in range(wide.probe_count)) if q is not None]
+    assert sum(q.answer == "yes" for q in pool) == sum(q.answer == "no" for q in pool), \
+        "as many edges as non-edges, even when the graph has fewer than count/2 of either"
+    assert not any(q.seen for q in questions), "nothing inspected yet"
+    zero, cycle = probed.probe(0), probed.probe(8)
+    assert zero is not None and cycle is not None and zero.text == cycle.text, \
+        "questions cycle"
+    first = zero.text.split()
+    assert probed.act(SCOUT, {"inspect": first[1]}), first
+    assert probed.inspected == {first[1]}
+    again, other = probed.probe(0), probed.probe(1)
+    assert again is not None and again.seen, "inspecting either endpoint makes a pair seen"
+    assert other is not None and not other.seen, "an untouched pair stays unseen"
+
     from ash.agentsnet.testing import check_task_env
     check_task_env(VertexCoverEnv(EnvConfig(), rounds=2, local_epochs=2, graph=graph))
     print("vertex_cover demo ok: two roles, disjoint visibility, budget enforced")

@@ -1,0 +1,4 @@
+Question (answering it does not change your action): {question}
+Possible answers: {options}.
+Answer from what you or your team have observed. If neither you nor your team has observed this, answer unknown.
+Reply with JSON: {{"answer": "<one of the possible answers>"}}.

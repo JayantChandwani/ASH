@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from ash.llm_providers import LiteLLMProvider
+from ash.probes import Question
 from ash.prompts import load
 
 THOUGHT_CHARS = 400
@@ -46,6 +47,7 @@ class Agent:
         self.fallbacks = 0
         self.trimmed = 0
         self.last_thought: str | None = None
+        self.probe_calls = 0
 
     def _fit(self, turn: dict) -> list[dict]:
         system = {"role": "system", "content": self.system_prompt}
@@ -56,14 +58,31 @@ class Agent:
             self.trimmed += 1
         return [system, *self.thread, turn]
 
-    def decide(self, observation: dict, knowledge: str, schema: dict) -> dict | None:
-        stateact = self.reasoning is Reasoning.stateact
-        self.last_thought = None
+    def _turn(self, observation: dict, knowledge: str) -> dict:
         user = json.dumps(observation, indent=2)
         if knowledge:
             user += f"\n\nEdges and facts the team has published:\n{knowledge}"
+        return {"role": "user", "content": user}
+
+    def probe(self, observation: dict, knowledge: str, question: Question) -> str | None:
+        turn = self._turn(observation, knowledge)
+        asked = load("agent", "probe").format(question=question.text,
+                                              options=", ".join(question.options))
+        turn = {"role": "user", "content": f"{turn['content']}\n\n{asked}"}
+        self.probe_calls += 1
+        reply = self.provider.chat(self._fit(turn), schema=question.schema())
+        try:
+            parsed = json.loads(reply)
+        except json.JSONDecodeError:
+            return None
+        answer = parsed.get("answer") if isinstance(parsed, dict) else None
+        return answer if isinstance(answer, str) else None
+
+    def decide(self, observation: dict, knowledge: str, schema: dict) -> dict | None:
+        stateact = self.reasoning is Reasoning.stateact
+        self.last_thought = None
         self.calls += 1
-        turn = {"role": "user", "content": user}
+        turn = self._turn(observation, knowledge)
         raw = self.provider.chat(self._fit(turn),
                                  schema=stateact_schema(schema) if stateact else schema)
         if self.history_turns != 0:
@@ -175,6 +194,28 @@ def demo():
     assert all(tight.prompt_tokens(m) <= 200 for m in tight.seen), \
         "the oldest turns are dropped until the prompt fits the budget"
     assert squeezed.trimmed > 0 and '"step": 11' in tight.seen[-1][-1]["content"]
+
+    from ash.probes import UNKNOWN
+
+    question = Question("Are n0 and n1 neighbours?", ("yes", "no", UNKNOWN), "yes", True)
+    prober = Scripted({"answer": "yes"})
+    asker = Agent("scout", "you are the scout", prober, history_turns=2)
+    asker.decide({"agent": "scout", "terms": ["n0"]}, "published edges", {"type": "object"})
+    thread = list(asker.thread)
+    assert asker.probe({"agent": "scout", "terms": ["n0"]}, "published edges",
+                       question) == "yes"
+    assert asker.thread == thread, "a probe never enters the agent's history"
+    assert asker.probe_calls == 1 and asker.calls == 1
+    decision_turn = prober.seen[0][-1]["content"]
+    probe_turn = prober.seen[1][-1]["content"]
+    assert probe_turn.startswith(decision_turn + "\n\nQuestion"), probe_turn
+    assert question.text in probe_turn and "yes, no, unknown" in probe_turn
+    assert "answer unknown" in probe_turn, "the agent is told when unknown is the right answer"
+    assert prober.schemas[1] == question.schema(), "the probe is limited to the options"
+    assert "answer" in prober.schemas[1]["properties"]
+    assert Agent("scout", "p", Scripted("not json")).probe({}, "", question) is None
+    assert Agent("scout", "p", Scripted({"answer": "maybe"})).probe(
+        {}, "", question) == "maybe", "an off-list answer is left for outcome() to judge"
 
     print("agent demo ok: prompt, knowledge, schema, fallbacks, history window, full history, "
           "stateact goal/thought/act with the action handed on alone")

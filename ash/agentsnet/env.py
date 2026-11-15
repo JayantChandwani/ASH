@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import json
+import random
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any, cast
 
 import networkx as nx
+
+from ash.probes import UNKNOWN, Question
 
 SCOUT = "scout"
 COMMITTER = "committer"
@@ -64,6 +67,8 @@ class GraphTaskEnv(ABC):
         self.rejected = 0
         self.answers: dict[str, str | None] = dict.fromkeys(self.nodes)
         self.last_inspection: dict[str, list[str]] | None = None
+        self.inspected: set[str] = set()
+        self._probe_pairs: list[tuple[str, str]] = []
 
     @abstractmethod
     def prompts_for(self) -> dict[str, str]: ...
@@ -115,7 +120,35 @@ class GraphTaskEnv(ABC):
         if node not in self.node_of:
             return False
         self.last_inspection = {node: self.neighbors_of(node)}
+        self.inspected.add(node)
         return True
+
+    def prepare_probes(self, seed: int, count: int = 64) -> None:
+        rng = random.Random(seed)
+        half = max(count // 2, 1)
+        edges = [(self.graph.nodes[u]["name"], self.graph.nodes[v]["name"])
+                 for u, v in self.graph.edges]
+        rng.shuffle(edges)
+        names = list(self.nodes)
+        apart = [(a, b) for i, a in enumerate(names) for b in names[i + 1:]
+                 if not self.graph.has_edge(self.node_of[a], self.node_of[b])]
+        rng.shuffle(apart)
+        each = min(half, len(edges), len(apart)) or half
+        pairs = edges[:each] + apart[:each]
+        rng.shuffle(pairs)
+        self._probe_pairs = pairs
+
+    def probe(self, index: int) -> Question | None:
+        if not self._probe_pairs:
+            return None
+        u, v = self._probe_pairs[index % len(self._probe_pairs)]
+        answer = "yes" if self.graph.has_edge(self.node_of[u], self.node_of[v]) else "no"
+        return Question(f"Are {u} and {v} neighbours?", ("yes", "no", UNKNOWN), answer,
+                        u in self.inspected or v in self.inspected)
+
+    @property
+    def probe_count(self) -> int:
+        return len(self._probe_pairs)
 
     def _answer(self, node: Any, value: Any) -> bool:
         if node not in self.node_of or value not in self.values():
