@@ -1,4 +1,7 @@
+Facts retrieved from your team's shared store for the question below:
+{retrieved}
+
 Question (answering it does not change your action): {question}
 Possible answers: {options}.
-Answer from what you or your team have observed. If neither you nor your team has observed this, answer unknown.
+Answer only from the retrieved facts above and what you have observed yourself. If they do not settle the question, answer unknown; do not guess.
 Reply with JSON: {{"answer": "<one of the possible answers>"}}.

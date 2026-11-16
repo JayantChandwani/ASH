@@ -119,8 +119,8 @@ class Recorder:
     def probe_calls(self) -> int:
         return getattr(self.agent, "probe_calls", 0)
 
-    def probe(self, observation: dict, knowledge: str, question):
-        return self.agent.probe(observation, knowledge, question)
+    def probe(self, observation: dict, knowledge: str, question, retrieved: str = ""):
+        return self.agent.probe(observation, knowledge, question, retrieved)
 
     @property
     def fallbacks(self) -> int:
@@ -217,7 +217,8 @@ def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None,
     graph_task = isinstance(env, GraphTaskEnv)
     start = time.monotonic()
     result = run_protocol(env, agents, sharing, cfg.sharing.retrieve_k, kg_log, trajectory,
-                          probe_every=cfg.experiment.probe_every,
+                          probe_every=(cfg.experiment.probe_every
+                                       if arm.sharing is not SharingMode.none else 0),
                           probe_seed=probe_seed_of(env, seed))
     solo_agent = agents.get(SOLO)
     inspector = solo_agent or agents.get(SCOUT)

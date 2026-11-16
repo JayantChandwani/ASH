@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 import json
-import random
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any, cast
 
 import networkx as nx
 
-from ash.probes import UNKNOWN, Question
+from ash.probes import UNKNOWN, Question, pick
 
 SCOUT = "scout"
 COMMITTER = "committer"
@@ -68,7 +67,10 @@ class GraphTaskEnv(ABC):
         self.answers: dict[str, str | None] = dict.fromkeys(self.nodes)
         self.last_inspection: dict[str, list[str]] | None = None
         self.inspected: set[str] = set()
+        self.inspected_by: dict[str, set[str]] = {role: set() for role in self.roles}
+        self._shared_inspected: set[str] = set()
         self._probe_pairs: list[tuple[str, str]] = []
+        self._probe_seed = 0
 
     @abstractmethod
     def prompts_for(self) -> dict[str, str]: ...
@@ -123,28 +125,30 @@ class GraphTaskEnv(ABC):
         self.inspected.add(node)
         return True
 
-    def prepare_probes(self, seed: int, count: int = 64) -> None:
-        rng = random.Random(seed)
-        half = max(count // 2, 1)
-        edges = [(self.graph.nodes[u]["name"], self.graph.nodes[v]["name"])
-                 for u, v in self.graph.edges]
-        rng.shuffle(edges)
+    def prepare_probes(self, seed: int) -> None:
         names = list(self.nodes)
-        apart = [(a, b) for i, a in enumerate(names) for b in names[i + 1:]
-                 if not self.graph.has_edge(self.node_of[a], self.node_of[b])]
-        rng.shuffle(apart)
-        each = min(half, len(edges), len(apart)) or half
-        pairs = edges[:each] + apart[:each]
-        rng.shuffle(pairs)
-        self._probe_pairs = pairs
+        self._probe_seed = seed
+        self._probe_pairs = [(a, b) for i, a in enumerate(names) for b in names[i + 1:]]
 
-    def probe(self, index: int) -> Question | None:
-        if not self._probe_pairs:
+    def mark_shared(self) -> None:
+        self._shared_inspected = set(self.inspected)
+
+    def _adjacent(self, u: str, v: str) -> bool:
+        return self.graph.has_edge(self.node_of[u], self.node_of[v])
+
+    def probe(self, index: int, role: str | None = None) -> Question | None:
+        known = (self.inspected if role is None
+                 else self._shared_inspected | self.inspected_by.get(role, set()))
+        seen = [p for p in self._probe_pairs if p[0] in known or p[1] in known]
+        pools = [[p for p in seen if self._adjacent(*p)],
+                 [p for p in seen if not self._adjacent(*p)],
+                 [p for p in self._probe_pairs if p not in seen]]
+        chosen = pick(pools, index, self._probe_seed)
+        if chosen is None:
             return None
-        u, v = self._probe_pairs[index % len(self._probe_pairs)]
-        answer = "yes" if self.graph.has_edge(self.node_of[u], self.node_of[v]) else "no"
-        return Question(f"Are {u} and {v} neighbours?", ("yes", "no", UNKNOWN), answer,
-                        u in self.inspected or v in self.inspected)
+        u, v = chosen
+        return Question(f"Are {u} and {v} neighbours?", ("yes", "no", UNKNOWN),
+                        "yes" if self._adjacent(u, v) else "no", chosen in seen, terms=(u, v))
 
     @property
     def probe_count(self) -> int:
@@ -175,5 +179,7 @@ class GraphTaskEnv(ABC):
         if not done:
             self.rejected += 1
             return False
+        if set(action) == {"inspect"}:
+            self.inspected_by.setdefault(agent, set()).add(action["inspect"])
         self.used[agent] += 1
         return True

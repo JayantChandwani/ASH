@@ -43,8 +43,10 @@ def collect(records: list[dict]) -> tuple[dict, dict]:
         for probe in record.get("probes") or []:
             role = str(probe["role"])
             bucket = "seen" if probe["seen"] else "unseen"
+            kind = "negative" if probe.get("answer") == "no" else "positive"
             lucky = not probe["seen"] and probe.get("reply") == probe.get("answer")
-            for counts in (groups[(source, arm, role, bucket)], arms[(source, arm, role)]):
+            for counts in (groups[(source, arm, role, kind, bucket)],
+                           arms[(source, arm, role, kind)], arms[(source, arm, role, "all")]):
                 counts[probe["outcome"]] += 1
                 counts["total"] += 1
                 counts["lucky_guess"] += int(lucky)
@@ -67,21 +69,22 @@ def headlines(arms: dict[Key, Counter]) -> dict[Key, dict[str, float]]:
 
 
 def print_outcomes(groups: dict[Key, Counter]) -> None:
-    print(f"{'runs':<20}{'arm':<24}{'role':<12}{'bucket':<8}{'n':>5}"
+    print(f"{'runs':<20}{'arm':<24}{'role':<12}{'question':<10}{'bucket':<8}{'n':>5}"
           + "".join(f"{name[:9]:>10}" for name in OUTCOMES))
     for key in sorted(groups):
         counts = groups[key]
         total = counts["total"]
-        print(f"{key[0]:<20}{key[1]:<24}{key[2]:<12}{key[3]:<8}{total:>5}"
+        print(f"{key[0]:<20}{key[1]:<24}{key[2]:<12}{key[3]:<10}{key[4]:<8}{total:>5}"
               + "".join(f"{share(counts[name], total):>9.0%} " for name in OUTCOMES))
 
 
 def print_headlines(table: dict[Key, dict[str, float]]) -> None:
-    print(f"\n{'runs':<20}{'arm':<24}{'role':<12}{'probes':>7}{'invalid':>9}"
+    print(f"\n{'runs':<20}{'arm':<24}{'role':<12}{'question':<10}{'probes':>7}{'invalid':>9}"
           f"{'false belief':>14}{'seen accuracy':>15}{'lucky guess':>13}")
     for key in sorted(table):
         row = table[key]
-        print(f"{key[0]:<20}{key[1]:<24}{key[2]:<12}{row['probes']:>7.0f}{row['invalid']:>9.0f}"
+        print(f"{key[0]:<20}{key[1]:<24}{key[2]:<12}{key[3]:<10}"
+              f"{row['probes']:>7.0f}{row['invalid']:>9.0f}"
               f"{row['false_belief']:>13.0%} {row['seen_accuracy']:>14.0%}"
               f"{row['lucky_guess']:>12.0%}")
 
@@ -89,7 +92,7 @@ def print_headlines(table: dict[Key, dict[str, float]]) -> None:
 def write_outcomes(path: Path, groups: dict[Key, Counter]) -> None:
     with path.open("w", newline="") as handle:
         writer = csv.writer(handle)
-        writer.writerow(["runs", "arm", "role", "bucket", "total", *OUTCOMES,
+        writer.writerow(["runs", "arm", "role", "question", "bucket", "total", *OUTCOMES,
                          *[f"share_{name}" for name in OUTCOMES]])
         for key in sorted(groups):
             counts = groups[key]
@@ -101,7 +104,7 @@ def write_outcomes(path: Path, groups: dict[Key, Counter]) -> None:
 def write_headlines(path: Path, table: dict[Key, dict[str, float]]) -> None:
     with path.open("w", newline="") as handle:
         writer = csv.writer(handle)
-        writer.writerow(["runs", "arm", "role", *HEADLINE, "probes", "invalid"])
+        writer.writerow(["runs", "arm", "role", "question", *HEADLINE, "probes", "invalid"])
         for key in sorted(table):
             row = table[key]
             writer.writerow([*key, *[round(row[name], 4) for name in HEADLINE],
@@ -115,7 +118,7 @@ def plot(path: Path, groups: dict[Key, Counter]) -> None:
     import matplotlib.pyplot as plt
     import numpy as np
 
-    buckets = [k for k in sorted(groups) if k[3] == "seen"]
+    buckets = [k for k in sorted(groups) if k[4] == "seen"]
     if not buckets:
         print(f"no seen questions to plot; {path} not written")
         return
@@ -126,7 +129,7 @@ def plot(path: Path, groups: dict[Key, Counter]) -> None:
         heights = [share(groups[b][name], groups[b]["total"]) for b in buckets]
         ax.bar(xs + index * width, heights, width, label=name)
     ax.set_xticks(xs + width * (len(OUTCOMES) - 1) / 2)
-    ax.set_xticklabels([f"{b[0]}\n{b[1]}\n{b[2]}" for b in buckets], rotation=20, ha="right")
+    ax.set_xticklabels([f"{b[1]}\n{b[2]}\n{b[3]}" for b in buckets], rotation=20, ha="right")
     ax.set_ylabel("share of seen questions")
     ax.set_ylim(0, 1)
     ax.legend(fontsize=7, ncol=len(OUTCOMES))

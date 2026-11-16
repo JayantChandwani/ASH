@@ -109,15 +109,16 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
                 received[role] += len(knowledge.encode())
                 probe = None
                 if probing and decided[role] % probe_every == 0:
-                    question = ask_question(asked[role])
+                    question = ask_question(asked[role], role)
                     skipped = 0
                     while question is None and skipped < probe_count:
                         asked[role] += 1
-                        question = ask_question(asked[role])
+                        question = ask_question(asked[role], role)
                         skipped += 1
                     if question is not None:
-                        reply = probers[role](observation, knowledge, question)
-                        probe = record_probe(role, decided[role], question, reply)
+                        retrieved = sharing.recall(role, list(question.terms), retrieve_k)
+                        reply = probers[role](observation, knowledge, question, retrieved)
+                        probe = record_probe(role, decided[role], question, reply, retrieved)
                         asked_probes.append(probe)
                         asked[role] += 1
                 decided[role] += 1
@@ -132,6 +133,9 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
                                        "score": env.score()})
                 sharing.record(role, rd, env.observe(role), action)
         stats = sharing.sync()
+        mark_shared = getattr(env, "mark_shared", None)
+        if mark_shared is not None:
+            mark_shared()
         history.append({"round": rd, "score": env.score(), "used": dict(env.used),
                         "download": received, **stats})
         if kg_log is not None:
@@ -173,9 +177,12 @@ def demo():
             self.i = 0
             self.knowledge: list[str] = []
             self.asks: list[str] = []
+            self.probe_contexts: list[str] = []
 
-        def probe(self, observation: dict, knowledge: str, question) -> str:
+        def probe(self, observation: dict, knowledge: str, question,
+                  retrieved: str = "") -> str:
             self.asks.append(question.text)
+            self.probe_contexts.append(retrieved)
             return question.options[0]
 
         def decide(self, observation: dict, knowledge: str, schema: dict) -> dict:
@@ -291,6 +298,19 @@ def demo():
     assert same_agents[SCOUT].asks == loud_agents[SCOUT].asks, \
         "every arm of a task is asked the same questions"
     assert [p["text"] for p in same["probes"]] == [p["text"] for p in loud["probes"]]
+    late = [p for p in loud["probes"] if p["retrieved"]]
+    assert late, "once something is shared, probes retrieve knowledge about the question"
+    assert all(any(term in p["retrieved"] for term in p["terms"]) for p in late), \
+        "probe retrieval is keyed on the entities the question asks about"
+    committer = loud_agents[COMMITTER]
+    for probe, context in zip([p for p in loud["probes"] if p["role"] == COMMITTER],
+                              committer.probe_contexts, strict=True):
+        assert all(line in context for line in probe["retrieved"].splitlines()), \
+            "the probe sees what was retrieved for it"
+    assert quiet_agents[COMMITTER].knowledge == committer.knowledge, \
+        "probe retrieval never reaches the decision context"
+    assert not same["probes"] or all(not p["retrieved"] for p in same["probes"]), \
+        "an arm that shares nothing retrieves nothing"
 
     print(f"agentsnet runner demo ok: {[m.value for m in offline]} run end to end, "
           "rag_baseline is wired and builds its engine lazily, "

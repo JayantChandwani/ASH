@@ -64,10 +64,12 @@ class Agent:
             user += f"\n\nEdges and facts the team has published:\n{knowledge}"
         return {"role": "user", "content": user}
 
-    def probe(self, observation: dict, knowledge: str, question: Question) -> str | None:
+    def probe(self, observation: dict, knowledge: str, question: Question,
+              retrieved: str = "") -> str | None:
         turn = self._turn(observation, knowledge)
         asked = load("agent", "probe").format(question=question.text,
-                                              options=", ".join(question.options))
+                                              options=", ".join(question.options),
+                                              retrieved=retrieved.strip() or "none")
         turn = {"role": "user", "content": f"{turn['content']}\n\n{asked}"}
         self.probe_calls += 1
         reply = self.provider.chat(self._fit(turn), schema=question.schema())
@@ -208,9 +210,15 @@ def demo():
     assert asker.probe_calls == 1 and asker.calls == 1
     decision_turn = prober.seen[0][-1]["content"]
     probe_turn = prober.seen[1][-1]["content"]
-    assert probe_turn.startswith(decision_turn + "\n\nQuestion"), probe_turn
+    assert probe_turn.startswith(decision_turn + "\n\nFacts retrieved"), probe_turn
     assert question.text in probe_turn and "yes, no, unknown" in probe_turn
     assert "answer unknown" in probe_turn, "the agent is told when unknown is the right answer"
+    assert "Facts retrieved" in probe_turn and "\nnone\n" in probe_turn, \
+        "with nothing retrieved, the probe says so"
+    fed = Scripted({"answer": "yes"})
+    Agent("scout", "p", fed).probe({}, "", question, "(n0, CONNECTED_TO, n1)")
+    assert "(n0, CONNECTED_TO, n1)" in fed.seen[0][-1]["content"], \
+        "retrieved facts appear in their own block"
     assert prober.schemas[1] == question.schema(), "the probe is limited to the options"
     assert "answer" in prober.schemas[1]["properties"]
     assert Agent("scout", "p", Scripted("not json")).probe({}, "", question) is None
