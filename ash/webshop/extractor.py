@@ -7,16 +7,17 @@ from ash.kg import Triple
 ASIN = re.compile(r"\(([A-Za-z0-9_]+)\)")
 PRICE = re.compile(r"Price:\s*\$([\d,]+\.\d\d)")
 RATING = re.compile(r"Rating:\s*([^\[\]]+?)\s*(?:\[SEP\]|$)")
-BUDGET = re.compile(r"(?:under|below|less than)\s*\$?([\d,]+(?:\.\d\d)?)")
+BUDGET = re.compile(r"(?:price lower than|under|below|less than)\s*\$?([\d,]+(?:\.\d+)?)")
+OPTIONS_START = re.compile(r"\s+with\s+(?=[a-z][a-z ]{0,20}:)")
+OPTION = re.compile(r"^([a-z][a-z ]{0,20}):\s*(.+)$")
+BUDGET_TAIL = re.compile(r",?\s*(?:and\s+)?price lower than .*$")
+PHRASE_SPLIT = re.compile(r",\s*|\s+with\s+")
 TASK = "task"
 BOILERPLATE = frozenset({
     "back to search", "< prev", "prev", "next >", "description", "features",
     "reviews", "buy now", "search", "webshop",
 })
-STOPWORDS = frozenset({
-    "find", "slim", "fit", "machine", "wash", "with", "that", "this", "have",
-    "looking", "need", "want", "please", "under", "below", "less", "than",
-})
+LEAD = re.compile(r"^(?:find me|i need|i want|i am looking for|looking for)\s+")
 
 
 def _asin(observation: dict) -> str | None:
@@ -29,13 +30,7 @@ def read_observation(observation: dict) -> list[Triple]:
     facts: list[Triple] = []
 
     if "Instruction:" in text:
-        goal = text.split("Instruction:", 1)[1]
-        for word in re.findall(r"[a-z]{4,}", goal.lower()):
-            if word not in STOPWORDS:
-                facts.append(Triple(TASK, "WANTS", word))
-        money = BUDGET.search(goal.lower())
-        if money:
-            facts.append(Triple(TASK, "BUDGET", money.group(1).replace(",", "")))
+        facts += read_instruction(text.split("Instruction:", 1)[1].split("\n\n", 1)[0])
 
     if product:
         price = PRICE.search(text)
@@ -51,6 +46,27 @@ def read_observation(observation: dict) -> list[Triple]:
             if PRICE.search(cleaned) or RATING.search(cleaned) or ASIN.search(cleaned):
                 continue
             facts.append(Triple(product, "FEATURE", cleaned))
+    return facts
+
+
+def read_instruction(goal: str) -> list[Triple]:
+    goal = " ".join(goal.lower().split()).rstrip(".")
+    facts: list[Triple] = []
+    money = BUDGET.search(goal)
+    if money:
+        facts.append(Triple(TASK, "BUDGET", money.group(1).replace(",", "")))
+    rest = LEAD.sub("", BUDGET_TAIL.sub("", goal)).strip()
+    start = OPTIONS_START.search(rest)
+    wanted, options = (rest[:start.start()], rest[start.end():]) if start else (rest, "")
+    for clause in re.split(r",\s*and\s+", options) if options else []:
+        option = OPTION.match(clause.strip())
+        if option:
+            facts.append(Triple(TASK, "OPTION", f"{option.group(1).strip()}: "
+                                                 f"{option.group(2).strip()}"))
+    for phrase in PHRASE_SPLIT.split(wanted):
+        phrase = phrase.strip()
+        if phrase and phrase != "and":
+            facts.append(Triple(TASK, "WANTS", phrase))
     return facts
 
 
@@ -79,18 +95,33 @@ def demo():
 
     assert keys(page) == set(), "no product id means no product facts"
 
-    goal = ("Instruction: Find me slim fit, machine wash women's jumpsuits with "
-            "short sleeve under $40")
-    goal_facts = keys(goal)
-    assert ("task", "WANTS", "women") in goal_facts, goal_facts
-    assert ("task", "WANTS", "jumpsuits") in goal_facts
-    assert ("task", "BUDGET", "40") in goal_facts, goal_facts
-    assert not any(f[2] in STOPWORDS for f in goal_facts), "filler words are not wants"
+    shirts = keys("Instruction: Find me machine wash men's dress shirts with polyester "
+                  "heathers, classic fit with color: baby blue, and fit type: youth, and "
+                  "size: 2t, and price lower than 50.00 dollars")
+    assert shirts == {("task", "WANTS", "machine wash men's dress shirts"),
+                      ("task", "WANTS", "polyester heathers"),
+                      ("task", "WANTS", "classic fit"),
+                      ("task", "OPTION", "color: baby blue"),
+                      ("task", "OPTION", "fit type: youth"),
+                      ("task", "OPTION", "size: 2t"),
+                      ("task", "BUDGET", "50.00")}, shirts
+    art = keys("Instruction: Find me ready hang wall art with solid wood for living room "
+               "with color: turtles and african american couple, and size: 16x20 inch, and "
+               "price lower than 50.00 dollars")
+    assert ("task", "OPTION", "color: turtles and african american couple") in art, art
+    assert ("task", "WANTS", "solid wood for living room") in art, art
+    plain = keys("Instruction: Find me light weight, easy carry underwater photography with "
+                 "aluminum alloy, and price lower than 50.00 dollars")
+    assert plain == {("task", "WANTS", "light weight"),
+                     ("task", "WANTS", "easy carry underwater photography"),
+                     ("task", "WANTS", "aluminum alloy"),
+                     ("task", "BUDGET", "50.00")}, plain
+    assert keys("Instruction: Find me a red mug under $40") >= {("task", "BUDGET", "40")}
 
     assert write_observation({"observation": page}) == page
     assert re.findall(r"\$([\d,]+\.\d\d)", "Price: $1,299.00") == ["1,299.00"]
     print("webshop extractor demo ok: price, rating and features from a real product page, "
-          "and wants and budget from the instruction")
+          "and wants, options and budget from the instruction")
 
 
 if __name__ == "__main__":

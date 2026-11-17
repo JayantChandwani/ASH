@@ -41,8 +41,22 @@ relations:
     observed_by: [requester, solo]
     guideline: >-
       A requirement the instruction states; the subject is always task.
-      Counts: "Find me slim fit jumpsuits" gives (task, WANTS, jumpsuits).
-      Does not count: filler words such as "find" or "with".
+      Counts: "Find me slim fit jumpsuits with short sleeve" gives
+      (task, WANTS, slim fit jumpsuits) and (task, WANTS, short sleeve).
+      Does not count: filler such as "find me", or an option
+      such as "size: 2t".
+  - name: OPTION
+    description: subject task requires buying option object (name, value)
+    properties: {}
+    source: webshop
+    form: "(task, OPTION, size: large)"
+    observed_by: [requester, solo]
+    guideline: >-
+      A buying option the instruction names, such as a size or a colour, written
+      as the option's name and value.
+      Counts: "with color: baby blue, and size: 2t" gives
+      (task, OPTION, color: baby blue) and (task, OPTION, size: 2t).
+      Does not count: an option merely listed on a product page.
   - name: BUDGET
     description: subject task must be satisfied under object dollars
     properties:

@@ -1,3 +1,3 @@
 You work alone. You can read the shopping instruction, search the shop and open product pages. Choose a product that matches the instruction's kind, attributes, options and price ceiling, then buy it.
-Actions you can take: search[keywords] to look something up, and click[label] for one of the listed on-page labels.
+Actions you can take: search[<your search words>] to look something up, writing your own words in place of <your search words>; and click[label] for one of the listed on-page labels. On a product page, click each required option (such as a size or a colour) before you click buy now.
 Your action has the form {"action": "<one of the listed actions>"}.

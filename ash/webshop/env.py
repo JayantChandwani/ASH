@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import random
 import re
 import sys
 from dataclasses import dataclass
@@ -16,7 +17,12 @@ ROLES: tuple[str, ...] = (REQUESTER, SHOPPER)
 WAIT = "wait[instruction]"
 SEARCH = "search["
 CLICK = "click["
-PRODUCT_ID = re.compile(r"\(([A-Za-z0-9_]{4,})\)")
+SEARCH_BUTTON = "search"
+GOAL_SEED = 233
+SEARCH_TEMPLATE = "search[<your search words>]"
+PLACEHOLDERS = frozenset({"keywords", "your search words", "search words"})
+PRODUCT_ID = re.compile(r"^[a-z0-9]{10}$")
+RESULTS = "Total results:"
 
 REQUESTER_PROMPT = load("webshop", REQUESTER)
 SHOPPER_PROMPT = load("webshop", SHOPPER)
@@ -25,7 +31,7 @@ SOLO_PROMPT = load("webshop", SOLO)
 PROMPTS = {REQUESTER: REQUESTER_PROMPT, SHOPPER: SHOPPER_PROMPT}
 STOPWORDS = frozenset({
     "the", "and", "for", "with", "you", "are", "your", "this", "that",
-    "webshop", "back", "page", "buy", "now", "next",
+    "webshop", "back", "page", "buy", "now", "next", "sep", "prev", "total", "results",
 })
 
 
@@ -58,12 +64,13 @@ class WebShopEngine:
         import gym
 
         importlib.import_module("web_agent_site.envs")
-        env = gym.make("WebAgentTextEnv-v0", observation_mode=self.cfg.observation_mode,
-                       num_products=self.cfg.num_products)
-        if self.cfg.goal_index is not None:
-            for _ in range(self.cfg.goal_index + 1):
-                env.reset()
-        return env
+        state = random.getstate()
+        random.seed(GOAL_SEED)
+        try:
+            return gym.make("WebAgentTextEnv-v0", observation_mode=self.cfg.observation_mode,
+                            num_products=self.cfg.num_products)
+        finally:
+            random.setstate(state)
 
     @property
     def env(self) -> Any:
@@ -71,21 +78,19 @@ class WebShopEngine:
             self._env = self._build()
         return self._env
 
-    def reset(self):
-        self.env.reset()
+    def reset(self, goal: int | None = None):
+        self.env.reset(session=goal)
         return self.env.observation, self.env.instruction_text
 
     def step(self, action: str):
         observation, reward, done, _info = self.env.step(action)
         return observation, float(reward), bool(done)
 
-    def clickables(self) -> list[str]:
-        actions = self.env.get_available_actions()
-        return list(actions.get("clickables") or [])
-
     def actions(self) -> list[str]:
-        labels = self.clickables()
-        return [f"{CLICK}{label}]" for label in labels] + [f"{SEARCH}keywords]"]
+        available = self.env.get_available_actions()
+        labels = [c for c in available.get("clickables") or [] if c != SEARCH_BUTTON]
+        search = [SEARCH_TEMPLATE] if available.get("has_search_bar") else []
+        return search + [f"{CLICK}{label}]" for label in labels]
 
 
 class WebShopEnv:
@@ -114,7 +119,7 @@ class WebShopEnv:
         self.reset()
 
     def reset(self) -> str:
-        self.observation, self.instruction = self.engine.reset()
+        self.observation, self.instruction = self.engine.reset(self.cfg.goal_index)
         self.available = self.engine.actions()
         self.reward = 0.0
         self.done = False
@@ -141,11 +146,17 @@ class WebShopEnv:
         return text if full else text[: self.cfg.max_obs_chars]
 
     def _visible(self, agent: str, full: bool = False) -> str:
+        goal = f"Instruction: {self.goal_text}"
         if agent == REQUESTER:
-            return f"Instruction: {self.instruction}"
+            return goal
         if agent == SOLO:
-            return f"Instruction: {self.instruction}\n\n{self._page(full)}"
+            return f"{goal}\n\n{self._page(full)}"
         return self._page(full)
+
+    @property
+    def goal_text(self) -> str:
+        text = self.instruction.strip()
+        return text[len("instruction:"):].strip() if text.lower().startswith("instruction:") else text
 
     def terms(self, agent: str | None = None) -> list[str]:
         words = re.findall(r"[a-z]{3,}", self._visible(agent or SOLO, full=True).lower())
@@ -160,12 +171,14 @@ class WebShopEnv:
             raise ValueError(f"unknown agent {agent!r}")
         return {"agent": agent, "terms": self.terms(agent),
                 "observation": self._visible(agent),
-                "product": self.product,
+                "product": self.product if agent != REQUESTER else None,
                 "actions": self._actions_for(agent)}
 
     def _actions_for(self, agent: str) -> list[str]:
         if agent == REQUESTER:
             return [WAIT]
+        if agent == SHOPPER:
+            return [WAIT, *self.available]
         return self.available
 
     def action_schema(self, agent: str) -> dict:
@@ -190,25 +203,39 @@ class WebShopEnv:
         if not isinstance(command, str):
             self.rejected += 1
             return False
-        if agent == REQUESTER:
-            if command != WAIT:
-                self.rejected += 1
-                return False
+        if command == WAIT and agent in (REQUESTER, SHOPPER):
             self.used[agent] += 1
             return True
-        if not command.startswith((SEARCH, CLICK)) or not command.endswith("]"):
+        if agent == REQUESTER:
             self.rejected += 1
             return False
+        if not command.startswith((SEARCH, CLICK)) or not command.endswith("]") \
+                or (command.startswith(SEARCH) and not self._real_search(command)):
+            self.rejected += 1
+            return False
+        offered = self.available
         self.observation, reward, done = self.engine.step(command)
         self.reward = reward
         self.done = done
-        found = PRODUCT_ID.findall(self.observation)
-        if found:
-            self.product = found[-1]
         self.available = self.engine.actions()
+        self.product = self._product_after(command, offered)
         self.steps += 1
         self.used[agent] += 1
         return True
+
+    def _product_after(self, command: str, offered: list[str]) -> str | None:
+        label = command[len(CLICK):-1].strip().lower() if command.startswith(CLICK) else ""
+        if command in offered and PRODUCT_ID.match(label):
+            return label.upper()
+        if command.startswith(SEARCH) or RESULTS in self.observation \
+                or SEARCH_TEMPLATE in self.available:
+            return None
+        return self.product
+
+    @staticmethod
+    def _real_search(command: str) -> bool:
+        words = command[len(SEARCH):-1].strip().lower().strip("<>").strip()
+        return bool(words) and words not in PLACEHOLDERS
 
     def score(self) -> float:
         return float(self.reward)
@@ -224,10 +251,10 @@ class FakeEngine:
     def __init__(self):
         self.reset()
 
-    def reset(self):
+    def reset(self, goal: int | None = None):
         self.goal = "find a red mug under 30 dollars"
         self.page = "WebShop [SEP] welcome. search for something."
-        self.actions_list = [f"{SEARCH}keywords]"]
+        self.actions_list = [SEARCH_TEMPLATE]
         self.done = False
         return self.page, self.goal
 
@@ -261,6 +288,7 @@ def demo():
     assert "instruction" not in shopper["observation"].lower(), "not even the label"
     assert "welcome" in shopper["observation"]
     assert requester["terms"] != shopper["terms"], "each role searches on what it can see"
+    assert "sep" not in env.terms(SOLO), "the page separator is never a search term"
 
     assert env.observe(REQUESTER)["actions"] == [WAIT]
     assert env.action_schema(REQUESTER)["properties"]["action"]["enum"] == [WAIT]
@@ -272,27 +300,55 @@ def demo():
     assert env.rejected == 1
     assert env.used[REQUESTER] == 1 and env.used[SHOPPER] == 0
 
+    for placeholder in ("search[keywords]", SEARCH_TEMPLATE, "search[ ]"):
+        assert not env.act(SHOPPER, {"action": placeholder}), \
+            "a search for the placeholder itself is rejected, not run"
+    assert env.rejected == 4 and env.used[SHOPPER] == 0
     assert env.act(SHOPPER, {"action": "search[red mug]"})
-    assert env.observe(SHOPPER)["actions"] == [f"{CLICK}red mug]", f"{CLICK}blue mug]"]
+    assert env.observe(SHOPPER)["actions"] == [WAIT, f"{CLICK}red mug]", f"{CLICK}blue mug]"]
+    page = env.observation
+    assert env.act(SHOPPER, {"action": WAIT}) and env.observation == page, \
+        "the shopper can wait for the instruction; waiting uses a turn, not the shop"
+    assert env.used[SHOPPER] == 2 and env.breakdown()["steps"] == 1
     assert env.act(SHOPPER, {"action": f"{CLICK}red mug]"})
     assert env.score() == 0.0
     assert env.act(SHOPPER, {"action": f"{CLICK}buy now]"})
     assert env.score() == 1.0 and env.done
     assert not env.act(SHOPPER, {"action": f"{CLICK}buy now]"}), "a finished episode takes nothing"
     assert env.breakdown()["done"] == 1.0 and env.breakdown()["steps"] == 3
+    assert WAIT not in WebShopEnv(WebShopConfig(split=False), engine=FakeEngine()).observe(SOLO)[
+        "actions"], "solo reads the instruction itself, so it is never offered wait"
 
     solo = WebShopEnv(WebShopConfig(split=False), rounds=2, local_epochs=4, engine=FakeEngine())
     assert solo.roles == (SOLO,) and solo.budget == 16, (solo.roles, solo.budget)
     assert solo.prompts == {SOLO: SOLO_PROMPT} and "cannot" not in SOLO_PROMPT, \
         "solo gets one consistent prompt, not the role prompts pasted together"
     view = solo.observe(SOLO)["observation"]
+    assert view.count("Instruction:") == 1 and requester["observation"].count("Instruction:") == 1
     assert "red mug" in view and "welcome" in view, "solo sees the instruction and the page"
     assert solo.act(SOLO, {"action": "search[red mug]"})
     assert solo.act(SOLO, {"action": f"{CLICK}red mug]"})
     assert solo.act(SOLO, {"action": f"{CLICK}buy now]"})
     assert solo.score() == 1.0
+    real = ""
+    if (Path(WebShopConfig().root).expanduser() / "web_agent_site").is_dir():
+        first = WebShopEnv(WebShopConfig(goal_index=3), rounds=1, local_epochs=1)
+        again = WebShopEnv(WebShopConfig(goal_index=3), rounds=1, local_epochs=1)
+        other = WebShopEnv(WebShopConfig(goal_index=4), rounds=1, local_epochs=1,
+                           engine=first.engine)
+        assert first.instruction == again.instruction != other.instruction, \
+            "a goal index always gives the same goal, in every arm"
+        assert first.reset() and first.instruction == again.instruction, \
+            "resetting keeps the goal"
+        assert again.observe(SHOPPER)["actions"] == [WAIT, SEARCH_TEMPLATE], \
+            "the start page offers only a search; the search button does nothing in webshop"
+        assert again.act(SHOPPER, {"action": "search[pillow]"})
+        listed = again.observe(SHOPPER)["actions"]
+        assert listed and not any(a.startswith(SEARCH) for a in listed), \
+            "search is offered only where webshop has a search bar"
+        real = ", real engine: fixed goals"
     print("webshop env demo ok: requester reads the goal and cannot act, shopper acts and "
-          "never sees it, solo keeps both, and the score is the shop's own reward")
+          f"never sees it, solo keeps both, and the score is the shop's own reward{real}")
 
 
 if __name__ == "__main__":

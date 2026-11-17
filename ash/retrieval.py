@@ -16,6 +16,10 @@ def tokens(text: str) -> set[str]:
     return set(words(text))
 
 
+def newest(items: list[T], k: int) -> list[T]:
+    return list(reversed(items[-k:])) if k > 0 else []
+
+
 class Retriever(ABC, Generic[T]):
 
     @abstractmethod

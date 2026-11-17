@@ -6,7 +6,7 @@ import numpy as np
 
 from ash.kg import KGStore, Triple
 from ash.logger import get_logger
-from ash.retrieval import Retriever, tokens
+from ash.retrieval import Retriever, newest, tokens
 
 log = get_logger(__name__)
 
@@ -22,17 +22,19 @@ class PPRRetriever(Retriever[Triple]):
 
     def retrieve(self, terms: Collection[str], k: int = 8) -> list[Triple]:
         wanted = tokens(" ".join(terms))
-        if not wanted or k <= 0:
+        if k <= 0:
             return []
-        rank = self._pagerank(self._graph(), self._seeds(wanted))
+        rank = self._pagerank(self._graph(), self._seeds(wanted)) if wanted else {}
         if not rank:
-            return []
+            return newest(self.store.triples, k)
         top = max(rank.values()) or 1.0
         scored = []
         for fact in self.store.triples:
             weight = rank.get(fact.subject, 0.0) + rank.get(fact.object, 0.0)
             if weight > 0:
                 scored.append((weight / 2 / top, fact))
+        if not scored:
+            return newest(self.store.triples, k)
         scored.sort(key=lambda pair: pair[0], reverse=True)
         log.debug("retrieve %r -> %d facts", sorted(wanted), len(scored))
         return [fact for _, fact in scored[:k]]
@@ -84,7 +86,9 @@ def demo():
     assert Triple("n1", "CONNECTED_TO", "n2") in found, "one hop further is reached through n1"
     assert Triple("n5", "CONNECTED_TO", "n6") not in ppr.retrieve(["n0"], k=10), \
         "a disconnected fact gets no weight"
-    assert ppr.retrieve([], k=3) == [] and ppr.retrieve(["n0"], k=0) == []
+    assert ppr.retrieve([], k=1) == newest(ppr.store.triples, 1) != [], \
+        "when nothing matches, the newest facts come back"
+    assert ppr.retrieve(["n0"], k=0) == []
     print("ppr demo ok: seeds from query words, multi-hop through the graph, disconnected facts out")
 
 

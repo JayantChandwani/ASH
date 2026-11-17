@@ -73,12 +73,13 @@ def demo():
     assert all(size > 0 for size in stats["upload"].values()), stats
     assert "n1" in sharing.recall("committer", ["n0"], 4)
     assert "[scout]" in sharing.recall("committer", ["n0"], 4)
-    assert sharing.recall("scout", ["n0"], 4) == "", \
-        "a note only the scout wrote never comes back to the scout"
+    assert sharing.recall("scout", ["n0"], 4).startswith("[committer]"), \
+        "a note only the scout wrote never comes back to the scout; it gets the newest other note"
     assert "0.5" not in sharing.recall("committer", ["n0"], 4), \
         "the scout's score never reaches the server"
     assert sharing.recall("scout", ["n2"], 4).startswith("[committer]")
-    assert sharing.recall("committer", ["n2"], 4) == "", "the committer's own note is no echo"
+    assert "answered" not in sharing.recall("committer", ["n2"], 4), \
+        "the committer's own note is no echo"
     assert set(sharing.stores()) == {"global", "scout", "committer"}
     assert sharing.sync()["shared"] == 2, "a second sync sends nothing new"
 
