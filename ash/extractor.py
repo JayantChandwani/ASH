@@ -79,6 +79,22 @@ def fact_key(t: Triple, by_name: dict | None = None) -> FactKey:
     return canonical(t, by_name).key()
 
 
+def role_head(context: str) -> str:
+    return f"The agent's role and task:\n{context}\n\n" if context else ""
+
+
+def steps_text(units: list[Unit], layout: ExtractorLayout, verb: str) -> str:
+    steps = [{k: v for k, v in {"round": u.round, "before": u.state, "action": u.action,
+                                "after": u.observation}.items() if v is not None}
+             for u in units]
+    if ExtractorLayout(layout) is ExtractorLayout.newest:
+        return ("Earlier steps (context only, do not extract from them):\n"
+                f"{json.dumps(steps[:-1])}\n\n"
+                f"Newest step ({verb} only from this):\n{json.dumps(steps[-1])}")
+    return ("Recent steps of the agent, oldest first. Each has what it saw before, "
+            f"what it did, and what it sees now:\n{json.dumps(steps)}")
+
+
 class Extractor:
     def __init__(self, read: Reader | None = None, llm: LiteLLMProvider | None = None,
                  window: int = 4, contexts: Mapping[str, str] | None = None,
@@ -221,21 +237,11 @@ class Extractor:
 
     def _prompt(self, agent: str, own: dict[FactKey, Triple]) -> str:
         units = self.units.get(agent, [])[-self.window:]
-        steps = [{k: v for k, v in {"round": u.round, "before": u.state, "action": u.action,
-                                    "after": u.observation}.items() if v is not None}
-                 for u in units]
         relations = schema.describe(self._relations_for(agent), guidelines=self.guidelines,
                                     forms=self.forms)
         context = self.contexts.get(agent, "") if self.role_context else ""
-        head = f"The agent's role and task:\n{context}\n\n" if context else ""
-        if self.layout is ExtractorLayout.newest:
-            body = ("Earlier steps (context only, do not extract from them):\n"
-                    f"{json.dumps(steps[:-1])}\n\n")
-            body += f"Newest step (extract facts only from this):\n{json.dumps(steps[-1])}"
-        else:
-            body = ("Recent steps of the agent, oldest first. Each has what it saw before, "
-                    f"what it did, and what it sees now:\n{json.dumps(steps)}")
-        prompt = f"{head}{body}\n\nRelations you may use:\n{relations}"
+        prompt = (f"{role_head(context)}{steps_text(units, self.layout, 'extract facts')}"
+                  f"\n\nRelations you may use:\n{relations}")
         if self.show_own_facts:
             current = "\n".join(f"- {t}" for t in own.values()) or "- none yet"
             prompt += f"\n\nThe agent's current facts:\n{current}"

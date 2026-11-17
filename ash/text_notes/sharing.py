@@ -8,6 +8,7 @@ from ash.text_notes.bm25 import BM25Retriever
 from ash.text_notes.client import NotesClient
 from ash.text_notes.server import NotesServer
 from ash.text_notes.store import Note, NoteStore, raw_note
+from ash.text_notes.writer import NotesWriter
 
 Writer = Callable[[dict], str]
 
@@ -18,8 +19,10 @@ def json_text(observation: dict) -> str:
 
 class TextNotesSharing:
 
-    def __init__(self, roles: Collection[str], write: Writer | None = None):
+    def __init__(self, roles: Collection[str], write: Writer | None = None,
+                 notes: NotesWriter | None = None):
         self.write = write or json_text
+        self.notes = notes
         self.local = {role: NoteStore() for role in roles}
         self.clients = {role: NotesClient(role, self.local[role]) for role in roles}
         self.server = NotesServer()
@@ -27,15 +30,22 @@ class TextNotesSharing:
 
     def record(self, role: str, round_id: int, observation: dict,
                action: dict | None) -> None:
-        self.local[role].append_if_new(Note(self.write(observation), role))
+        if self.notes is None:
+            self.local[role].append_if_new(Note(self.write(observation), role))
+            return
+        for text in self.notes.observe(role, round_id, observation, action):
+            self.local[role].append_if_new(Note(text, role))
 
     def sync(self) -> dict:
         payloads = {role: client.send() for role, client in self.clients.items()}
         self.server.aggregate(list(payloads.values()))
         self.retriever = BM25Retriever(self.server.store)
-        return {"shared": len(self.server.store),
-                "local": {role: len(store) for role, store in self.local.items()},
-                "upload": {role: payload_bytes(p) for role, p in payloads.items()}}
+        stats = {"shared": len(self.server.store),
+                 "local": {role: len(store) for role, store in self.local.items()},
+                 "upload": {role: payload_bytes(p) for role, p in payloads.items()}}
+        if self.notes is not None:
+            stats["too_long"] = self.notes.too_long
+        return stats
 
     def recall(self, role: str, terms: Collection[str], k: int) -> str:
         if self.retriever is None:
@@ -77,8 +87,26 @@ def demo():
     sharing.sync()
     many = sharing.recall("scout", ["committer", "answered"], 3).splitlines()
     assert len(many) == 3, many
-    print("text_notes sharing demo ok: environment text stored once, pooled on sync, "
-          "searchable with bm25, no score leak")
+    from ash.llm_providers import LiteLLMProvider
+
+    class Scripted(LiteLLMProvider):
+        def __init__(self):
+            self.calls = 0
+
+        def chat(self, messages, temperature=None, schema=None):
+            self.calls += 1
+            return '{"notes": ["n0 neighbours n1"]}'
+
+    llm = Scripted()
+    written = TextNotesSharing(["scout", "committer"], notes=NotesWriter(llm))
+    written.record("scout", 0, view, None)
+    written.record("scout", 0, view, None)
+    written.sync()
+    assert llm.calls == 2, "the llm writer is called on every step, as the extractor"
+    assert written.recall("committer", ["n0"], 4) == "[scout] n0 neighbours n1", \
+        "llm notes are pooled and searched the same way as environment text"
+    print("text_notes sharing demo ok: environment text or llm notes stored once, pooled on "
+          "sync, searchable with bm25, no score leak")
 
 
 if __name__ == "__main__":

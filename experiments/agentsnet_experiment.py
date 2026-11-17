@@ -6,8 +6,10 @@ arms and the graph grid); override anything on the command line:
     conda run -n qmul python experiments/agentsnet_experiment.py \\
         experiment.graph_sizes=[8,16] experiment.seeds=[0,1,2]
 
-An arm is ``<sharing mode>`` or ``<sharing mode>:<extractor mode>``, for example
-``none``, ``global_alignment:rules``, ``global_alignment:llm``, ``text_notes``.
+An arm is ``<sharing mode>`` or ``<sharing mode>:<option>``, for example
+``none``, ``text_notes`` (llm notes), ``text_notes:raw`` (environment text),
+``facts_text:llm`` (arm C), ``facts_newest:llm`` (arm D), ``global_alignment:llm``,
+``global_alignment:llm:plain`` (property types off) and ``rag_baseline:standard``.
 
 Every finished run is appended to ``runs.jsonl`` in the output directory, so a
 stopped experiment resumes by pointing ``experiment.out_dir`` at it. Growing the
@@ -43,6 +45,7 @@ from ash.kg import KGLog, read_log
 from ash.logger import get_logger, setup_logging
 from ash.probes import tally as tally_probes
 from ash.sharing import SharingMode
+from ash.text_notes.writer import WriterKind
 
 log = get_logger("agentsnet_experiment")
 ConfigStore.instance().store(name="base_config", node=Config)
@@ -76,6 +79,7 @@ def build_env(cfg: Config, spec: dict, graphs: dict):
 
 
 RAG_ENGINES = ("standard", "hipporag")
+FACT_MODES = (SharingMode.global_alignment, SharingMode.facts_text, SharingMode.facts_newest)
 
 
 @dataclass(frozen=True)
@@ -84,7 +88,13 @@ class Arm:
     sharing: SharingMode
     extractor: ExtractorMode | None = None
     rag_engine: str | None = None
+    writer: str | None = None
+    plain: bool = False
     solo: bool = False
+
+    @property
+    def llm_extraction(self) -> bool:
+        return self.extractor is ExtractorMode.llm or self.writer == WriterKind.llm
 
 
 def parse_arm(name: str) -> Arm:
@@ -95,10 +105,18 @@ def parse_arm(name: str) -> Arm:
         mode = SharingMode(sharing)
     except ValueError as err:
         raise ValueError(f"bad arm {name!r}: {err}") from err
-    if mode is SharingMode.global_alignment:
-        if option not in {m.value for m in ExtractorMode}:
+    if mode in FACT_MODES:
+        extractor, _, flag = option.partition(":")
+        if extractor not in {m.value for m in ExtractorMode}:
             raise ValueError(f"arm {name!r}: say which extractor, e.g. {sharing}:rules")
-        return Arm(name, mode, extractor=ExtractorMode(option))
+        if flag and (flag != "plain" or mode is not SharingMode.global_alignment):
+            raise ValueError(f"arm {name!r}: only global_alignment takes ':plain'")
+        return Arm(name, mode, extractor=ExtractorMode(extractor), plain=flag == "plain")
+    if mode is SharingMode.text_notes:
+        if option not in ("", WriterKind.raw):
+            raise ValueError(f"arm {name!r}: text_notes is llm notes; text_notes:raw is "
+                             "environment text")
+        return Arm(name, mode, writer=option or WriterKind.llm)
     if mode is SharingMode.rag_baseline:
         if option and option not in RAG_ENGINES:
             raise ValueError(f"arm {name!r}: the rag engine is one of {RAG_ENGINES}")
@@ -127,6 +145,14 @@ class Recorder:
         return self.agent.fallbacks
 
     @property
+    def prompt_chars(self) -> list[int]:
+        return getattr(self.agent, "prompt_chars", [])
+
+    @property
+    def prompt_tokens(self) -> list[int]:
+        return getattr(self.agent, "prompt_tokens", [])
+
+    @property
     def last_thought(self) -> str | None:
         return getattr(self.agent, "last_thought", None)
 
@@ -149,7 +175,7 @@ def count_uploads(sharing) -> dict[str, int]:
         def counted(send=send):
             payload = send()
             counts["items"] += sum(len(payload.get(k, ()))
-                                   for k in ("asserted", "entities", "notes"))
+                                   for k in ("asserted", "entities", "notes", "facts"))
             return payload
 
         client.send = counted
@@ -205,6 +231,10 @@ def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None,
         cfg.extractor.mode = arm.extractor
     if arm.rag_engine is not None:
         cfg.rag.engine = arm.rag_engine
+    if arm.writer is not None:
+        cfg.sharing.writer = arm.writer
+    if arm.plain:
+        cfg.plain_relations = True
     if arm.solo:
         cfg.agent.history_turns = cfg.agent.solo_history_turns
     random.seed(seed)
@@ -228,6 +258,8 @@ def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None,
     sets, repeated_sets = (wasted(committer.actions, "set")
                            if graph_task and committer else (0, 0))
     chars = [c for a in agents.values() for c in a.knowledge_chars]
+    prompt_chars = [c for a in agents.values() for c in a.prompt_chars]
+    prompt_tokens = [c for a in agents.values() for c in a.prompt_tokens]
     decisions = sum(len(a.actions) for a in agents.values())
     record = {
         "goal": goal_of(env),
@@ -238,6 +270,9 @@ def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None,
         "upload_bytes": sum(sum(h.get("upload", {}).values()) for h in result["history"]),
         "download_bytes": sum(sum(h.get("download", {}).values()) for h in result["history"]),
         "context_chars_mean": sum(chars) / len(chars) if chars else 0.0,
+        "prompt_chars_mean": sum(prompt_chars) / len(prompt_chars) if prompt_chars else 0.0,
+        "prompt_tokens_mean": sum(prompt_tokens) / len(prompt_tokens) if prompt_tokens else 0.0,
+        "prompt_tokens_total": sum(prompt_tokens),
         "inspections": inspections, "repeated_inspections": repeated_inspections,
         "distinct_inspected": inspections - repeated_inspections,
         "sets": sets, "repeated_sets": repeated_sets,
@@ -247,8 +282,8 @@ def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None,
         **tally_probes(result["probes"]),
         "probe_calls": sum(a.probe_calls for a in agents.values()),
         "probes": result["probes"],
-        "extractor_calls": len(env.roles) + decisions if (arm.sharing is SharingMode.global_alignment
-                                     and arm.extractor is ExtractorMode.llm) else 0,
+        "extractor_calls": len(env.roles) + decisions if arm.llm_extraction else 0,
+        "notes_too_long": getattr(getattr(sharing, "notes", None), "too_long", 0),
         "seconds": round(time.monotonic() - start, 1),
     }
     if isinstance(sharing, GlobalAlignmentSharing) and graph_task:

@@ -13,7 +13,7 @@ SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${SCRIPTS}/.." && pwd)"
 OUT="${OUT:-outputs/thesis}"
 PROBE_EVERY="${PROBE_EVERY:-3}"
-ARMS="experiment.arms=[none,solo,text_notes,rag_baseline:standard,rag_baseline:hipporag,global_alignment:rules,global_alignment:llm]"
+ARMS="experiment.arms=[none,solo,text_notes:raw,rag_baseline:standard,rag_baseline:hipporag,global_alignment:rules,global_alignment:llm]"
 GAMES="experiment.games=[0,1,2,3,4,5,6,7,8,9,10,11]"
 COMMON=("${ARMS}" "experiment.probe_every=${PROBE_EVERY}" "log_kg=true")
 

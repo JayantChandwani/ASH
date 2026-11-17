@@ -48,6 +48,8 @@ class Agent:
         self.trimmed = 0
         self.last_thought: str | None = None
         self.probe_calls = 0
+        self.prompt_chars: list[int] = []
+        self.prompt_tokens: list[int] = []
 
     def _fit(self, turn: dict) -> list[dict]:
         system = {"role": "system", "content": self.system_prompt}
@@ -85,7 +87,10 @@ class Agent:
         self.last_thought = None
         self.calls += 1
         turn = self._turn(observation, knowledge)
-        raw = self.provider.chat(self._fit(turn),
+        messages = self._fit(turn)
+        self.prompt_chars.append(sum(len(m["content"]) for m in messages))
+        self.prompt_tokens.append(self.provider.prompt_tokens(messages))
+        raw = self.provider.chat(messages,
                                  schema=stateact_schema(schema) if stateact else schema)
         if self.history_turns != 0:
             self.thread += [turn, {"role": "assistant", "content": raw}]
@@ -196,6 +201,9 @@ def demo():
     assert all(tight.prompt_tokens(m) <= 200 for m in tight.seen), \
         "the oldest turns are dropped until the prompt fits the budget"
     assert squeezed.trimmed > 0 and '"step": 11' in tight.seen[-1][-1]["content"]
+    assert squeezed.prompt_chars == [sum(len(m["content"]) for m in sent) for sent in tight.seen], \
+        "the whole prompt of every decision is measured, history included"
+    assert squeezed.prompt_tokens == [tight.prompt_tokens(sent) for sent in tight.seen]
 
     from ash.probes import UNKNOWN
 

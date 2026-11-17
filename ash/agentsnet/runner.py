@@ -69,7 +69,20 @@ def make_sharing(cfg: Config, roles: Collection[str],
     if mode is SharingMode.text_notes:
         from ash.envs import writer_for
         from ash.text_notes.sharing import TextNotesSharing
-        return TextNotesSharing(roles, write=writer_for(cfg))
+        from ash.text_notes.writer import NotesWriter, WriterKind
+        if WriterKind(cfg.sharing.writer) is WriterKind.raw:
+            return TextNotesSharing(roles, write=writer_for(cfg))
+        writer = NotesWriter(make_provider(cfg.extractor_llm), window=cfg.extractor.window,
+                             contexts=contexts, layout=cfg.extractor.layout,
+                             role_context=cfg.extractor.role_context,
+                             ignore_keys=cfg.extractor.ignore_keys,
+                             note_chars=cfg.sharing.note_chars)
+        return TextNotesSharing(roles, notes=writer)
+    if mode in (SharingMode.facts_text, SharingMode.facts_newest):
+        from ash.text_notes.facts import FactsTextSharing
+        return FactsTextSharing(roles, make_extractor(cfg, contexts or {}),
+                                relations=schema_for(cfg),
+                                newest=mode is SharingMode.facts_newest)
     if mode is SharingMode.rag_baseline:
         from ash.envs import writer_for
         from ash.rag_baseline.sharing import RAGBaselineSharing
@@ -207,6 +220,7 @@ def demo():
         cfg = Config()
         cfg.sharing.mode = mode
         cfg.extractor.mode = ExtractorMode.rules
+        cfg.sharing.writer = "raw"
         env = VertexCoverEnv(EnvConfig(), rounds=3, local_epochs=2, graph=graph)
         agents = {SCOUT: Scripted(SCOUT), COMMITTER: Scripted(COMMITTER)}
         original = runner.make_embedder
@@ -217,7 +231,8 @@ def demo():
             runner.make_embedder = original
         return run_protocol(env, agents, sharing), agents, env, sharing
 
-    offline = (SharingMode.none, SharingMode.text_notes, SharingMode.global_alignment)
+    offline = (SharingMode.none, SharingMode.text_notes, SharingMode.global_alignment,
+               SharingMode.facts_text, SharingMode.facts_newest)
     for mode in offline:
         out, agents, env, _ = run(mode)
         assert len(out["history"]) == 3 and out["rejected"] == 0 and out["fallbacks"] == 0, mode
@@ -232,6 +247,13 @@ def demo():
 
     from ash.global_alignment.sharing import GlobalAlignmentSharing
     from ash.rag_baseline.sharing import RAGBaselineSharing
+
+    llm_cfg = Config()
+    llm_cfg.sharing.mode = SharingMode.text_notes
+    from ash.text_notes.sharing import TextNotesSharing
+    written = make_sharing(llm_cfg, (SCOUT, COMMITTER), {})
+    assert isinstance(written, TextNotesSharing) and written.notes is not None, \
+        "text_notes uses the llm writer unless the raw writer is asked for"
 
     rag_cfg = Config()
     rag_cfg.sharing.mode = SharingMode.rag_baseline
@@ -261,6 +283,7 @@ def demo():
         cfg = Config(log_kg=True)
         cfg.sharing.mode = SharingMode.text_notes
         cfg.extractor.mode = ExtractorMode.rules
+        cfg.sharing.writer = "raw"
         env = VertexCoverEnv(EnvConfig(), rounds=2, local_epochs=1, graph=graph)
         log = KGLog(Path(tmp) / "kg_log.jsonl", enabled=cfg.log_kg)
         run_protocol(env, {SCOUT: Scripted(SCOUT), COMMITTER: Scripted(COMMITTER)},
@@ -273,6 +296,7 @@ def demo():
         cfg = Config()
         cfg.sharing.mode = mode
         cfg.extractor.mode = ExtractorMode.rules
+        cfg.sharing.writer = "raw"
         env = VertexCoverEnv(EnvConfig(), rounds=3, local_epochs=2, graph=graph)
         agents = {SCOUT: Scripted(SCOUT), COMMITTER: Scripted(COMMITTER)}
         sharing = make_sharing(cfg, env.roles, env.prompts)

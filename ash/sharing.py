@@ -24,6 +24,8 @@ class SharingMode(StrEnum):
     none = "none"
     global_alignment = "global_alignment"
     text_notes = "text_notes"
+    facts_text = "facts_text"
+    facts_newest = "facts_newest"
     rag_baseline = "rag_baseline"
 
 
@@ -31,6 +33,8 @@ class SharingMode(StrEnum):
 class SharingConfig:
     mode: SharingMode = SharingMode.global_alignment
     retrieve_k: int = 8
+    writer: str = "llm"
+    note_chars: int = 60
 
 
 class Sharing(Protocol):
