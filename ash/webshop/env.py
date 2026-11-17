@@ -18,6 +18,7 @@ WAIT = "wait[instruction]"
 SEARCH = "search["
 CLICK = "click["
 SEARCH_BUTTON = "search"
+HIDDEN = frozenset({SEARCH_BUTTON, "description", "features", "reviews"})
 GOAL_SEED = 233
 SEARCH_TEMPLATE = "search[<your search words>]"
 PLACEHOLDERS = frozenset({"keywords", "your search words", "search words"})
@@ -88,7 +89,7 @@ class WebShopEngine:
 
     def actions(self) -> list[str]:
         available = self.env.get_available_actions()
-        labels = [c for c in available.get("clickables") or [] if c != SEARCH_BUTTON]
+        labels = [c for c in available.get("clickables") or [] if c not in HIDDEN]
         search = [SEARCH_TEMPLATE] if available.get("has_search_bar") else []
         return search + [f"{CLICK}{label}]" for label in labels]
 
@@ -109,6 +110,7 @@ class WebShopEnv:
         self.used = dict.fromkeys(self.roles, 0)
         self.engine = engine if engine is not None else WebShopEngine(self.cfg)
         self.rejected = 0
+        self.feedback: dict[str, str] = {}
         self.steps = 0
         self.reward = 0.0
         self.done = False
@@ -125,6 +127,7 @@ class WebShopEnv:
         self.done = False
         self.steps = 0
         self.product = None
+        self.feedback = {}
         return self.observation
 
     def _page(self, full: bool = False) -> str:
@@ -169,10 +172,13 @@ class WebShopEnv:
     def observe(self, agent: str) -> dict:
         if agent not in self.used:
             raise ValueError(f"unknown agent {agent!r}")
-        return {"agent": agent, "terms": self.terms(agent),
+        view = {"agent": agent, "terms": self.terms(agent),
                 "observation": self._visible(agent),
                 "product": self.product if agent != REQUESTER else None,
                 "actions": self._actions_for(agent)}
+        if agent in self.feedback:
+            view["feedback"] = self.feedback[agent]
+        return view
 
     def _actions_for(self, agent: str) -> list[str]:
         if agent == REQUESTER:
@@ -205,14 +211,18 @@ class WebShopEnv:
             return False
         if command == WAIT and agent in (REQUESTER, SHOPPER):
             self.used[agent] += 1
+            self.feedback.pop(agent, None)
             return True
         if agent == REQUESTER:
             self.rejected += 1
             return False
-        if not command.startswith((SEARCH, CLICK)) or not command.endswith("]") \
-                or (command.startswith(SEARCH) and not self._real_search(command)):
+        problem = self._problem(command)
+        if problem:
             self.rejected += 1
+            self.feedback[agent] = f"Your last action {command} did nothing: {problem}"
             return False
+        self.feedback.pop(agent, None)
+        command = command.lower() if command.startswith(CLICK) else command
         offered = self.available
         self.observation, reward, done = self.engine.step(command)
         self.reward = reward
@@ -231,6 +241,19 @@ class WebShopEnv:
                 or SEARCH_TEMPLATE in self.available:
             return None
         return self.product
+
+    def _problem(self, command: str) -> str:
+        if not command.startswith((SEARCH, CLICK)) or not command.endswith("]"):
+            return "choose one of the listed actions."
+        if command.startswith(SEARCH):
+            if not self._real_search(command):
+                return "write your own search words in place of the placeholder."
+            if SEARCH_TEMPLATE not in self.available:
+                return "you can only search from the search page; click back to search first."
+            return ""
+        if command.lower() not in {a.lower() for a in self.available}:
+            return "that label is not on this page. Choose one of the listed actions."
+        return ""
 
     @staticmethod
     def _real_search(command: str) -> bool:
@@ -310,7 +333,12 @@ def demo():
     assert env.act(SHOPPER, {"action": WAIT}) and env.observation == page, \
         "the shopper can wait for the instruction; waiting uses a turn, not the shop"
     assert env.used[SHOPPER] == 2 and env.breakdown()["steps"] == 1
-    assert env.act(SHOPPER, {"action": f"{CLICK}red mug]"})
+    assert not env.act(SHOPPER, {"action": f"{CLICK}buy now]"}), "a label not on the page is refused"
+    note = env.observe(SHOPPER).get("feedback", "")
+    assert "did nothing" in note and "buy now" in note, "and the shopper is told so"
+    assert "feedback" not in env.observe(REQUESTER), "only the agent that acted hears it"
+    assert env.act(SHOPPER, {"action": f"{CLICK}RED MUG]"}), "labels match whatever their case"
+    assert "feedback" not in env.observe(SHOPPER), "a working action clears the note"
     assert env.score() == 0.0
     assert env.act(SHOPPER, {"action": f"{CLICK}buy now]"})
     assert env.score() == 1.0 and env.done
@@ -333,7 +361,7 @@ def demo():
     real = ""
     if (Path(WebShopConfig().root).expanduser() / "web_agent_site").is_dir():
         first = WebShopEnv(WebShopConfig(goal_index=3), rounds=1, local_epochs=1)
-        again = WebShopEnv(WebShopConfig(goal_index=3), rounds=1, local_epochs=1)
+        again = WebShopEnv(WebShopConfig(goal_index=3), rounds=1, local_epochs=8)
         other = WebShopEnv(WebShopConfig(goal_index=4), rounds=1, local_epochs=1,
                            engine=first.engine)
         assert first.instruction == again.instruction != other.instruction, \
@@ -346,6 +374,21 @@ def demo():
         listed = again.observe(SHOPPER)["actions"]
         assert listed and not any(a.startswith(SEARCH) for a in listed), \
             "search is offered only where webshop has a search bar"
+        assert not again.act(SHOPPER, {"action": "search[pillow]"}), \
+            "and a search from another page is refused, with a note"
+        product = next(a for a in listed
+                       if a.startswith(CLICK) and PRODUCT_ID.match(a[len(CLICK):-1]))
+        assert again.act(SHOPPER, {"action": product.upper().replace("CLICK[", "click[")})
+        assert again.product == product[len(CLICK):-1].upper(), \
+            "a product clicked in capitals is still tracked"
+        assert not again.act(SHOPPER, {"action": "click[some product title]"})
+        assert "not on this page" in again.observe(SHOPPER)["feedback"]
+        page = again.observe(SHOPPER)["actions"]
+        assert "click[buy now]" in page and not {"click[description]", "click[features]",
+                                                   "click[reviews]"} & set(page), \
+            "a product page offers buy now and the options, never the description sub-pages"
+        assert not again.act(SHOPPER, {"action": "click[description]"}), \
+            "and a sub-page that is not offered cannot be opened"
         real = ", real engine: fixed goals"
     print("webshop env demo ok: requester reads the goal and cannot act, shopper acts and "
           f"never sees it, solo keeps both, and the score is the shop's own reward{real}")

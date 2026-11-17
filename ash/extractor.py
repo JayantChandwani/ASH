@@ -50,7 +50,7 @@ class ExtractorConfig:
     grounding: bool = False
     forms: bool = False
     role_context: bool = True
-    ignore_keys: list[str] = field(default_factory=lambda: ["terms", "score"])
+    ignore_keys: list[str] = field(default_factory=lambda: ["terms", "score", "feedback"])
 
 
 @dataclass(frozen=True)
@@ -103,7 +103,7 @@ class Extractor:
                  show_own_facts: bool = True, guidelines: bool = False,
                  grounding: bool = False, forms: bool = False,
                  role_context: bool = True,
-                 ignore_keys: Iterable[str] = ("terms", "score")):
+                 ignore_keys: Iterable[str] = ("terms", "score", "feedback")):
         if read is None and llm is None:
             raise ValueError("an extractor needs a reader or an llm")
         self.read = read

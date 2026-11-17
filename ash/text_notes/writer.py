@@ -34,7 +34,7 @@ class NotesWriter:
     def __init__(self, llm: LiteLLMProvider, window: int = 4,
                  contexts: Mapping[str, str] | None = None,
                  layout: str = ExtractorLayout.newest, role_context: bool = False,
-                 ignore_keys: Iterable[str] = ("terms", "score"), note_chars: int = 60):
+                 ignore_keys: Iterable[str] = ("terms", "score", "feedback"), note_chars: int = 60):
         self.llm = llm
         self.note_chars = note_chars
         self.too_long = 0

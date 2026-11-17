@@ -27,7 +27,7 @@ extractor:
   grounding: true
   forms: true
   role_context: false
-  ignore_keys: [terms, score]
+  ignore_keys: [terms, score, feedback]
 
 alignment:
   attach_distance: 0.0
