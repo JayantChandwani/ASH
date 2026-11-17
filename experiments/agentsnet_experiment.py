@@ -284,6 +284,7 @@ def run_one(cfg: Config, arm: Arm, env, seed: int, kg_path: Path | None,
         "probes": result["probes"],
         "extractor_calls": len(env.roles) + decisions if arm.llm_extraction else 0,
         "notes_too_long": getattr(getattr(sharing, "notes", None), "too_long", 0),
+        "notes_retries": getattr(getattr(sharing, "notes", None), "retries", 0),
         "seconds": round(time.monotonic() - start, 1),
     }
     if isinstance(sharing, GlobalAlignmentSharing) and graph_task:

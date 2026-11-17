@@ -38,6 +38,7 @@ class NotesWriter:
         self.llm = llm
         self.note_chars = note_chars
         self.too_long = 0
+        self.retries = 0
         self.window = window
         self.contexts = dict(contexts or {})
         self.layout = ExtractorLayout(layout)
@@ -53,21 +54,21 @@ class NotesWriter:
         self.units.setdefault(agent, []).append(
             Unit(round_id, self.last_seen.get(agent), action, visible))
         self.last_seen[agent] = visible
-        reply = self.llm.chat([{"role": "system", "content": SYSTEM_PROMPT},
-                               {"role": "user", "content": self._prompt(agent)}],
-                              schema=NOTES_SCHEMA)
-        try:
-            parsed = json.loads(reply)
-        except json.JSONDecodeError:
-            parsed = None
-        if not isinstance(parsed, dict) or not isinstance(parsed.get("notes"), list):
-            log.warning("notes(%s): reply was not the expected JSON", agent)
-            return []
+        messages = [{"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": self._prompt(agent)}]
+        reply = self.llm.chat(messages, schema=NOTES_SCHEMA)
+        notes = self._notes(agent, reply)
+        long = [n for n in notes if self._too_long(n)]
+        if long:
+            self.retries += 1
+            retry = self.llm.chat([*messages, {"role": "assistant", "content": reply},
+                                   {"role": "user", "content": self._shorter(long)}],
+                                  schema=NOTES_SCHEMA)
+            notes = [n for n in notes if not self._too_long(n)] + self._notes(agent, retry)
         written = self.written.setdefault(agent, set())
         fresh = []
-        for note in parsed["notes"]:
-            text = " ".join(str(note).split())
-            if len(text) > self.note_chars > 0:
+        for text in notes:
+            if self._too_long(text):
                 self.too_long += 1
                 log.debug("note over %d characters dropped: %r", self.note_chars, text)
                 continue
@@ -75,6 +76,25 @@ class NotesWriter:
                 written.add(normalized(text))
                 fresh.append(text)
         return fresh
+
+    def _notes(self, agent: str, reply: str) -> list[str]:
+        try:
+            parsed = json.loads(reply)
+        except json.JSONDecodeError:
+            parsed = None
+        if not isinstance(parsed, dict) or not isinstance(parsed.get("notes"), list):
+            log.warning("notes(%s): reply was not the expected JSON", agent)
+            return []
+        return [" ".join(str(note).split()) for note in parsed["notes"]]
+
+    def _too_long(self, text: str) -> bool:
+        return len(text) > self.note_chars > 0
+
+    def _shorter(self, long: list[str]) -> str:
+        listed = "\n".join(f"- {n}" for n in long)
+        return (f"These notes are longer than {self.note_chars} characters and would be "
+                f"thrown away:\n{listed}\nRewrite them as shorter notes, one fact each, "
+                f"each at most {self.note_chars} characters. Reply with only the rewritten notes.")
 
     def _prompt(self, agent: str) -> str:
         units = self.units.get(agent, [])[-self.window:]
@@ -92,13 +112,14 @@ def demo():
 
         def chat(self, messages, temperature=None, schema=None):
             assert schema == NOTES_SCHEMA
-            self.prompts.append(messages[1]["content"])
+            self.prompts.append(messages[-1]["content"])
             return self.replies.pop(0)
 
     llm = Scripted(['{"notes": ["Mug 1 lies on desk 1.", "Desk 1 holds nothing else."]}',
                     '{"notes": ["mug 1 lies  on desk 1.", "Key 1 lies on desk 1."]}',
                     "not json", '{"notes": "one string"}',
-                    '{"notes": ["Key 1 sits inside drawer 3, right next to a pen 2, a pencil 1 and a cd 3.", "Pen 2 lies in drawer 3."]}'])
+                    '{"notes": ["Key 1 sits inside drawer 3, right next to a pen 2, a pencil 1 and a cd 3.", "Pen 2 lies in drawer 3."]}',
+                    '{"notes": ["Key 1 sits inside drawer 3.", "Pencil 1 lies in drawer 3, right beside a cd 3, a pen 2 and a small key 4."]}'])
     writer = NotesWriter(llm, contexts={"scout": "find the key"})
     first = writer.observe("scout", 0, {"agent": "scout", "text": "On the desk 1, you see a mug 1.",
                                         "score": 0.5, "terms": ["desk 1"]})
@@ -115,8 +136,10 @@ def demo():
     assert writer.observe("scout", 3, {"agent": "scout", "text": "y"}) == []
     assert "at most 60 characters" in llm.prompts[0], "the writer is told the limit"
     capped = writer.observe("scout", 4, {"agent": "scout", "text": "z"})
-    assert capped == ["Pen 2 lies in drawer 3."] and writer.too_long == 1, \
-        "a note over the limit is dropped whole, never cut"
+    assert writer.retries == 1 and "longer than 60 characters" in llm.prompts[-1], \
+        "a note over the limit gets one retry, with the long notes named"
+    assert capped == ["Pen 2 lies in drawer 3.", "Key 1 sits inside drawer 3."], capped
+    assert writer.too_long == 1, "a note still over the limit after the retry is dropped whole"
     print("notes writer demo ok: same step layout as the extractor, new notes only, "
           "no score, bad replies give nothing, notes over the length limit dropped")
 
