@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from ash.agentsnet.env import EnvConfig, GraphTaskEnv
-from ash.agentsnet.tasks.matching import MatchingEnv
-from ash.agentsnet.tasks.vertex_cover import VertexCoverEnv
+from ash.envs.agentsnet.env import EnvConfig, GraphTaskEnv
+from ash.envs.agentsnet.tasks.matching import MatchingEnv
+from ash.envs.agentsnet.tasks.vertex_cover import VertexCoverEnv
 
 TaskFactory = Callable[..., GraphTaskEnv]
 
@@ -19,7 +19,7 @@ def make_env(cfg: EnvConfig, **kwargs) -> GraphTaskEnv:
 
 
 def demo():
-    from ash.agentsnet.testing import check_task_env, test_graph
+    from ash.envs.agentsnet.testing import check_task_env, test_graph
 
     graph = test_graph()
     for name, kind in TASKS.items():

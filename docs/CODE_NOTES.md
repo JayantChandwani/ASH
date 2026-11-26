@@ -261,7 +261,8 @@ values by member *name*, so `mode: global_alignment` in YAML only validates
 if the member is named `global_alignment`.
 
 `config.Config` is the whole run's config; `main.py` registers it with
-Hydra, runs `agentsnet.runner.run_from_config`, and writes `results.json`
+Hydra, builds one run through `envs.make_env` and `runner.run_protocol`, and
+writes `results.json`
 (config plus per-round history) into the Hydra output directory. Every
 setting can be overridden on the command line, for example
 `python -m ash.main sharing.mode=text_notes simulation.global_rounds=3`.
@@ -370,7 +371,7 @@ Debug mode has two inputs and the **operator override wins**:
 `debug` argument decides. Noisy third-party loggers (litellm, httpx, …) are
 pinned at `WARNING` either way, so debug mode is for our code, not theirs.
 
-## `agentsnet/env.py`
+## `envs/agentsnet/env.py`
 
 `GraphTaskEnv` is the shared base for AgentsNet tasks. It loads the graph,
 reads the node names off it, owns the round/epoch budget and the answer
@@ -404,7 +405,7 @@ the federated knowledge graph.
 and prompts agree, nothing is rejected, the score is in `[0, 1]`, and every
 observation is JSON-serialisable.
 
-## `agentsnet/tasks/vertex_cover.py`
+## `envs/agentsnet/tasks/vertex_cover.py`
 
 - `coverage < 1.0 → return coverage` is a **deliberate reproduction of an
   upstream bug**, not a mistake. Upstream tests each coordinator by removing
@@ -420,7 +421,7 @@ observation is JSON-serialisable.
   coordinators and how many nodes were answered. It is for analysis only and
   never feeds the score, so it does not touch the parity check.
 
-## `agentsnet/tasks/matching.py`
+## `envs/agentsnet/tasks/matching.py`
 
 Pair agents up. `get_score` is a **verbatim port of upstream**: a node loses a
 point for naming a node that is not a neighbour, for naming a neighbour that
@@ -446,11 +447,35 @@ is `1 - inconsistent / order`.
 - `pairing_breakdown` reports mutual pairs, paired nodes, abstentions,
   unanswered nodes and the true maximum matching. Analysis only.
 
-## `experiments/agentsnet_experiment.py`
+## `main.py`
 
-The paired experiment. The `experiment` section of the config picks the arms
-(`<sharing>` or `<sharing>:<extractor>`) and the graph grid; every arm runs on
-the same graph and seed, so differences are paired by task.
+One run start to finish, and the pieces the grid reuses: `build_env`, `run_one`,
+`Recorder`.
+
+- **Seeds** set `random` and `torch` per run. LLM sampling is not seeded, so
+  repeated seeds are independent samples, not exact replays.
+- **`run_one` takes a ready config.** An arm or the yaml decides the settings
+  before it is called; `run_one` deep-copies the config so nothing it sets
+  leaks into the next run of a grid.
+- **`Recorder`** wraps an agent to keep the actions it chose and the size of
+  the knowledge it saw. It forwards `fallbacks` and `last_thought` because
+  `run_protocol` reads those off the object it is handed.
+- **Fact quality** (`global_alignment` arms only) is scored against the true
+  graph: true and false shared edges, edge recall, shared answers that match
+  the environment, and facts outside `CONNECTED_TO`/`HAS_STATE`.
+- **Wasted actions**: `repeated_inspections` counts Scout inspections of a
+  node it already inspected; `repeated_sets` counts identical Committer sets.
+- **Record keys are chosen, not exhaustive.** Only `probes` is read by another
+  program (`probe_report.py`); every other key reaches `summary.json` through
+  a mean over numeric keys, so dropping one shrinks the summary and breaks no
+  code. Runs already in an `out_dir` keep the keys they were written with,
+  which is why `mean_*` can cover fewer runs than `runs`.
+
+## `experiments/comparison_grid.py`
+
+The paired grid. The `experiment` section of the config picks the arms
+(`<sharing>` or `<sharing>:<extractor>`) and the task grid; every arm runs on
+the same task and seed, so differences are paired by task.
 
 - **Resumable.** Each finished run is one line in `runs.jsonl`; pointing
   `experiment.out_dir` at an old run skips what is done. Failed runs go to
@@ -459,13 +484,6 @@ the same graph and seed, so differences are paired by task.
 - **Protocol lock.** `protocol.json` holds every setting except the grid
   keys (`GRID_KEYS`). Growing the grid on resume is fine; changing anything
   else is refused, because old and new runs would not be comparable.
-- **Seeds** set `random` and `torch` per run. LLM sampling is not seeded, so
-  repeated seeds are independent samples, not exact replays.
-- **Fact quality** (`global_alignment` arms only) is scored against the true
-  graph: true and false shared edges, edge recall, shared answers that match
-  the environment, and facts outside `CONNECTED_TO`/`HAS_STATE`.
-- **Wasted actions**: `repeated_inspections` counts Scout inspections of a
-  node it already inspected; `repeated_sets` counts identical Committer sets.
 - `summary.json` gives per-arm means, the perfect-solve rate, the mean score
   curve, perfect rate by graph size, and paired differences against
   `reference_arm` with 95% bootstrap intervals over tasks.
@@ -501,3 +519,27 @@ The fix is to thread the relation map through both functions (`canonical(t, by_n
 and `fact_key(t, by_name)`), with every in-class call site passing `self.by_name`.
 Deferred to B2, which rewrites the ALFWorld extractor and will exercise these
 paths with a non-AgentsNet schema.
+
+## `global_alignment/typed_ppr.py`
+
+Plain PPR (`ppr.py`) builds its walk from every fact's subject and object and ignores
+the relation. In AgentsNet vertex cover many nodes answer `Yes`, so `Yes` becomes the
+most connected node, the walk piles mass on it, and answer facts push the neighbour
+edges out of the top 8. That is why `lookup` is the default.
+
+`typed_ppr` keeps the walk on the structure. A node is an **entity** if it is the
+subject of any fact, or the object of a relation whose schema says `symmetric` or
+names a `shared_slot`. Everything else is a **value**: `Yes`, `True`, a price, a
+product attribute. Only facts linking two entities become links, so a shared answer
+value can neither be seeded nor walked through, and a value fact is scored by the mass
+of its subject alone. Entities are therefore decided by the schema's properties, never
+by a relation name or an environment, which is what makes one retriever work across
+all three schemas.
+
+The power iteration lives in `pagerank()` in `ppr.py` and both retrievers call it, so
+there is one implementation of the walk. `lookup` and `ppr` are untouched, and
+`typed_ppr` only runs when `alignment.retriever=typed_ppr` is passed.
+
+With `plain_relations=true` nothing is structural, so entities are subjects only and
+the walk has no links. That is the honest reading of E-off, and the retriever still
+answers from value facts.

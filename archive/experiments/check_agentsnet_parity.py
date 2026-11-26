@@ -99,7 +99,7 @@ def main() -> int:
     failed = False
     for task, (class_name, helpers) in TASKS.items():
         want_fn = upstream_scorer(class_name, helpers)
-        module = importlib.import_module(f"ash.agentsnet.tasks.{task}")
+        module = importlib.import_module(f"ash.envs.agentsnet.tasks.{task}")
         checked = crashes = mismatches = 0
         examples = []
         for gname, g in small_graphs().items():

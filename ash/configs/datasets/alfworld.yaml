@@ -5,7 +5,7 @@ relations: alfworld
 alfworld:
   split: true
   train_eval: eval_out_of_distribution
-  config_path: ash/alfworld/config.yaml
+  config_path: ash/envs/alfworld/config.yaml
   max_steps: 50
   game_index: 0
 

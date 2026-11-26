@@ -39,9 +39,9 @@ from pathlib import Path
 
 import torch
 
-from ash.agentsnet.env import EnvConfig
-from ash.agentsnet.registry import make_env
-from ash.agentsnet.runner import build_agents, make_sharing, run_protocol
+from ash.envs.agentsnet.env import EnvConfig
+from ash.envs.agentsnet.registry import make_env
+from ash.runner import build_agents, make_sharing, run_protocol
 from ash.config import Config
 from ash.extractor import ExtractorMode
 from ash.global_alignment.sharing import GlobalAlignmentSharing

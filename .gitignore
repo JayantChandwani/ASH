@@ -19,3 +19,5 @@ outputs/
 CLAUDE.local.md
 AGENTS.md
 *.gif
+
+scripts/sync_outputs.sh

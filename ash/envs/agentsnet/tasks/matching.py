@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import networkx as nx
 
-from ash.agentsnet.env import COMMITTER, SCOUT, SOLO, GraphTaskEnv
+from ash.envs.agentsnet.env import COMMITTER, SCOUT, SOLO, GraphTaskEnv
 from ash.prompts import load
 
 NONE = "None"
@@ -72,8 +72,8 @@ class MatchingEnv(GraphTaskEnv):
 def demo():
     import networkx as nx
 
-    from ash.agentsnet.env import EnvConfig
-    from ash.agentsnet.testing import check_task_env
+    from ash.envs.agentsnet.env import EnvConfig
+    from ash.envs.agentsnet.testing import check_task_env
 
     graph = nx.path_graph(4)
     nx.set_node_attributes(graph, dict(zip(graph.nodes, "ABCD", strict=True)), "name")

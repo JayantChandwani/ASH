@@ -70,7 +70,7 @@ def write_observation(observation: dict) -> str:
 
 
 def demo():
-    from ash.alfworld.env import SCOUT
+    from ash.envs.alfworld.env import SCOUT
 
     def read(text: str, agent: str = SCOUT) -> set[tuple[str, str, str]]:
         return {t.key() for t in read_observation({"agent": agent, "observation": text})}

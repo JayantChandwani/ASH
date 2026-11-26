@@ -8,7 +8,7 @@ from typing import Any
 
 import yaml
 
-from ash.alfworld.env import (
+from ash.envs.alfworld.env import (
     PROMPTS,
     ROLES,
     SCOUT,

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ash.agentsnet.env import COMMITTER, SCOUT, SOLO
+from ash.envs.agentsnet.env import COMMITTER, SCOUT, SOLO
 from ash.kg import Triple
 
 
@@ -36,8 +36,8 @@ def write_observation(observation: dict) -> str:
 def demo():
     import networkx as nx
 
-    from ash.agentsnet.env import EnvConfig
-    from ash.agentsnet.tasks.vertex_cover import YES, VertexCoverEnv
+    from ash.envs.agentsnet.env import EnvConfig
+    from ash.envs.agentsnet.tasks.vertex_cover import YES, VertexCoverEnv
     from ash.extractor import Extractor
 
     graph = nx.connected_watts_strogatz_graph(6, 3, 0.3, seed=1)

@@ -58,7 +58,7 @@ class TextNotesSharing:
 
 
 def demo():
-    from ash.agentsnet.extractor import write_observation
+    from ash.envs.agentsnet.extractor import write_observation
 
     sharing = TextNotesSharing(["scout", "committer"], write=write_observation)
     assert sharing.recall("committer", ["n0"], 4) == "", "nothing before the first sync"

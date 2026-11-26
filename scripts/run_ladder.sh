@@ -21,7 +21,7 @@ if [ -n "${ASH_CONTEXT_TOKENS:-}" ]; then
     CONTEXT=("agent_llm.num_ctx=${ASH_CONTEXT_TOKENS}" "extractor_llm.num_ctx=${ASH_CONTEXT_TOKENS}")
 fi
 
-CMD=("${PY[@]}" "${REPO}/experiments/agentsnet_experiment.py" "datasets=$DATASET" "${CONTEXT[@]}" "$@")
+CMD=("${PY[@]}" "${REPO}/experiments/comparison_grid.py" "datasets=$DATASET" "${CONTEXT[@]}" "$@")
 
 if [ "${DRY_RUN:-0}" = "1" ]; then
     echo "python from: ${PY_FROM}"

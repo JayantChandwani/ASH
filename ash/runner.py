@@ -5,10 +5,10 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from ash.agent import Agent, AgentConfig
-from ash.agentsnet.registry import make_env
 from ash.config import Config
 from ash.env import Env
 from ash.extractor import Extractor, ExtractorMode
+from ash.global_alignment.relations import schema_for
 from ash.kg import KGLog
 from ash.llm_providers import LLMConfig, make_embedder, make_provider
 from ash.probes import record as record_probe
@@ -31,15 +31,8 @@ def build_agents(env: Env, llm_cfg: LLMConfig,
             for role in env.roles}
 
 
-def schema_for(cfg: Config) -> tuple:
-    from ash.global_alignment.relations import load, plain
-
-    relations = load(cfg.relations)
-    return plain(relations) if cfg.plain_relations else relations
-
-
 def make_extractor(cfg: Config, contexts: Mapping[str, str]) -> Extractor:
-    relations = schema_for(cfg)
+    relations = schema_for(cfg.relations, typed=not cfg.plain_relations)
     options: dict[str, Any] = {
         "window": cfg.extractor.window,
         "relations": relations,
@@ -65,7 +58,8 @@ def make_sharing(cfg: Config, roles: Collection[str],
         from ash.global_alignment.sharing import GlobalAlignmentSharing
         return GlobalAlignmentSharing(roles, make_extractor(cfg, contexts or {}),
                                       make_embedder(cfg.embedder), cfg.alignment,
-                                      relations=schema_for(cfg))
+                                      relations=schema_for(cfg.relations,
+                                                           typed=not cfg.plain_relations))
     if mode is SharingMode.text_notes:
         from ash.envs import writer_for
         from ash.text_notes.sharing import TextNotesSharing
@@ -81,7 +75,8 @@ def make_sharing(cfg: Config, roles: Collection[str],
     if mode in (SharingMode.facts_text, SharingMode.facts_newest):
         from ash.text_notes.facts import FactsTextSharing
         return FactsTextSharing(roles, make_extractor(cfg, contexts or {}),
-                                relations=schema_for(cfg),
+                                relations=schema_for(cfg.relations,
+                                                     typed=not cfg.plain_relations),
                                 newest=mode is SharingMode.facts_newest)
     if mode is SharingMode.rag_baseline:
         from ash.envs import writer_for
@@ -162,15 +157,6 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
             "history": history}
 
 
-def run_from_config(cfg: Config, output_dir: Path) -> dict:
-    env = make_env(cfg.env, rounds=cfg.simulation.global_rounds,
-                   local_epochs=cfg.simulation.local_epochs)
-    agents = build_agents(env, cfg.agent_llm, cfg.agent)
-    sharing = make_sharing(cfg, env.roles, env.prompts)
-    kg_log = KGLog(output_dir / "kg_log.jsonl", enabled=cfg.log_kg)
-    return run_protocol(env, agents, sharing, cfg.sharing.retrieve_k, kg_log)
-
-
 def demo():
     import hashlib
     import tempfile
@@ -178,9 +164,9 @@ def demo():
     import networkx as nx
     import torch
 
-    import ash.agentsnet.runner as runner
-    from ash.agentsnet.env import COMMITTER, SCOUT, EnvConfig
-    from ash.agentsnet.tasks.vertex_cover import YES, VertexCoverEnv
+    import ash.runner as runner
+    from ash.envs.agentsnet.env import COMMITTER, SCOUT, EnvConfig
+    from ash.envs.agentsnet.tasks.vertex_cover import YES, VertexCoverEnv
     from ash.kg import read_log
 
     class Scripted:

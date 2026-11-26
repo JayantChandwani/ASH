@@ -3,15 +3,15 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from ash.agent import AgentConfig
-from ash.agentsnet.env import EnvConfig
-from ash.alfworld.env import AlfWorldConfig
+from ash.envs.agentsnet.env import EnvConfig
+from ash.envs.alfworld.env import AlfWorldConfig
+from ash.envs.webshop.env import WebShopConfig
 from ash.extractor import ExtractorConfig
 from ash.fl.simulation import SimulationConfig
 from ash.global_alignment.server import AlignmentConfig
 from ash.llm_providers import EmbedderConfig, LLMConfig
 from ash.rag_baseline.server import RAGConfig
 from ash.sharing import SharingConfig
-from ash.webshop.env import WebShopConfig
 
 
 @dataclass
@@ -31,6 +31,7 @@ class ExperimentConfig:
     summarize_only: bool = False
     log_trajectory: bool = True
     probe_every: int = 0
+    plot: bool = True
 
 
 @dataclass

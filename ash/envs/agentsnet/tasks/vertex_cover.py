@@ -4,7 +4,7 @@ import itertools
 
 import networkx as nx
 
-from ash.agentsnet.env import COMMITTER, SCOUT, SOLO, EnvConfig, GraphTaskEnv
+from ash.envs.agentsnet.env import COMMITTER, SCOUT, SOLO, EnvConfig, GraphTaskEnv
 from ash.prompts import load
 
 YES, NO = "Yes", "No"
@@ -135,7 +135,7 @@ def demo():
     assert shared is not None and shared.seen and shared.answer == "yes", \
         "after sharing, the committer is asked about it"
 
-    from ash.agentsnet.testing import check_task_env
+    from ash.envs.agentsnet.testing import check_task_env
     check_task_env(VertexCoverEnv(EnvConfig(), rounds=2, local_epochs=2, graph=graph))
     print("vertex_cover demo ok: two roles, disjoint visibility, budget enforced")
 

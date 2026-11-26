@@ -4,7 +4,7 @@ import json
 
 import networkx as nx
 
-from ash.agentsnet.env import EnvConfig, load_graph
+from ash.envs.agentsnet.env import EnvConfig, load_graph
 from ash.env import Env
 
 

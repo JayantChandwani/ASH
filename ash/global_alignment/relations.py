@@ -35,6 +35,11 @@ def load(name: str) -> tuple[Relation, ...]:
                  for entry in data.get("relations", ()))
 
 
+def schema_for(name: str, typed: bool = True) -> tuple[Relation, ...]:
+    relations = load(name)
+    return relations if typed else plain(relations)
+
+
 def by_name(relations: tuple[Relation, ...]) -> dict[str, Relation]:
     return {r.name: r for r in relations}
 

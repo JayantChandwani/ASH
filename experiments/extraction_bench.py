@@ -10,10 +10,10 @@ import hydra
 from hydra.core.config_store import ConfigStore
 from omegaconf import DictConfig, OmegaConf
 
-from ash.agentsnet.runner import schema_for
 from ash.config import Config
 from ash.envs import make_env, reader_for
 from ash.extractor import Extractor, fact_key
+from ash.global_alignment.relations import schema_for
 from ash.llm_providers import LiteLLMProvider, make_provider
 
 ConfigStore.instance().store(name="base_config", node=Config)
@@ -160,7 +160,7 @@ def print_table(summary: dict) -> None:
 def main(raw: DictConfig) -> None:
     cfg: Config = OmegaConf.to_object(raw)  # type: ignore[assignment]
     bench = cfg.bench
-    relations = schema_for(cfg)
+    relations = schema_for(cfg.relations, typed=not cfg.plain_relations)
     reader = reader_for(cfg)
     contexts = dict(make_env(cfg).prompts)
 

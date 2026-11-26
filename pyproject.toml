@@ -21,9 +21,10 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest==9.1.1"]
+plots = ["matplotlib>=3.8"]
 
 [tool.setuptools.packages.find]
 where = ["."]
 
 [tool.setuptools.package-data]
-ash = ["prompts/**/*.txt", "global_alignment/schemas/*.yaml"]
+ash = ["prompts/**/*.txt", "global_alignment/schemas/*.yaml", "envs/alfworld/*.yaml"]
