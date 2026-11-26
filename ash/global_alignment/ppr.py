@@ -13,6 +13,29 @@ log = get_logger(__name__)
 Graph = dict[str, dict[str, float]]
 
 
+def pagerank(graph: Graph, seeds: dict[str, float], damping: float = 0.85,
+             iters: int = 20) -> dict[str, float]:
+    nodes = sorted(set(graph) | set(seeds))
+    index = {n: i for i, n in enumerate(nodes)}
+    restart = np.zeros(len(nodes))
+    for node, weight in seeds.items():
+        restart[index[node]] += weight
+    if restart.sum() == 0:
+        return {}
+    restart /= restart.sum()
+    transition = np.zeros((len(nodes), len(nodes)))
+    for source, neighbours in graph.items():
+        total = sum(neighbours.values())
+        for target, weight in neighbours.items():
+            transition[index[target], index[source]] += weight / total
+    dangling = transition.sum(axis=0) < 1e-12
+    p = restart.copy()
+    for _ in range(iters):
+        p = ((1 - damping) * restart
+             + damping * (transition @ p + p[dangling].sum() * restart))
+    return {nodes[i]: float(p[i]) for i in range(len(nodes))}
+
+
 class PPRRetriever(Retriever[Triple]):
 
     def __init__(self, store: KGStore, damping: float = 0.85, iters: int = 20):
@@ -56,25 +79,7 @@ class PPRRetriever(Retriever[Triple]):
         return seeds
 
     def _pagerank(self, graph: Graph, seeds: dict[str, float]) -> dict[str, float]:
-        nodes = sorted(set(graph) | set(seeds))
-        index = {n: i for i, n in enumerate(nodes)}
-        restart = np.zeros(len(nodes))
-        for node, weight in seeds.items():
-            restart[index[node]] += weight
-        if restart.sum() == 0:
-            return {}
-        restart /= restart.sum()
-        transition = np.zeros((len(nodes), len(nodes)))
-        for source, neighbours in graph.items():
-            total = sum(neighbours.values())
-            for target, weight in neighbours.items():
-                transition[index[target], index[source]] += weight / total
-        dangling = transition.sum(axis=0) < 1e-12
-        p = restart.copy()
-        for _ in range(self.iters):
-            p = ((1 - self.damping) * restart
-                 + self.damping * (transition @ p + p[dangling].sum() * restart))
-        return {nodes[i]: float(p[i]) for i in range(len(nodes))}
+        return pagerank(graph, seeds, self.damping, self.iters)
 
 
 def demo():

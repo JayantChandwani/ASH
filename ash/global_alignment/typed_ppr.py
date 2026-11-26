@@ -1,0 +1,135 @@
+from __future__ import annotations
+
+from collections.abc import Collection
+
+from ash.global_alignment import relations as schema
+from ash.global_alignment.ppr import Graph, pagerank
+from ash.kg import KGStore, Triple
+from ash.logger import get_logger
+from ash.retrieval import Retriever, newest, tokens, words
+
+log = get_logger(__name__)
+
+
+class TypedPPRRetriever(Retriever[Triple]):
+
+    def __init__(self, store: KGStore, relations: tuple, damping: float = 0.85,
+                 iters: int = 20):
+        self.store = store
+        self.relations = tuple(relations)
+        self.damping = damping
+        self.iters = iters
+
+    def entities(self) -> set[str]:
+        structural = {r.name for r in self.relations if r.symmetric or r.shared_slot}
+        found = {fact.subject for fact in self.store.triples}
+        found |= {fact.object for fact in self.store.triples
+                  if fact.predicate in structural}
+        return found
+
+    def _graph(self, entities: set[str]) -> Graph:
+        graph: Graph = {}
+        for fact in self.store.triples:
+            if fact.subject not in entities or fact.object not in entities:
+                continue
+            for source, target in ((fact.subject, fact.object),
+                                   (fact.object, fact.subject)):
+                graph.setdefault(source, {})[target] = 1.0
+        return graph
+
+    def _seeds(self, wanted: set[str], entities: set[str]) -> dict[str, float]:
+        seeds: dict[str, float] = {}
+        for entity in entities:
+            matches = {w for w in words(entity) if not w.isdigit()} & wanted
+            if matches:
+                seeds[entity] = float(len(matches))
+        return seeds
+
+    def retrieve(self, terms: Collection[str], k: int = 8) -> list[Triple]:
+        if k <= 0:
+            return []
+        entities = self.entities()
+        wanted = tokens(" ".join(terms))
+        seeds = self._seeds(wanted, entities) if wanted else {}
+        rank = pagerank(self._graph(entities), seeds, self.damping, self.iters) if seeds else {}
+        scored = []
+        for position, fact in enumerate(self.store.triples):
+            if fact.subject not in entities:
+                continue
+            mass = rank.get(fact.subject, 0.0)
+            if fact.object in entities:
+                mass = (mass + rank.get(fact.object, 0.0)) / 2
+            if mass > 0:
+                scored.append((mass, position, fact))
+        if not scored:
+            return newest(self.store.triples, k)
+        scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        log.debug("typed_ppr retrieve %r -> %d facts", sorted(wanted), len(scored))
+        return [fact for _, _, fact in scored[:k]]
+
+
+def demo():
+    agentsnet = schema.load("agentsnet")
+
+    def edges(store: KGStore, terms: list[str], k: int = 8) -> list[Triple]:
+        return TypedPPRRetriever(store, agentsnet).retrieve(terms, k)
+
+    answers = [Triple(f"m{i}", "HAS_STATE", "Yes") for i in range(12)]
+    hub = KGStore([Triple("n0", "CONNECTED_TO", "n1"), Triple("n0", "CONNECTED_TO", "n2"),
+                   Triple("n0", "CONNECTED_TO", "n3"), Triple("n1", "CONNECTED_TO", "n4"),
+                   Triple("n1", "CONNECTED_TO", "n5"), Triple("n2", "HAS_STATE", "Yes"),
+                   *answers])
+    near = edges(hub, ["n0", "n1"], k=4)
+    assert near and all(fact.predicate == "CONNECTED_TO" for fact in near), near
+    assert not any(fact.object == "Yes" for fact in near), "a shared value never ranks"
+    assert Triple("m0", "HAS_STATE", "Yes") not in edges(hub, ["n0", "n1"], k=8), \
+        "an answer about an unrelated node stays out"
+
+    assert Triple("n2", "HAS_STATE", "Yes") in edges(hub, ["n2"], k=2), \
+        "a value fact still surfaces for its own subject"
+
+    alfworld = schema.load("alfworld")
+    house = KGStore([Triple("mug 1", "inReceptacle", "desk 1"),
+                     Triple("book 1", "inReceptacle", "desk 1"),
+                     Triple("mug 1", "isClean", "True")])
+    house_retr = TypedPPRRetriever(house, alfworld)
+    found = house_retr.retrieve(["desk"], k=3)
+    assert Triple("mug 1", "inReceptacle", "desk 1") in found[:2], found
+    assert Triple("book 1", "inReceptacle", "desk 1") in found[:2], found
+    assert Triple("mug 1", "isClean", "True") in found, "two steps away is still reached"
+    assert found.index(Triple("mug 1", "isClean", "True")) > 1, \
+        "a fact one step away ranks below the locations themselves"
+
+    single = KGStore([Triple("mug 1", "inReceptacle", "desk 1"),
+                      Triple("book 1", "inReceptacle", "shelf 1")])
+    digits = TypedPPRRetriever(single, alfworld).retrieve(["mug 1"], k=3)
+    assert Triple("book 1", "inReceptacle", "shelf 1") not in digits, \
+        "the digit in 'mug 1' never seeds 'desk 1'"
+    assert digits == [Triple("mug 1", "inReceptacle", "desk 1")], digits
+
+    assert house_retr.retrieve(["zzz"], k=2) == newest(house.triples, 2), \
+        "nothing matches, so the newest facts come back"
+    assert house_retr.retrieve(["desk"], k=0) == []
+    assert TypedPPRRetriever(KGStore(), alfworld).retrieve(["mug"]) == []
+
+    assert TypedPPRRetriever(KGStore([Triple("Tyler", "CONNECTED_TO", "Cheryl"),
+                                      Triple("Tyler", "HAS_STATE", "Yes")]),
+                             agentsnet).entities() == {"Tyler", "Cheryl"}, \
+        "a symmetric object is an entity, an answer value is not"
+    assert TypedPPRRetriever(KGStore([Triple("mug 1", "inReceptacle", "desk 1"),
+                                      Triple("mug 1", "holds", "executor"),
+                                      Triple("mug 1", "isClean", "True")]),
+                             alfworld).entities() == {"mug 1", "desk 1", "executor"}, \
+        "shared slots make locations and holders structural"
+    assert TypedPPRRetriever(KGStore([Triple("task", "WANTS", "tees"),
+                                      Triple("p1", "PRICE", "44.99"),
+                                      Triple("p1", "FEATURE", "size: large")]),
+                             schema.load("webshop")).entities() == {"p1", "task"}, \
+        "webshop has no structural relation, so every object is a value"
+
+    flat = TypedPPRRetriever(house, schema.plain(alfworld))
+    assert flat.entities() == {"mug 1", "book 1"}, \
+        "with the properties off only subjects are entities"
+    assert flat.retrieve(["mug"], k=2), "it still answers"
+    print("typed_ppr demo ok: entities from the schema, walk over structure only, "
+          "seeds ignore digits, values rank by their subject, newest on no match")

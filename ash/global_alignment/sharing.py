@@ -7,6 +7,7 @@ from ash.global_alignment.client import AlignmentClient
 from ash.global_alignment.lookup import LookupRetriever
 from ash.global_alignment.ppr import PPRRetriever
 from ash.global_alignment.server import AlignmentConfig, AlignmentServer, RetrieverKind
+from ash.global_alignment.typed_ppr import TypedPPRRetriever
 from ash.kg import KGStore, Snapshottable, Triple
 from ash.retrieval import Retriever
 from ash.sharing import payload_bytes
@@ -14,9 +15,14 @@ from ash.sharing import payload_bytes
 Encoder = Callable[[list[str]], dict]
 
 
-def make_retriever(store: KGStore, cfg: AlignmentConfig) -> Retriever[Triple]:
-    if RetrieverKind(cfg.retriever) is RetrieverKind.ppr:
+def make_retriever(store: KGStore, cfg: AlignmentConfig,
+                   relations: tuple | None = None) -> Retriever[Triple]:
+    kind = RetrieverKind(cfg.retriever)
+    if kind is RetrieverKind.ppr:
         return PPRRetriever(store, damping=cfg.ppr_damping, iters=cfg.ppr_iterations)
+    if kind is RetrieverKind.typed_ppr:
+        return TypedPPRRetriever(store, relations or (), damping=cfg.ppr_damping,
+                                 iters=cfg.ppr_iterations)
     return LookupRetriever(store)
 
 
@@ -45,7 +51,8 @@ class GlobalAlignmentSharing:
         support = self._support()
         shared = self.server.labeled_triples()
         self.retrievers = {
-            role: make_retriever(KGStore([t for t in shared if support[t] - {role}]), self.cfg)
+            role: make_retriever(KGStore([t for t in shared if support[t] - {role}]),
+                                 self.cfg, self.server.relations)
             for role in self.clients}
         return {"shared": len(shared), "concepts": len(self.server.concepts.slots),
                 "local": {role: len(store) for role, store in self.local.items()},
