@@ -51,7 +51,9 @@ class TypedPPRRetriever(Retriever[Triple]):
         entities = self.entities()
         wanted = tokens(" ".join(terms))
         seeds = self._seeds(wanted, entities) if wanted else {}
-        rank = pagerank(self._graph(entities), seeds, self.damping, self.iters) if seeds else {}
+        graph = self._graph(entities)
+        walked = pagerank(graph, seeds, self.damping, self.iters) if seeds else {}
+        rank = {node: mass / max(1, len(graph.get(node, {}))) for node, mass in walked.items()}
         scored = []
         for position, fact in enumerate(self.store.triples):
             if fact.subject not in entities:
@@ -85,8 +87,11 @@ def demo():
     assert Triple("m0", "HAS_STATE", "Yes") not in edges(hub, ["n0", "n1"], k=8), \
         "an answer about an unrelated node stays out"
 
-    assert Triple("n2", "HAS_STATE", "Yes") in edges(hub, ["n2"], k=2), \
-        "a value fact still surfaces for its own subject"
+    assert edges(hub, ["n2"], k=2) == [Triple("n2", "HAS_STATE", "Yes"),
+                                        Triple("n0", "CONNECTED_TO", "n2")], \
+        "a value fact surfaces for its own subject, above a busier neighbour's links"
+    assert edges(hub, ["n0", "n1"], k=1) == [Triple("n0", "CONNECTED_TO", "n1")], \
+        "a link between two asked-about entities ranks first"
 
     alfworld = schema.load("alfworld")
     house = KGStore([Triple("mug 1", "inReceptacle", "desk 1"),
@@ -99,6 +104,16 @@ def demo():
     assert Triple("mug 1", "isClean", "True") in found, "two steps away is still reached"
     assert found.index(Triple("mug 1", "isClean", "True")) > 1, \
         "a fact one step away ranks below the locations themselves"
+
+    busy = KGStore([*[Triple(f"obj {i}", "inReceptacle", "desk 1") for i in range(8)],
+                    Triple("desk 1", "opened", "True"),
+                    Triple("pen 1", "inReceptacle", "shelf 1")])
+    crowded = TypedPPRRetriever(busy, alfworld).retrieve(["desk"], k=4)
+    assert crowded[0] == Triple("desk 1", "opened", "True"), \
+        "a seed with many neighbours still ranks its own value first"
+    assert all(f.object == "desk 1" for f in crowded[1:]), "then what it contains"
+    assert Triple("pen 1", "inReceptacle", "shelf 1") not in \
+        TypedPPRRetriever(busy, alfworld).retrieve(["desk"], k=10), "unlinked facts stay out"
 
     single = KGStore([Triple("mug 1", "inReceptacle", "desk 1"),
                       Triple("book 1", "inReceptacle", "shelf 1")])
@@ -132,4 +147,9 @@ def demo():
         "with the properties off only subjects are entities"
     assert flat.retrieve(["mug"], k=2), "it still answers"
     print("typed_ppr demo ok: entities from the schema, walk over structure only, "
-          "seeds ignore digits, values rank by their subject, newest on no match")
+          "seeds ignore digits, mass per neighbour so busy nodes are not favoured, "
+          "values rank by their subject, newest on no match")
+
+
+if __name__ == "__main__":
+    demo()
