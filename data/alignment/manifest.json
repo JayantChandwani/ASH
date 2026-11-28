@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "arm": "global_alignment:rules",
+  "files": {
+    "alfworld.json": {
+      "sha256": "466d1d3b7fd180e3eef18c9c3ef666652868f1161d359cd2a27cfb68eda153a2",
+      "episodes": 60,
+      "facts": 1785
+    },
+    "matching.json": {
+      "sha256": "781650da83642bcb9600dde1063b28aba7c34b5e9ef3c4a846afba244cb10e09",
+      "episodes": 36,
+      "facts": 2045
+    },
+    "vertex_cover.json": {
+      "sha256": "088ee24c6a20cf255af69e69f2b99c7d8dd9d98a9e17a1c4234168db2f42b84d",
+      "episodes": 36,
+      "facts": 1983
+    },
+    "webshop.json": {
+      "sha256": "0d7c85ce3386f8358e103787169f7a22204cbaf4c1915308333e0e7fdd46680c",
+      "episodes": 100,
+      "facts": 4224
+    }
+  }
+}
