@@ -21,6 +21,10 @@
       "sha256": "0d7c85ce3386f8358e103787169f7a22204cbaf4c1915308333e0e7fdd46680c",
       "episodes": 100,
       "facts": 4224
+    },
+    "paraphrases.alfworld.json": {
+      "sha256": "0bef6a162477fc1af81306c5d5edac86d6047a3ce4991042223b26964bb3368f",
+      "pairs": 21
     }
   }
 }

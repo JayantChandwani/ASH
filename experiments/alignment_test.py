@@ -107,7 +107,7 @@ class Item:
 
 
 def entity_names(facts: list[dict], schema: str) -> list[str]:
-    structural = {r.name for r in load(schema) if r.symmetric or r.shared_slot}
+    structural = {r.name for r in load(schema) if r.symmetric or r.shared_slot or r.object_entity}
     names: dict[str, None] = {}
     for fact in sorted(facts, key=lambda f: f["round"]):
         names.setdefault(fact["subject"])
