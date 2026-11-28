@@ -6,22 +6,37 @@ build-backend = "setuptools.build_meta"
 name = "ash"
 version = "0.2.0"
 description = "Semantic Knowledge Sharing for Heterogeneous LLM Agents — pure FedE (v2)"
-requires-python = ">=3.12,<3.14"
+requires-python = ">=3.11,<3.14"
 dependencies = [
-    "numpy>=1.26",
+    "numpy==1.26.4",
     "torch==2.13.0",
-    "datasets>=5.0",       # AgentsNet graph loading (HF hub)
+    "datasets==5.0.1",
     "hydra-core==1.3.7",
     "litellm==1.82.6",
-    "python-dotenv>=1.0",   # .env for API keys, never the config
+    "networkx==3.6.1",
+    "python-dotenv==1.2.3",
+    "pyyaml==6.0.3",
+    "rapidfuzz==3.14.6",
     "sentence-transformers==6.1.0",
     "simple-parsing==0.1.9",
-    "vllm==0.29.0",
 ]
 
 [project.optional-dependencies]
+alfworld = ["alfworld==0.4.2", "textworld==1.7.0"]
+webshop = [
+    "gym==0.24.0",
+    "pyserini==0.17.0",
+    "spacy==3.8.18",
+    "flask==3.1.3",
+    "beautifulsoup4==4.15.0",
+    "rank-bm25==0.2.2",
+    "thefuzz==0.22.1",
+    "gdown==6.5.1",
+]
+rag = ["hipporag==2.0.0a5"]
+serve = ["vllm==0.29.0"]
+plots = ["matplotlib==3.11.1"]
 dev = ["pytest==9.1.1"]
-plots = ["matplotlib>=3.8"]
 
 [tool.setuptools.packages.find]
 where = ["."]
