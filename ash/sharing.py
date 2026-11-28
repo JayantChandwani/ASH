@@ -35,6 +35,7 @@ class SharingConfig:
     retrieve_k: int = 8
     writer: str = "llm"
     note_chars: int = 60
+    query_self: bool = True
 
 
 class Sharing(Protocol):

@@ -10,6 +10,7 @@ from ash.prompts import load
 
 THOUGHT_CHARS = 400
 GOAL_CHARS = 200
+NOTHING_PUBLISHED = "The team has published nothing yet."
 
 
 class Reasoning(StrEnum):
@@ -36,8 +37,10 @@ def stateact_schema(action_schema: dict) -> dict:
 class Agent:
 
     def __init__(self, role: str, system_prompt: str, provider: LiteLLMProvider,
-                 history_turns: int = 0, reasoning: Reasoning = Reasoning.plain):
+                 history_turns: int = 0, reasoning: Reasoning = Reasoning.plain,
+                 teammates: bool = False):
         self.role = role
+        self.teammates = teammates
         self.reasoning = Reasoning(reasoning)
         self.system_prompt = f"{system_prompt}\n\n{load('agent', self.reasoning.value)}"
         self.provider = provider
@@ -47,6 +50,7 @@ class Agent:
         self.fallbacks = 0
         self.trimmed = 0
         self.last_thought: str | None = None
+        self.last_goal: str | None = None
         self.probe_calls = 0
         self.prompt_chars: list[int] = []
         self.prompt_tokens: list[int] = []
@@ -64,6 +68,8 @@ class Agent:
         user = json.dumps(observation, indent=2)
         if knowledge:
             user += f"\n\nEdges and facts the team has published:\n{knowledge}"
+        elif self.teammates:
+            user += f"\n\n{NOTHING_PUBLISHED}"
         return {"role": "user", "content": user}
 
     def probe(self, observation: dict, knowledge: str, question: Question,
@@ -85,6 +91,7 @@ class Agent:
     def decide(self, observation: dict, knowledge: str, schema: dict) -> dict | None:
         stateact = self.reasoning is Reasoning.stateact
         self.last_thought = None
+        self.last_goal = None
         self.calls += 1
         turn = self._turn(observation, knowledge)
         messages = self._fit(turn)
@@ -101,8 +108,9 @@ class Agent:
         except ValueError:
             reply = None
         if stateact and isinstance(reply, dict):
-            thought = reply.get("thought")
+            thought, goal = reply.get("thought"), reply.get("goal")
             self.last_thought = thought if isinstance(thought, str) else None
+            self.last_goal = goal if isinstance(goal, str) else None
             reply = reply.get("act")
         if not isinstance(reply, dict):
             self.fallbacks += 1
@@ -144,6 +152,7 @@ def demo():
     assert stateact.decide({"agent": "scout"}, "", action_schema) == {"inspect": "n0"}, \
         "stateact returns only the action, so the environment never sees goal or thought"
     assert stateact.last_thought == "n0 unexplored"
+    assert stateact.last_goal == "cover the graph"
     wrapped = thinker.schemas[0]
     assert wrapped["required"] == ["goal", "thought", "act"] and wrapped["properties"]["act"] == action_schema
     assert wrapped["properties"]["thought"]["maxLength"] == THOUGHT_CHARS
@@ -157,6 +166,14 @@ def demo():
     quiet = Scripted({"inspect": "n1"})
     Agent("scout", "p", quiet).decide({"agent": "scout"}, "", {"type": "object"})
     assert "Edges and facts" not in quiet.seen[0][1]["content"]
+    assert NOTHING_PUBLISHED not in quiet.seen[0][1]["content"], "an agent alone is never told"
+    teamed = Scripted({"inspect": "n1"})
+    member = Agent("scout", "p", teamed, teammates=True)
+    member.decide({"agent": "scout"}, "", {"type": "object"})
+    assert teamed.seen[0][1]["content"].endswith(NOTHING_PUBLISHED), \
+        "a team member is told when nothing has been published, so waiting can be judged"
+    member.decide({"agent": "scout"}, "(a, r, b)", {"type": "object"})
+    assert NOTHING_PUBLISHED not in teamed.seen[1][-1]["content"]
 
     for bad in ("not json", ["a", "list"], '"a string"'):
         failing = Agent("committer", "p", Scripted(bad))

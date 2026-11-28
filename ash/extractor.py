@@ -50,7 +50,8 @@ class ExtractorConfig:
     grounding: bool = False
     forms: bool = False
     role_context: bool = True
-    ignore_keys: list[str] = field(default_factory=lambda: ["terms", "score", "feedback"])
+    ignore_keys: list[str] = field(default_factory=lambda: ["terms", "score", "feedback",
+                                                            "steps_left"])
 
 
 @dataclass(frozen=True)
@@ -103,7 +104,7 @@ class Extractor:
                  show_own_facts: bool = True, guidelines: bool = False,
                  grounding: bool = False, forms: bool = False,
                  role_context: bool = True,
-                 ignore_keys: Iterable[str] = ("terms", "score", "feedback")):
+                 ignore_keys: Iterable[str] = ("terms", "score", "feedback", "steps_left")):
         if read is None and llm is None:
             raise ValueError("an extractor needs a reader or an llm")
         self.read = read
@@ -129,9 +130,10 @@ class Extractor:
 
     def observe(self, agent: str, round_id: int, observation: dict,
                 action: dict | None = None) -> Delta:
+        visible = {k: v for k, v in observation.items() if k not in self.ignore_keys}
         self.units.setdefault(agent, []).append(
-            Unit(round_id, self.last_seen.get(agent), action, observation))
-        self.last_seen[agent] = observation
+            Unit(round_id, self.last_seen.get(agent), action, visible))
+        self.last_seen[agent] = visible
         own = self.facts.setdefault(agent, {})
         if self.llm is not None:
             asserted = self._from_llm(agent, own, observation)
@@ -432,6 +434,15 @@ def demo():
             "scout", 0, {"agent": "scout", "observation": ""})
     assert "Form: (mug 1, inReceptacle, desk 1)" in shaped.prompts[1]
     assert "Form:" not in shaped.prompts[0], "forms are shown only when switched on"
+    listener = Scripted([{"asserted": []}])
+    Extractor(llm=listener).observe("scout", 0, {"agent": "scout", "text": "mug 1 on desk 1",
+                                              "terms": ["secretterm"], "score": 0.75,
+                                              "steps_left": 3})
+    seen = listener.prompts[-1]
+    assert "mug 1 on desk 1" in seen and not any(s in seen for s in ("secretterm", "0.75",
+                                                                      "steps_left")), \
+        "the llm extractor never sees terms, score or steps left, as the notes writer does not"
+
     print("extractor demo ok: rules diff, symmetric kept once, llm asserts with every relation, "
           "single-valued and shared-slot replacement, nothing withdrawn, bad replies change nothing")
 

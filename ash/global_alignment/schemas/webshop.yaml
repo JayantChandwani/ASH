@@ -1,56 +1,24 @@
 environment: webshop
 relations:
-  - name: PRICE
-    description: subject costs object, in dollars
-    properties:
-      single_valued: true
-    source: webshop
-    form: "(cgb_1, PRICE, 44.99)"
-    observed_by: [shopper, solo]
-    guideline: >-
-      The subject product costs the object, in dollars.
-      Counts: "Price: $44.99" gives (cgb_1, PRICE, 44.99).
-      Does not count: the instruction's budget is BUDGET, never PRICE.
-  - name: RATING
-    description: subject has average rating object
-    properties:
-      single_valued: true
-    source: webshop
-    form: "(cgb_1, RATING, 4.5)"
-    observed_by: [shopper, solo]
-    guideline: >-
-      The subject product's average rating.
-      Counts: "Rating: N.A." gives (cgb_1, RATING, N.A.).
-      Does not count: a page with no rating line gives nothing.
-  - name: FEATURE
-    description: subject lists object among its features
-    properties: {}
-    source: webshop
-    form: "(cgb_1, FEATURE, machine wash)"
-    observed_by: [shopper, solo]
-    guideline: >-
-      One feature bullet from the subject product's feature list.
-      Counts: "Includes: 1 15oz mug" gives
-      (cgb_1, FEATURE, Includes: 1 15oz mug).
-      Does not count: navigation text such as "Back to Search".
   - name: WANTS
     description: subject task asks for object
     properties: {}
     source: webshop
     form: "(task, WANTS, jumpsuits)"
-    observed_by: [requester, solo]
+    observed_by: [searcher, solo]
     guideline: >-
       A requirement the instruction states; the subject is always task.
       Counts: "Find me slim fit jumpsuits with short sleeve" gives
       (task, WANTS, slim fit jumpsuits) and (task, WANTS, short sleeve).
-      Does not count: filler such as "find me", or an option
-      such as "size: 2t".
+      Does not count: filler such as "find me", an option such as
+      "size: 2t", or anything read off a product page.
   - name: OPTION
     description: subject task requires buying option object (name, value)
-    properties: {}
+    properties:
+      object_entity: true
     source: webshop
     form: "(task, OPTION, size: large)"
-    observed_by: [requester, solo]
+    observed_by: [searcher, solo]
     guideline: >-
       A buying option the instruction names, such as a size or a colour, written
       as the option's name and value.
@@ -63,8 +31,47 @@ relations:
       single_valued: true
     source: webshop
     form: "(task, BUDGET, 40)"
-    observed_by: [requester, solo]
+    observed_by: [searcher, solo]
     guideline: >-
       The price ceiling the instruction states.
       Counts: "under $40" gives (task, BUDGET, 40).
-      Does not count: a price printed on a product page.
+      Does not count: a price printed on a results page or a product page.
+  - name: PRICE
+    description: subject product costs object, in dollars
+    properties:
+      single_valued: true
+    source: webshop
+    form: "(cgb_1, PRICE, 44.99)"
+    observed_by: [searcher, buyer, solo]
+    guideline: >-
+      The subject product costs the object, in dollars. A results page, a
+      results view and a product page all give it.
+      Counts: "Price: $44.99" gives (cgb_1, PRICE, 44.99), and a listed
+      "$12.99 to $15.99" gives (cgb_1, PRICE, 12.99).
+      Does not count: the instruction's budget is BUDGET, never PRICE.
+  - name: OFFERS
+    description: subject product can be bought in option object (name, value)
+    properties:
+      object_entity: true
+    source: webshop
+    form: "(cgb_1, OFFERS, size: 18 x 18-inch)"
+    observed_by: [buyer, solo]
+    guideline: >-
+      One buyable option of the subject product, written as the option's name
+      and value, name: value.
+      Counts: an option named "size" with the values "18 x 18-inch" and
+      "20\"x20\"" gives (cgb_1, OFFERS, size: 18 x 18-inch) and
+      (cgb_1, OFFERS, size: 20"x20").
+      Does not count: the product's title, a feature line, or a sub-page
+      such as Description.
+  - name: RATING
+    description: subject has average rating object
+    properties:
+      single_valued: true
+    source: webshop
+    form: "(cgb_1, RATING, 4.5)"
+    observed_by: [buyer, solo]
+    guideline: >-
+      The subject product's average rating.
+      Counts: "Rating: N.A." gives (cgb_1, RATING, N.A.).
+      Does not count: a page with no rating line gives nothing.

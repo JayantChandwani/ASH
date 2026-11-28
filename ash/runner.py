@@ -12,6 +12,7 @@ from ash.global_alignment.relations import schema_for
 from ash.kg import KGLog
 from ash.llm_providers import LLMConfig, make_embedder, make_provider
 from ash.probes import record as record_probe
+from ash.retrieval import self_terms
 from ash.sharing import NoSharing, Sharing, SharingMode
 
 
@@ -27,7 +28,8 @@ def build_agents(env: Env, llm_cfg: LLMConfig,
                  agent_cfg: AgentConfig | None = None) -> dict[str, Agent]:
     provider = make_provider(llm_cfg)
     cfg = agent_cfg or AgentConfig()
-    return {role: Agent(role, env.prompts[role], provider, cfg.history_turns, cfg.reasoning)
+    return {role: Agent(role, env.prompts[role], provider, cfg.history_turns, cfg.reasoning,
+                        teammates=len(env.roles) > 1)
             for role in env.roles}
 
 
@@ -88,7 +90,8 @@ def make_sharing(cfg: Config, roles: Collection[str],
 def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
                  retrieve_k: int = 8, kg_log: KGLog | None = None,
                  trajectory: list[dict] | None = None,
-                 probe_every: int = 0, probe_seed: int = 0) -> dict:
+                 probe_every: int = 0, probe_seed: int = 0,
+                 query_self: bool = True) -> dict:
     history: list[dict] = []
     asked_probes: list[dict] = []
     decided = dict.fromkeys(agents, 0)
@@ -113,7 +116,11 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
                 if getattr(env, "done", False):
                     break
                 observation = env.observe(role)
-                knowledge = sharing.recall(role, observation["terms"], retrieve_k)
+                query = list(observation["terms"])
+                if query_self:
+                    query += [w for w in self_terms(getattr(agent, "last_goal", None))
+                              if w not in query]
+                knowledge = sharing.recall(role, query, retrieve_k)
                 received[role] += len(knowledge.encode())
                 probe = None
                 if probing and decided[role] % probe_every == 0:
@@ -134,7 +141,8 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
                 accepted = env.act(role, action) if action is not None else False
                 if trajectory is not None:
                     trajectory.append({"round": rd, "epoch": epoch, "role": role,
-                                       "observation": observation, "knowledge": knowledge,
+                                       "observation": observation, "query": query,
+                                       "knowledge": knowledge,
                                        "thought": getattr(agent, "last_thought", None),
                                        "probe": probe,
                                        "action": action, "accepted": accepted,
@@ -322,9 +330,46 @@ def demo():
     assert not same["probes"] or all(not p["retrieved"] for p in same["probes"]), \
         "an arm that shares nothing retrieves nothing"
 
+    class Spy(NoSharing):
+        def __init__(self):
+            self.asked: list[list[str]] = []
+
+        def recall(self, role, terms, k):
+            self.asked.append(list(terms))
+            return ""
+
+    class Planner(Scripted):
+        def __init__(self, role: str):
+            super().__init__(role)
+            self.last_goal: str | None = None
+            self.last_thought: str | None = None
+
+        def decide(self, observation: dict, knowledge: str, schema: dict) -> dict:
+            self.last_goal, self.last_thought = "find the cover around node n4", "n2 is open"
+            return super().decide(observation, knowledge, schema)
+
+    def queried(query_self: bool) -> tuple[Spy, list[dict]]:
+        env = VertexCoverEnv(EnvConfig(), rounds=1, local_epochs=2, graph=graph)
+        spy, traj = Spy(), []
+        run_protocol(env, {SCOUT: Planner(SCOUT), COMMITTER: Planner(COMMITTER)}, spy,
+                     4, None, traj, query_self=query_self)
+        return spy, traj
+
+    spy, traj = queried(True)
+    first, later = spy.asked[0], spy.asked[2]
+    assert "cover" not in first, "before its first reply an agent searches on what it sees"
+    assert {"cover", "node", "n4"} <= set(later), later
+    assert "open" not in later, "the thought is never a search term; it is too noisy"
+    assert "the" not in later and "find" not in later, "filler words are dropped"
+    assert later.count("n4") == 1, "a word already on screen is not added twice"
+    assert traj[2]["query"] == later, "the trajectory keeps the terms actually used"
+    quiet, _ = queried(False)
+    assert "cover" not in quiet.asked[2], "query_self=False searches on the screen only"
+
     print(f"agentsnet runner demo ok: {[m.value for m in offline]} run end to end, "
           "rag_baseline is wired and builds its engine lazily, "
-          "the log records every round, and probes change neither action nor store")
+          "the log records every round, probes change neither action nor store, and "
+          "agents search with their own goal as well as the screen")
 
 
 if __name__ == "__main__":

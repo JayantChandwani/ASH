@@ -48,6 +48,10 @@ class Recorder:
     def last_thought(self) -> str | None:
         return self.agent.last_thought
 
+    @property
+    def last_goal(self) -> str | None:
+        return self.agent.last_goal
+
     def probe(self, observation: dict, knowledge: str, question, retrieved: str = ""):
         return self.agent.probe(observation, knowledge, question, retrieved)
 
@@ -150,7 +154,8 @@ def run_one(cfg: Config, env: Env, seed: int,
                           probe_every=(cfg.experiment.probe_every
                                        if SharingMode(cfg.sharing.mode) is not SharingMode.none
                                        else 0),
-                          probe_seed=probe_seed_of(env, seed))
+                          probe_seed=probe_seed_of(env, seed),
+                          query_self=cfg.sharing.query_self)
     solo_agent = agents.get(SOLO)
     inspector = solo_agent or agents.get(SCOUT)
     committer = solo_agent or agents.get(COMMITTER)

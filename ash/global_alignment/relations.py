@@ -15,6 +15,7 @@ class Relation:
     single_valued: bool = False
     symmetric: bool = False
     shared_slot: str | None = None
+    object_entity: bool = False
     guideline: str = ""
     values: tuple[str, ...] = ()
     observed_by: tuple[str, ...] = ()
@@ -135,6 +136,15 @@ def demo():
     assert "Form:" in describe(load("alfworld"), forms=True)
     assert "Form:" not in describe(load("alfworld"))
     assert plain(load("alfworld"))[0].form, "plain() keeps the form"
+
+    webshop = by_name(load("webshop"))
+    assert webshop["OPTION"].object_entity and webshop["OFFERS"].object_entity, \
+        "an option value is a thing the task and a product can both point to"
+    assert not webshop["WANTS"].object_entity and not webshop["PRICE"].object_entity
+    assert not any(r.object_entity for r in plain(load("webshop"))), \
+        "plain() strips object_entity too"
+    assert "object_entity" not in describe(load("webshop")), \
+        "it changes retrieval only, so the extractor is never told about it"
 
     print("relations demo ok: schemas load per dataset, slots group relations, "
           "the prompt form is compact text, conflict groups follow the properties, "

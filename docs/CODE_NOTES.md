@@ -447,6 +447,40 @@ is `1 - inconsistent / order`.
 - `pairing_breakdown` reports mutual pairs, paired nodes, abstentions,
   unanswered nodes and the true maximum matching. Analysis only.
 
+## `envs/webshop/env.py`
+
+Two agents with different action spaces on one shop. The **searcher** reads the
+instruction and searches; the **buyer** opens products, picks options and buys.
+The buyer never sees the instruction, the label `Instruction:`, or the query.
+
+- **Two sessions, one server.** One `WebAgentTextEnv` is built as before; every
+  further role gets its own env on the same server with a `session_prefix`
+  (`searcher_`, `buyer_`; solo keeps the unprefixed one). The prefix is what
+  stops two sessions from sharing a session id and overwriting each other.
+- **The goal index must be an `int`.** `reset` captures `session_int` only when
+  `session` is an int, and the server picks the goal from it. Pass a string and
+  both sessions get a random, different goal — which looks like it works
+  because the instructions are similar. `pick_goal` therefore always resolves a
+  concrete index, including when the config leaves it `None`.
+- **The results view is environment state, like the shared room in ALFWorld.**
+  It is rendered from the searcher's own results page and keeps only the page
+  line and `<id> [SEP] $<price>`; titles, `Back to Search`, `Next >` and
+  `< Prev` are dropped. That is what keeps the query out of the buyer's view,
+  so it must never be built from anything the buyer's session shows.
+- **Sync is uncounted.** Before the buyer opens an id it runs
+  `click[back to search]`, `search[query]` and `click[next >]` until its own
+  session matches the searcher's `(query, page)`. Those steps use no budget and
+  no `steps`; call sites only see `syncs` go up.
+- **`< prev` on a product page** returns to the view without a shop step.
+- **After the purchase nobody sees the page.** The real done page carries the
+  fields WebShop spells `instuction text`, `Goal`, `query` and the reward, so
+  every role gets a fixed sentence instead and the opened product is cleared.
+- **Prices on a results page may be a range** (`$12.99 to $15.99`) and may have
+  one decimal (`$10.5`), so the extractor takes the lower bound and a loose
+  number pattern.
+- Only the buyer can buy, and the score is the buyer's reward; solo is
+  unchanged and sees and does everything.
+
 ## `main.py`
 
 One run start to finish, and the pieces the grid reuses: `build_env`, `run_one`,
@@ -528,8 +562,14 @@ most connected node, the walk piles mass on it, and answer facts push the neighb
 edges out of the top 8. That is why `lookup` is the default.
 
 `typed_ppr` keeps the walk on the structure. A node is an **entity** if it is the
-subject of any fact, or the object of a relation whose schema says `symmetric` or
-names a `shared_slot`. Everything else is a **value**: `Yes`, `True`, a price, a
+subject of any fact, or the object of a relation whose schema says `symmetric`,
+names a `shared_slot`, or says `object_entity`. `object_entity` exists for WebShop
+(2026-11-28): `OPTION` and `OFFERS` both point at an option value written the same
+way (`size: 28" x 28"`), so the task and every product offering that size meet at
+one entity. Reusing `symmetric` or `shared_slot` was rejected: the first makes the
+server store the fact both ways round, the second lets a product's second size
+replace its first. `object_entity` changes retrieval only; storage and conflicts are
+untouched, and `plain()` strips it. Everything else is a **value**: `Yes`, `True`, a price, a
 product attribute. Only facts linking two entities become links, so a shared answer
 value can neither be seeded nor walked through, and a value fact is scored by the mass
 of its subject alone. Entities are therefore decided by the schema's properties, never
@@ -543,3 +583,25 @@ there is one implementation of the walk. `lookup` and `ppr` are untouched, and
 With `plain_relations=true` nothing is structural, so entities are subjects only and
 the walk has no links. That is the honest reading of E-off, and the retriever still
 answers from value facts.
+
+**Seeds.** An entity is a seed if a word of its name that is not only digits matches
+a term word; its weight is the number of such words. So `mug 1` never seeds `desk 1`
+through the `1`. A value's words seed its **subject**, at half weight per word
+(`VALUE_SEED`, 2026-11-28): `double sided` seeds `task`, `yes` seeds every node that
+answered Yes. This starts the walk where the agent asked; values are still never
+walk nodes, so `Yes` never becomes a hub. Before this, an agent whose words matched
+only values (the WebShop buyer, whose screen is ids and prices) got the newest facts
+by luck. No seed means the newest facts, as in `lookup`.
+
+**Scores.** Each entity's mass is divided by its number of neighbours in the walk
+graph (at least 1). On an undirected graph PageRank mass grows with degree, so
+without this a busy neighbour outranked the entity that was asked about (fixed in
+`cd523bd`; the demo had no `__main__` and its failure went unnoticed). A link fact
+scores the mean of its two ends, a value fact its subject; ties go to the newer
+fact. No echo comes free from `GlobalAlignmentSharing.sync`, which builds each
+role's retriever over facts someone else supports.
+
+**Known limits.** AgentsNet terms are every node name on every turn, so every node
+is a seed and the walk has no focus: typed PPR may help least there. WebShop has
+almost no fact linking two entities, so typed PPR should behave close to `lookup`.
+ALFWorld, with locations and containers, is the main test.

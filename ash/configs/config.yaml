@@ -17,6 +17,7 @@ sharing:
   retrieve_k: 8
   writer: llm
   note_chars: 60
+  query_self: true
 
 extractor:
   mode: llm
@@ -27,7 +28,7 @@ extractor:
   grounding: true
   forms: true
   role_context: false
-  ignore_keys: [terms, score, feedback]
+  ignore_keys: [terms, score, feedback, steps_left]
 
 alignment:
   attach_distance: 0.0

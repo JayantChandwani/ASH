@@ -10,6 +10,8 @@ from ash.retrieval import Retriever, newest, tokens, words
 
 log = get_logger(__name__)
 
+VALUE_SEED = 0.5
+
 
 class TypedPPRRetriever(Retriever[Triple]):
 
@@ -21,7 +23,8 @@ class TypedPPRRetriever(Retriever[Triple]):
         self.iters = iters
 
     def entities(self) -> set[str]:
-        structural = {r.name for r in self.relations if r.symmetric or r.shared_slot}
+        structural = {r.name for r in self.relations
+                      if r.symmetric or r.shared_slot or r.object_entity}
         found = {fact.subject for fact in self.store.triples}
         found |= {fact.object for fact in self.store.triples
                   if fact.predicate in structural}
@@ -43,6 +46,12 @@ class TypedPPRRetriever(Retriever[Triple]):
             matches = {w for w in words(entity) if not w.isdigit()} & wanted
             if matches:
                 seeds[entity] = float(len(matches))
+        for fact in self.store.triples:
+            if fact.subject not in entities or fact.object in entities:
+                continue
+            matches = {w for w in words(fact.object) if not w.isdigit()} & wanted
+            if matches:
+                seeds[fact.subject] = seeds.get(fact.subject, 0.0) + VALUE_SEED * len(matches)
         return seeds
 
     def retrieve(self, terms: Collection[str], k: int = 8) -> list[Triple]:
@@ -81,6 +90,13 @@ def demo():
                    Triple("n0", "CONNECTED_TO", "n3"), Triple("n1", "CONNECTED_TO", "n4"),
                    Triple("n1", "CONNECTED_TO", "n5"), Triple("n2", "HAS_STATE", "Yes"),
                    *answers])
+    asked_yes = edges(hub, ["n0", "n1", "yes"], k=4)
+    assert sum(f.predicate == "CONNECTED_TO" for f in asked_yes) >= 3, asked_yes
+    assert not any(f.subject.startswith("m") for f in asked_yes), \
+        "saying yes starts the walk at the yes nodes, but never walks through Yes"
+    assert sum(f.object == "Yes" for f in edges(hub, ["yes"], k=8)) >= 7, \
+        "asking for yes finds the nodes that answered yes"
+
     near = edges(hub, ["n0", "n1"], k=4)
     assert near and all(fact.predicate == "CONNECTED_TO" for fact in near), near
     assert not any(fact.object == "Yes" for fact in near), "a shared value never ranks"
@@ -142,12 +158,40 @@ def demo():
                              schema.load("webshop")).entities() == {"p1", "task"}, \
         "webshop has no structural relation, so every object is a value"
 
+    webshop = schema.load("webshop")
+    shop = KGStore([Triple("task", "WANTS", "double sided"),
+                    Triple("task", "OPTION", 'size: 28" x 28"'),
+                    Triple("task", "BUDGET", "50.00"),
+                    Triple("b01", "OFFERS", 'size: 28" x 28"'),
+                    Triple("b01", "PRICE", "17.99"),
+                    Triple("b02", "OFFERS", "size: 18 x 18-inch"),
+                    Triple("b02", "PRICE", "9.99"),
+                    *[Triple(f"b{i:02d}", "PRICE", "1.00") for i in range(3, 12)]])
+    shop_retr = TypedPPRRetriever(shop, webshop)
+    assert 'size: 28" x 28"' in shop_retr.entities() and "17.99" not in shop_retr.entities(), \
+        "an option value is an entity, a price stays a value"
+    wanted = shop_retr.retrieve(["size", "inch"], k=8)
+    assert Triple("task", "WANTS", "double sided") in wanted, \
+        "from an option on a product page the walk reaches what the task wants"
+    assert Triple("task", "BUDGET", "50.00") in wanted, wanted
+    assert not any(f.object == "1.00" for f in wanted), "unrelated products stay out"
+    goal = shop_retr.retrieve(["double", "sided", "pillow", "50"], k=8)
+    assert {Triple("task", "WANTS", "double sided"), Triple("task", "OPTION", 'size: 28" x 28"'),
+            Triple("b01", "OFFERS", 'size: 28" x 28"')} <= set(goal), \
+        "words of a value start the walk at its subject, and it walks on to matching products"
+    assert not any(f.object == "1.00" for f in goal), goal
+    off = TypedPPRRetriever(shop, schema.plain(webshop))
+    assert off._graph(off.entities()) == {}, \
+        "with the properties off nothing links the task to a product"
+    assert 'size: 28" x 28"' in shop_retr._graph(shop_retr.entities())["task"]
+
     flat = TypedPPRRetriever(house, schema.plain(alfworld))
     assert flat.entities() == {"mug 1", "book 1"}, \
         "with the properties off only subjects are entities"
     assert flat.retrieve(["mug"], k=2), "it still answers"
     print("typed_ppr demo ok: entities from the schema, walk over structure only, "
-          "seeds ignore digits, mass per neighbour so busy nodes are not favoured, "
+          "seeds ignore digits, a matching value seeds its subject at half weight, "
+          "mass per neighbour so busy nodes are not favoured, "
           "values rank by their subject, newest on no match")
 
 
