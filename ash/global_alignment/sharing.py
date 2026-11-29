@@ -43,7 +43,7 @@ class GlobalAlignmentSharing:
     def record(self, role: str, round_id: int, observation: dict,
                action: dict | None) -> None:
         delta = self.extractor.observe(role, round_id, observation, action=action)
-        self.clients[role].record(delta.added, delta.removed)
+        self.clients[role].record(delta.added, delta.removed, delta.round)
 
     def sync(self) -> dict:
         payloads = {role: client.send() for role, client in self.clients.items()}

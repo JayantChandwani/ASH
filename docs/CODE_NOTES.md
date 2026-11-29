@@ -59,46 +59,51 @@ dictionary, word → count), `source` (minting client).
 
 `AlignmentConfig` lives here, following the `SimulationConfig`-in-`simulation.py`
 convention of keeping a config with the module it configures. It holds the
-package's settings — `attach_distance`, `retriever` (`lookup` or `ppr`),
-`ppr_damping`, `ppr_iterations` — all Hydra-configurable from
+package's settings — `attach_distance`, `retriever` (`lookup`, `ppr` or
+`typed_ppr`), `ppr_damping`, `ppr_iterations` — all Hydra-configurable from
 `ash/configs/config.yaml` under `alignment:`. The PPR settings are used only
-when `retriever: ppr`.
+when `retriever` is `ppr` or `typed_ppr`.
 
 State: one `ConceptStore`, `concept_of` (`(source, word) → concept id`), and
 the **fact table**:
 
-- `facts`: `(s, r, o)` slot ids → `support`, a dict of source → the round the
-  server last applied that source's claim. A fact exists only while `support`
-  is non-empty.
+- `facts`: `(s, r, o)` slot ids → `support`, a dict of source → the round that
+  source says it **saw** the fact in. A fact exists only while `support` is
+  non-empty.
 - `slots`: `(s, r)` → the competing values, for single-valued relations only.
 - Symmetric relations are keyed `(min(s, o), r, max(s, o))`, so both
   directions are one fact (`key()`).
 
-Clients upload only new facts (`asserted`), carrying no round. **The server stamps the round** — `self.round`, one per
-`aggregate` call — instead of trusting the client, because otherwise a buggy
-or weak client could claim a later round and overrule everyone. One
-consequence: a conflict inside a single sync is always a dispute, since both
-claims get the same stamp. `aggregate`:
+Clients upload only new facts (`asserted`), each carrying the round it was
+**seen** in. The server does not take that on trust: it stores
+`seen = min(claimed, self.round - 1)`, so a client can never claim a round that
+has not happened, and the newest round it can claim is the one just closed.
+`aggregate`:
 
 1. ground new words — reuse `concept_of`, else `attach_or_mint`;
 2. apply assertions;
 3. update dispute tracking; `round_stats` reports open disputes, disputes
    resolved this round with their lifetimes (in aggregate calls), and the
-   running `overruled` count.
+   running `overruled` and `stale_ignored` counts.
 
-**`assert_fact(source, key)`**, for every relation in the fact's conflict
-group, using the server's current round:
+**`assert_fact(source, key, claimed)`**, for every relation in the fact's
+conflict group, comparing rounds seen:
 
-1. the source's support leaves its other values in the slot (one value per
-   source per slot);
-2. any competing value whose newest support is from an **older round** is
+1. if a competing value was seen in a **later round**, the incoming fact is out
+   of date: it is dropped, before anything is disturbed, and counted in
+   `stale_ignored`;
+2. otherwise the source's support leaves its other values in the slot (one
+   value per source per slot);
+3. any competing value whose newest support was seen in an **earlier round** is
    deleted, whoever supports it (counted in `overruled`);
-3. a competing value from the **same round** stays: the slot is disputed.
+4. a competing value seen in the **same round** stays: the slot is disputed.
 
-Step 1 is how a source changes its mind: its newer value replaces its own
-older one, so it is not counted as overruled. The cost of newest-first is
-that a wrong late claim beats a correct early one. Multi-valued facts are
-never removed.
+Step 1 is what makes a late report harmless: an old value cannot overwrite a
+newer one just because it arrived later. Step 2 is how a source changes its
+mind: its newer value replaces its own older one, so it is not counted as
+overruled. Because the comparison is on rounds seen rather than rounds arrived,
+a conflict inside a single sync is still a dispute — both claims carry the same
+round seen. Multi-valued facts are never removed.
 
 A dispute ends when a newer round's value arrives, or when one of the
 disputing sources moves to the other value. Agents see it through `GlobalAlignmentSharing.recall` as one line,
@@ -108,8 +113,11 @@ disputing sources moves to the other value. Agents see it through `GlobalAlignme
 never re-sends it (it only sends changes). `overruled` counts how often this
 happens.
 
-A client created with a filled store treats its contents as asserted; use
-`client.record(added, removed)` for later changes.
+A client created with a filled store treats its contents as asserted with round
+seen 0; use `client.record(added, removed, round_seen)` for later changes. The
+round travels to the server in the `asserted` payload, as
+`(subject, relation, object, round_seen)`, and `Extractor.observe` puts it on
+every `Delta`, so a sharing layer never has to invent one.
 
 **Removed (2026-10): the relation scorer.** An MLP that predicted the
 relation between two concept prototypes, trained on each round's new

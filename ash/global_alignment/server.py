@@ -43,6 +43,7 @@ class AlignmentServer(FLServer):
         self.slots: dict[SlotKey, set[FactKey]] = {}
         self.round = 0
         self.overruled = 0
+        self.stale_ignored = 0
         self.round_stats: dict = {}
         self._dispute_opened: dict[SlotKey, int] = {}
 
@@ -68,10 +69,12 @@ class AlignmentServer(FLServer):
 
     def _assert_all(self, payload: dict) -> None:
         source = payload.get("source", "?")
-        for subject, relation, obj in payload.get("asserted", []):
+        for asserted in payload.get("asserted", []):
+            subject, relation, obj = asserted[:3]
+            claimed = asserted[3] if len(asserted) > 3 else None
             key = self._ground(source, subject, relation, obj)
             if key is not None:
-                self.assert_fact(source, key)
+                self.assert_fact(source, key, claimed)
 
     def _ground(self, source: str, subject: str, relation: int, obj: str) -> FactKey | None:
         s = self.concept_of.get((source, subject))
@@ -83,12 +86,18 @@ class AlignmentServer(FLServer):
     def key(self, s: int, r: int, o: int) -> FactKey:
         return (min(s, o), r, max(s, o)) if self.relations[r].symmetric else (s, r, o)
 
-    def assert_fact(self, source: str, key: FactKey) -> None:
+    def assert_fact(self, source: str, key: FactKey, claimed: int | None = None) -> None:
+        just_closed = self.round - 1
+        seen = just_closed if claimed is None else max(0, min(claimed, just_closed))
         subject, relation, _ = key
-        for rival in self._rivals(subject, relation, key):
-            self._displace(source, rival)
+        rivals = self._rivals(subject, relation, key)
+        if any(self._newest(rival) > seen for rival in rivals):
+            self.stale_ignored += 1
+            return
+        for rival in rivals:
+            self._displace(source, rival, seen)
         self.slots.setdefault((subject, relation), set()).add(key)
-        self.facts.setdefault(key, {})[source] = self.round
+        self.facts.setdefault(key, {})[source] = seen
 
     def _rivals(self, subject: int, relation: int, key: FactKey) -> list[FactKey]:
         group = conflict_group(self.relations, self.relations[relation].name)
@@ -96,12 +105,15 @@ class AlignmentServer(FLServer):
         return [other for r in competing for other in self.slots.get((subject, r), ())
                 if other != key]
 
-    def _displace(self, source: str, rival: FactKey) -> None:
+    def _newest(self, key: FactKey) -> int:
+        return max(self.facts[key].values())
+
+    def _displace(self, source: str, rival: FactKey, seen: int) -> None:
         support = self.facts[rival]
         support.pop(source, None)
         if not support:
             self._delete(rival)
-        elif max(support.values()) < self.round:
+        elif max(support.values()) < seen:
             self.overruled += 1
             self._delete(rival)
 
@@ -123,7 +135,8 @@ class AlignmentServer(FLServer):
         closed = [slot for slot in self._dispute_opened if slot not in open_now]
         lifetimes = [self.round - self._dispute_opened.pop(slot) for slot in closed]
         self.round_stats = {"disputes": len(open_now), "resolved": len(lifetimes),
-                            "lifetimes": lifetimes, "overruled": self.overruled}
+                            "lifetimes": lifetimes, "overruled": self.overruled,
+                            "stale_ignored": self.stale_ignored}
 
     def _labels(self) -> list[str]:
         return [slot.label for slot in self.concepts.slots]
@@ -177,32 +190,32 @@ def demo():
     def t(s: str, o: str, r: str = "HAS_STATE") -> Triple:
         return Triple(s, r, o)
 
-    clients["s1"].record([t("A", "Yes"), t("A", "C", "CONNECTED_TO")], [])
-    clients["s2"].record([t("C", "A", "CONNECTED_TO")], [])
+    clients["s1"].record([t("A", "Yes"), t("A", "C", "CONNECTED_TO")], [], 0)
+    clients["s2"].record([t("C", "A", "CONNECTED_TO")], [], 0)
     payloads = [client.send() for client in clients.values()]
-    assert all(len(asserted) == 3 for p in payloads for asserted in p["asserted"]), \
-        "the uplink carries no round; the server stamps it"
+    assert all(len(asserted) == 4 for p in payloads for asserted in p["asserted"]), \
+        "the uplink carries the round each fact was seen in"
     server.aggregate(payloads)
     assert server.broadcast() == {}, "nothing is sent back to clients"
     assert server.round == 1, "one aggregate call is one round"
     shared = set(server.labeled_triples())
     assert state("A") == {"Yes"}
     a_state = next(k for k in server.facts if RELATIONS[k[1]].name == "HAS_STATE")
-    assert server.facts[a_state] == {"s1": 1}, "the server's round, not one a client claimed"
+    assert server.facts[a_state] == {"s1": 0}, "the round seen, not the round it arrived in"
     edges = [x for x in shared if x[1] == "CONNECTED_TO"]
     assert len(edges) == 1, "a symmetric fact from both directions is stored once"
     edge_key = next(k for k in server.facts if RELATIONS[k[1]].name == "CONNECTED_TO")
     assert set(server.facts[edge_key]) == {"s1", "s2"}
 
-    clients["s2"].record([t("A", "No")], [])
+    clients["s2"].record([t("A", "No")], [], 1)
     sync()
     assert state("A") == {"No"}, "a later round overrules the older value"
     assert server.overruled == 1
 
-    clients["s1"].record([t("A", "Maybe")], [t("A", "Yes")])
-    clients["s2"].record([t("A", "Yes")], [t("A", "No")])
-    clients["s1"].record([t("B", "Yes")], [])
-    clients["s2"].record([t("B", "No")], [])
+    clients["s1"].record([t("A", "Maybe")], [t("A", "Yes")], 2)
+    clients["s2"].record([t("A", "Yes")], [t("A", "No")], 2)
+    clients["s1"].record([t("B", "Yes")], [], 2)
+    clients["s2"].record([t("B", "No")], [], 2)
     sync()
     assert state("A") == {"Maybe", "Yes"} and state("B") == {"No", "Yes"}, "same round: disputed"
     assert server.round_stats["disputes"] == 2 and server.overruled == 2, \
@@ -210,21 +223,21 @@ def demo():
     assert server.disputed() == {("A", "HAS_STATE"): ["Maybe", "Yes"],
                                  ("B", "HAS_STATE"): ["No", "Yes"]}
 
-    clients["s2"].record([t("A", "Maybe")], [t("A", "Yes")])
-    clients["s3"].record([t("B", "Maybe")], [])
+    clients["s2"].record([t("A", "Maybe")], [t("A", "Yes")], 3)
+    clients["s3"].record([t("B", "Maybe")], [], 3)
     sync()
     assert state("A") == {"Maybe"}, "resolved when s2 moves to Maybe: its own older value goes"
     a_key = next(k for k in server.facts if k[0] == server.concept_of[("s1", "A")]
                  and RELATIONS[k[1]].name == "HAS_STATE")
-    assert server.facts[a_key] == {"s1": 3, "s2": 4}
+    assert server.facts[a_key] == {"s1": 2, "s2": 3}
     assert state("B") == {"Maybe"}, "resolved by newer information from a third source"
     assert server.round_stats["disputes"] == 0 and server.round_stats["lifetimes"] == [1, 1]
     assert server.overruled == 4
 
     sync()
     assert set(server.facts[edge_key]) == {"s1", "s2"}, "a fact is never withdrawn"
-    clients["s3"].record([t("D", "Yes")], [])
-    clients["s3"].record([t("D", "No")], [t("D", "Yes")])
+    clients["s3"].record([t("D", "Yes")], [], 5)
+    clients["s3"].record([t("D", "No")], [t("D", "Yes")], 5)
     payload = clients["s3"].send()
     assert len(payload["asserted"]) == 1 and "retracted" not in payload, \
         "replaced before sending: only the newest value goes up, and nothing is withdrawn"
@@ -247,12 +260,13 @@ def demo():
     slot_server = AlignmentServer(relations=shared)
     slot_clients = {n: AlignmentClient(n, KGStore(), encode, relations=shared)
                     for n in ("s1", "s2")}
-    slot_clients["s1"].record([Triple("mug", "IN", "desk"), Triple("pen", "IN", "desk")], [])
+    slot_clients["s1"].record([Triple("mug", "IN", "desk"), Triple("pen", "IN", "desk")], [],
+                               0)
     slot_server.aggregate([c.send() for c in slot_clients.values()])
     assert {(s, r, o) for s, r, o in slot_server.labeled_triples()} == {
         ("mug", "IN", "desk"), ("pen", "IN", "desk")}
 
-    slot_clients["s1"].record([Triple("mug", "HELD_BY", "s1")], [])
+    slot_clients["s1"].record([Triple("mug", "HELD_BY", "s1")], [], 1)
     slot_server.aggregate([c.send() for c in slot_clients.values()])
     after = {(s, r, o) for s, r, o in slot_server.labeled_triples()}
     assert ("mug", "HELD_BY", "s1") in after, after
@@ -266,8 +280,8 @@ def demo():
     exact_server = AlignmentServer(AlignmentConfig(attach_distance=0.0))
     exact_clients = {n: AlignmentClient(n, KGStore(), refuse, exact_names=True)
                      for n in ("scout", "executor")}
-    exact_clients["scout"].record([t("A", "C", "CONNECTED_TO")], [])
-    exact_clients["executor"].record([t("A", "Yes")], [])
+    exact_clients["scout"].record([t("A", "C", "CONNECTED_TO")], [], 0)
+    exact_clients["executor"].record([t("A", "Yes")], [], 0)
     exact_payloads = [c.send() for c in exact_clients.values()]
     assert all(emb is None for p in exact_payloads for _, emb in p["entities"])
     exact_server.aggregate(exact_payloads)
@@ -278,8 +292,8 @@ def demo():
     neighbour_clients = {n: AlignmentClient(n, KGStore(), encode) for n in ("s1", "s2")}
     neighbour_clients["s1"].record([t("Cheryl", "Ashley", "CONNECTED_TO"),
                                     t("Cheryl", "Judy", "CONNECTED_TO"),
-                                    t("Cheryl", "Tyler", "CONNECTED_TO")], [])
-    neighbour_clients["s2"].record([t("Cheryl", "Zachary", "CONNECTED_TO")], [])
+                                    t("Cheryl", "Tyler", "CONNECTED_TO")], [], 0)
+    neighbour_clients["s2"].record([t("Cheryl", "Zachary", "CONNECTED_TO")], [], 0)
     neighbour_server.aggregate([c.send() for c in neighbour_clients.values()])
     listed = {o for s, r, o in neighbour_server.labeled_triples() if r == "CONNECTED_TO"}
     assert listed == {"Ashley", "Judy", "Tyler", "Zachary"}, listed
@@ -287,13 +301,55 @@ def demo():
         "a neighbour list is many values, not a conflict"
     assert neighbour_server.round_stats["disputes"] == 0, neighbour_server.round_stats
 
-    neighbour_clients["s1"].record([t("Cheryl", "Yes")], [])
-    neighbour_clients["s2"].record([t("Cheryl", "No")], [])
+    neighbour_clients["s1"].record([t("Cheryl", "Yes")], [], 1)
+    neighbour_clients["s2"].record([t("Cheryl", "No")], [], 1)
     neighbour_server.aggregate([c.send() for c in neighbour_clients.values()])
     assert neighbour_server.disputed() == {("Cheryl", "HAS_STATE"): ["No", "Yes"]}, \
         "two values for a single-valued relation are still a dispute"
-    print("server demo ok: the server stamps the round, newest round wins, a client's newer value "
-          "replaces its own, same-round dispute, both ways a dispute ends, nothing withdrawn, "
+
+    from ash.global_alignment.relations import load
+    house = load("alfworld")
+    late = AlignmentServer(AlignmentConfig(), relations=house)
+    for _ in range(4):
+        late.aggregate([])
+    late_clients = {n: AlignmentClient(n, KGStore(), refuse, relations=house, exact_names=True)
+                    for n in ("s1", "s2")}
+    late_clients["s1"].record([Triple("mug 1", "inReceptacle", "fridge 1")], [], 3)
+    late.aggregate([c.send() for c in late_clients.values()])
+    late_clients["s2"].record([Triple("mug 1", "inReceptacle", "desk 1")], [], 1)
+    late.aggregate([c.send() for c in late_clients.values()])
+    assert set(late.labeled_triples()) == {("mug 1", "inReceptacle", "fridge 1")}, \
+        "a report of an older round never overwrites a newer value"
+    assert late.stale_ignored == 1 and late.overruled == 0
+
+    late_clients["s1"].record([Triple("mug 1", "inReceptacle", "shelf 1")], [], 99)
+    late.aggregate([c.send() for c in late_clients.values()])
+    capped = next(iter(late.facts))
+    assert late.facts[capped] == {"s1": 6}, "a claimed future round is capped to the last one seen"
+    assert set(late.labeled_triples()) == {("mug 1", "inReceptacle", "shelf 1")}
+
+    undated = AlignmentServer(relations=house)
+    for _ in range(3):
+        undated.aggregate([])
+    undated.aggregate([{"source": "s1", "entities": [("mug 1", None), ("desk 1", None)],
+                        "asserted": [("mug 1", 0, "desk 1")]}])
+    assert list(undated.facts.values()) == [{"s1": 3}], \
+        "a fact sent without a round counts as seen in the round just closed, not round 0"
+    undated.aggregate([{"source": "s2", "entities": [("mug 1", None), ("shelf 1", None)],
+                        "asserted": [("mug 1", 0, "shelf 1", -5)]}])
+    assert undated.stale_ignored == 1, "a negative round is clamped to 0, so it is old news"
+
+    tie_server = AlignmentServer()
+    tie_clients = {n: AlignmentClient(n, KGStore(), refuse, exact_names=True)
+                   for n in ("s1", "s2")}
+    tie_clients["s1"].record([Triple("n0", "HAS_STATE", "Yes")], [], 0)
+    tie_clients["s2"].record([Triple("n0", "HAS_STATE", "No")], [], 0)
+    tie_server.aggregate([c.send() for c in tie_clients.values()])
+    assert tie_server.disputed() == {("n0", "HAS_STATE"): ["No", "Yes"]}, \
+        "seen in the same round: a dispute, not a replacement"
+    print("server demo ok: facts carry the round they were seen in, newest round wins, "
+          "a client's newer value replaces its own, same-round dispute, both ways a dispute "
+          "ends, nothing withdrawn, an older report is ignored and a future round is capped, "
           "symmetric facts stored once, relations sharing a slot displace each other, and "
           "many-valued relations never look disputed")
 

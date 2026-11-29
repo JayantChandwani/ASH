@@ -25,7 +25,7 @@ class AlignmentClient(FLClient):
         self.relations = tuple(relations) if relations else RELATIONS
         self.relation_index = {r.name: i for i, r in enumerate(self.relations)}
         self._embeddings: dict[str, torch.Tensor] = {}
-        self._pending: set[tuple[str, str, str]] = {t.key() for t in store.triples}
+        self._pending: dict[tuple[str, str, str], int] = {t.key(): 0 for t in store.triples}
         self._sent_words: set[str] = set()
 
     def fit(self, *args, **kwargs) -> list[float]:
@@ -34,18 +34,22 @@ class AlignmentClient(FLClient):
     def receive(self, message: dict) -> None:
         return None
 
-    def record(self, added: Iterable[Triple], replaced: Iterable[Triple]) -> None:
+    def record(self, added: Iterable[Triple], replaced: Iterable[Triple],
+               round_seen: int) -> None:
         added, replaced = list(added), list(replaced)
         self.store.remove(replaced)
         self.store.add(added)
-        self._pending.difference_update(t.key() for t in replaced)
-        self._pending.update(t.key() for t in added)
+        for t in replaced:
+            self._pending.pop(t.key(), None)
+        for t in added:
+            self._pending[t.key()] = round_seen
 
     def send(self) -> dict:
         words = [e for e in self.store.entities if e not in self._sent_words]
         self._sent_words.update(words)
         current = {t.key() for t in self.store.triples}
-        asserted = [(s, self.relation_index[p], o) for s, p, o in sorted(self._pending)
+        asserted = [(s, self.relation_index[p], o, seen)
+                    for (s, p, o), seen in sorted(self._pending.items())
                     if p in self.relation_index and (s, p, o) in current]
         self._pending.clear()
         log.debug("%s send: %d new words, %d asserted", self.name, len(words), len(asserted))

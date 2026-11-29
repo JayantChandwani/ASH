@@ -267,6 +267,27 @@ def demo():
             "the scout's last inspection is shared"
     assert len(server.concepts.slots) == len(env.nodes) + 1, "one slot per node, plus Yes"
 
+    labels = {i: slot.label for i, slot in enumerate(server.concepts.slots)}
+    settled = {("n0", "CONNECTED_TO", "n2"): "scout", ("n0", "CONNECTED_TO", "n4"): "scout",
+               ("n0", "CONNECTED_TO", "n5"): "scout", ("n0", "HAS_STATE", "Yes"): "committer",
+               ("n1", "CONNECTED_TO", "n3"): "scout", ("n1", "HAS_STATE", "Yes"): "committer",
+               ("n2", "CONNECTED_TO", "n3"): "scout", ("n2", "HAS_STATE", "Yes"): "committer",
+               ("n3", "HAS_STATE", "Yes"): "committer", ("n4", "CONNECTED_TO", "n3"): "scout",
+               ("n4", "HAS_STATE", "Yes"): "committer", ("n5", "HAS_STATE", "Yes"): "committer"}
+    arriving = {("n0", "CONNECTED_TO", "n2"): 1, ("n0", "CONNECTED_TO", "n4"): 1,
+                ("n0", "CONNECTED_TO", "n5"): 1, ("n0", "HAS_STATE", "Yes"): 1,
+                ("n1", "CONNECTED_TO", "n3"): 1, ("n1", "HAS_STATE", "Yes"): 1,
+                ("n2", "CONNECTED_TO", "n3"): 2, ("n2", "HAS_STATE", "Yes"): 2,
+                ("n3", "HAS_STATE", "Yes"): 2, ("n4", "CONNECTED_TO", "n3"): 2,
+                ("n4", "HAS_STATE", "Yes"): 3, ("n5", "HAS_STATE", "Yes"): 3}
+    written = {(labels[s], server.relations[r].name, labels[o]): dict(support)
+               for (s, r, o), support in server.facts.items()}
+    assert written == {fact: {source: arriving[fact] - 1}
+                       for fact, source in settled.items()}, \
+        "a live run settles exactly as before, stamped with the round seen not the one it arrived in"
+    assert all(max(support.values()) <= server.round - 1 for support in server.facts.values()), \
+        "no fact claims a round that has not happened"
+
     _, agents, _, _ = run(SharingMode.text_notes)
     assert any("The scout inspected" in k for k in agents[COMMITTER].knowledge), \
         "text_notes passes the scout's inspections to the committer as text"

@@ -14,20 +14,20 @@ class FactsClient:
 
     def __init__(self, name: str):
         self.name = name
-        self.facts: list[Triple] = []
+        self.facts: list[tuple[Triple, int]] = []
         self._sent = 0
 
-    def record(self, added: Collection[Triple]) -> None:
-        self.facts.extend(added)
+    def record(self, added: Collection[Triple], round_seen: int) -> None:
+        self.facts.extend((t, round_seen) for t in added)
 
     def send(self) -> dict:
         fresh = self.facts[self._sent:]
         self._sent = len(self.facts)
         return {"source": self.name,
-                "facts": [[t.subject, t.predicate, t.object] for t in fresh]}
+                "facts": [[t.subject, t.predicate, t.object, seen] for t, seen in fresh]}
 
     def snapshot(self) -> dict:
-        return NoteStore([Note(str(t), self.name) for t in self.facts]).snapshot()
+        return NoteStore([Note(str(t), self.name) for t, _ in self.facts]).snapshot()
 
 
 class FactsServer:
@@ -38,29 +38,37 @@ class FactsServer:
         self.facts: dict[Triple, dict[str, int]] = {}
         self.round = 0
         self.overruled = 0
+        self.stale_ignored = 0
 
     def aggregate(self, payloads: list[dict]) -> None:
         self.round += 1
         for payload in payloads:
             source = payload.get("source", "?")
-            for subject, relation, obj in payload.get("facts", []):
-                self.assert_fact(source, Triple(subject, relation, obj))
+            for item in payload.get("facts", []):
+                subject, predicate, obj = item[:3]
+                claimed = item[3] if len(item) > 3 else None
+                self.assert_fact(source, Triple(subject, predicate, obj), claimed)
 
-    def assert_fact(self, source: str, fact: Triple) -> None:
+    def assert_fact(self, source: str, fact: Triple, claimed: int | None = None) -> None:
+        just_closed = self.round - 1
+        seen = just_closed if claimed is None else max(0, min(claimed, just_closed))
         if self.newest:
             group = conflict_group(self.relations, fact.predicate)
             rivals = [t for t in self.facts if t != fact and t.subject == fact.subject
                       and t.predicate in group]
+            if any(max(self.facts[rival].values()) > seen for rival in rivals):
+                self.stale_ignored += 1
+                return
             for rival in rivals:
-                self._displace(source, rival)
-        self.facts.setdefault(fact, {})[source] = self.round
+                self._displace(source, rival, seen)
+        self.facts.setdefault(fact, {})[source] = seen
 
-    def _displace(self, source: str, rival: Triple) -> None:
+    def _displace(self, source: str, rival: Triple, seen: int) -> None:
         support = self.facts[rival]
         support.pop(source, None)
         if not support:
             del self.facts[rival]
-        elif max(support.values()) < self.round:
+        elif max(support.values()) < seen:
             self.overruled += 1
             del self.facts[rival]
 
@@ -87,7 +95,7 @@ class FactsTextSharing:
     def record(self, role: str, round_id: int, observation: dict,
                action: dict | None) -> None:
         delta = self.extractor.observe(role, round_id, observation, action=action)
-        self.clients[role].record(delta.added)
+        self.clients[role].record(delta.added, delta.round)
 
     def sync(self) -> dict:
         payloads = {role: client.send() for role, client in self.clients.items()}

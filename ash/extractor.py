@@ -67,6 +67,7 @@ class Unit:
 class Delta:
     added: list[Triple] = field(default_factory=list)
     removed: list[Triple] = field(default_factory=list)
+    round: int = 0
 
 
 def canonical(t: Triple, by_name: dict | None = None) -> Triple:
@@ -139,7 +140,7 @@ class Extractor:
             asserted = self._from_llm(agent, own, observation)
         else:
             asserted = self._from_rules(observation)
-        return self._apply(own, asserted)
+        return self._apply(own, asserted, round_id)
 
     def _from_rules(self, observation: dict) -> list[Triple]:
         if self.read is None:
@@ -201,7 +202,8 @@ class Extractor:
         return [Triple(str(i.get("object1", "")).strip(), str(i.get("relation", "")),
                        str(i.get("object2", "")).strip()) for i in items if isinstance(i, dict)]
 
-    def _apply(self, own: dict[FactKey, Triple], asserted: Iterable[Triple]) -> Delta:
+    def _apply(self, own: dict[FactKey, Triple], asserted: Iterable[Triple],
+               round_id: int) -> Delta:
         removed: dict[FactKey, Triple] = {}
         added: dict[FactKey, Triple] = {}
         for t in (canonical(t, self.by_name) for t in asserted):
@@ -216,7 +218,8 @@ class Extractor:
             added[key] = t
         both = removed.keys() & added.keys()
         return Delta(added=[t for k, t in added.items() if k not in both],
-                     removed=[t for k, t in removed.items() if k not in both])
+                     removed=[t for k, t in removed.items() if k not in both],
+                     round=round_id)
 
     def _valid(self, triples: list[Triple], known: dict | None = None) -> list[Triple]:
         names = self.by_name if known is None else known
@@ -274,6 +277,7 @@ def demo():
 
     ex = Extractor(read)
     first = ex.observe("d", 0, {"agent": "d", "neighbors": ["x", "y"], "charge": "full"})
+    assert first.round == 0, "a delta carries the round the facts were seen in"
     assert {t.key() for t in first.added} == {("d", "CONNECTED_TO", "x"), ("d", "CONNECTED_TO", "y"),
                                               ("d", "HAS_STATE", "full")}
     assert first.removed == [] and ex.dropped == 1, "FLIES_TO is not in the relation set"
@@ -320,9 +324,10 @@ def demo():
                                         ("n0", "HAS_STATE", "No")}, \
         "properties off: a changed value leaves both values, which is the E5 condition"
     c = llm.observe("scout", 2, {"agent": "scout", "inspected": None}, action={"inspect": "n2"})
-    assert c == Delta() and ("n0", "CONNECTED_TO", "n1") in llm.facts["scout"], \
+    assert c == Delta(round=2) and ("n0", "CONNECTED_TO", "n1") in llm.facts["scout"], \
         "a fact is never withdrawn, only replaced by a newer value"
-    assert llm.observe("scout", 3, {"agent": "scout"}) == Delta(), "a broken reply changes nothing"
+    assert llm.observe("scout", 3, {"agent": "scout"}) == Delta(round=3), \
+        "a broken reply changes nothing"
 
     from ash.kg import KGStore
     store = KGStore()
