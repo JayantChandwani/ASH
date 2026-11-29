@@ -1,0 +1,26 @@
+{
+ "commit": "03c252ef8197cc56283b234ae3ac60b13a0ac9db",
+ "entries": {
+  "alfworld_0_high_tune.json": {
+   "hash": "8a73b945953781b38b4636c5e1ac5b5db8d10da853a4b87628a031adb671a4bf"
+  },
+  "alfworld_0_high_tune_facts_rules.json": {
+   "hash": "d999256d90e7d68fa3c8bfa9793e6690d4f85def84e55a3e32c9f528954402a3",
+   "uploads": 44
+  },
+  "alfworld_1_high_tune.json": {
+   "hash": "74add3f6b9b25da5c6f1faba105b36f6c8e90d6ea8b859e43e6bf6b340dc13d9"
+  },
+  "alfworld_1_high_tune_facts_rules.json": {
+   "hash": "61ad8f4772c79ff457d44a921d675e7f05baba813d8a1cfb6e901032536c6242",
+   "uploads": 23
+  },
+  "alfworld_2_high_tune.json": {
+   "hash": "d521f4f4dd3d5f624e06a22d138a54023d4b1a7822dd557b127155fa449da5d4"
+  },
+  "alfworld_2_high_tune_facts_rules.json": {
+   "hash": "8b5230aaa39ca0dffdf75150032c5009bfe2e0608ae7a17cc41b50e67f7cc304",
+   "uploads": 54
+  }
+ }
+}
