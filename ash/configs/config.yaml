@@ -31,7 +31,7 @@ extractor:
   ignore_keys: [terms, score, feedback, steps_left]
 
 alignment:
-  attach_distance: 0.0
+  attach_distance: 0.16
   retriever: lookup
   ppr_damping: 0.85
   ppr_iterations: 20
@@ -46,7 +46,7 @@ rag:
   embedding_provider: openai
 
 embedder:
-  model: ollama/nomic-embed-text
+  model: ollama/mxbai-embed-large
   api_base: null
 
 extractor_llm:

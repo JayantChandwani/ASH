@@ -6,6 +6,15 @@ names they wrote into entities, and the groups are scored against the true names
     conda run -n qmul python experiments/alignment_test.py --dataset alfworld --level N3 \\
         --model ollama/mxbai-embed-large
 
+Two original names that differ only in formatting (`size: 39 x 49 in` and
+`size: 39x49in`, written by two different WebShop pages) are one true entity.
+
+Methods form a ladder: normaliser; fuzzy (which normalises first); embedding (which
+normalises first); and ``ladder``, our global alignment: the real ``ConceptStore``,
+where a name joins an entity if it is equal after cleaning, else if its spelling is
+close, else if its meaning is close. The ladder keeps the cut-off tuned for fuzzy and
+tunes only the embedding cut-off on top.
+
 Levels add one kind of noise at a time: N0 none, N1 format, N2 joined or split words,
 N3 paraphrases, N4 typos. ``--noise`` picks any set instead, for example
 ``--noise format,typo``. Instance numbers are never changed.
@@ -26,13 +35,21 @@ import numpy as np
 import torch
 from rapidfuzz.distance import JaroWinkler
 
-from ash.global_alignment.concepts import ConceptStore, numbers_in
+from ash.global_alignment.concepts import (
+    ConceptStore,
+    embed_text,
+    numbers_in,
+    type_words,
+)
+from ash.global_alignment.concepts import (
+    clean as normalise,
+)
 from ash.global_alignment.relations import load
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "alignment"
 NOISE = ("format", "boundary", "paraphrase", "typo")
 LEVELS = {f"N{i}": set(NOISE[:i]) for i in range(len(NOISE) + 1)}
-METHODS = ("exact", "normaliser", "fuzzy", "embedding")
+METHODS = ("exact", "normaliser", "fuzzy", "embedding", "ladder")
 COMPOUNDS = {
     "alarmclock": "alarm clock", "armchair": "arm chair", "butterknife": "butter knife",
     "cellphone": "cell phone", "coffeemachine": "coffee machine", "countertop": "counter top",
@@ -56,15 +73,6 @@ EMBED_GRID = np.round(np.arange(0.50, 1.0001, 0.01), 2)
 def split(name: str) -> tuple[str, str | None]:
     found = re.fullmatch(r"(.*?)\s*(\d+)?", name.strip())
     return (found.group(1), found.group(2)) if found else (name, None)
-
-
-def type_words(name: str) -> str:
-    cleaned = re.sub(r"[_\-#()]+", " ", name)
-    return " ".join(re.sub(r"\d+", " ", cleaned).lower().split())
-
-
-def normalise(text: str) -> str:
-    return re.sub(r"\d+", lambda m: str(int(m.group())), re.sub(r"[^a-z0-9]", "", text.lower()))
 
 
 def typo(word: str, rng: random.Random) -> str:
@@ -125,7 +133,7 @@ def noisy_items(episode: dict, schema: str, noise: frozenset[str], paraphrases: 
         for fact in sorted(facts, key=lambda f: f["round"]):
             for name in entity_names([fact], schema):
                 word = habit.render(name, rng)
-                items.setdefault((agent, word), Item(agent, word, name))
+                items.setdefault((agent, word), Item(agent, word, normalise(name)))
     return sorted(items.values(), key=lambda it: (it.word, it.agent))
 
 
@@ -168,11 +176,12 @@ def greedy(items: list[Item], similar: Callable[[str, str], float], threshold: f
 
 
 def embedded(item: Item) -> str:
-    return normalise(type_words(item.word)) or item.word
+    return embed_text(item.word)
 
 
-def concept_store(items: list[Item], embed: Embedder, threshold: float) -> list[int]:
-    store = ConceptStore(attach_distance=1 - threshold)
+def concept_store(items: list[Item], embed: Embedder, threshold: float,
+                  fuzzy_cut: float | None = None) -> list[int]:
+    store = ConceptStore(attach_distance=1 - threshold, fuzzy_cut=fuzzy_cut)
     vectors = embed([embedded(it) for it in items])
     return [store.attach_or_mint(torch.tensor(vector, dtype=torch.float32), item.word)
             for item, vector in zip(items, vectors, strict=True)]
@@ -184,8 +193,26 @@ def cosine_groups(items: list[Item], embed: Embedder, threshold: float) -> list[
     return greedy(items, lambda a, b: float(vectors[a] @ vectors[b]), threshold, guard=False)
 
 
+def ladder_groups(items: list[Item], embed: Embedder, fuzzy_cut: float, embed_cut: float,
+                  guard: bool) -> list[int]:
+    vectors = dict(zip((it.word for it in items), embed([embedded(it) for it in items]),
+                       strict=True))
+
+    def similar(a: str, b: str) -> float:
+        spelled = JaroWinkler.similarity(normalise(type_words(a)), normalise(type_words(b)))
+        if spelled >= fuzzy_cut:
+            return 2.0 + spelled
+        meant = float(vectors[a] @ vectors[b])
+        return 1.0 + meant if meant >= embed_cut else 0.0
+
+    return greedy(items, similar, 1.0 + embed_cut, guard)
+
+
 def group(items: list[Item], method: str, threshold: float, guard: bool,
-          embed: Embedder) -> list[int]:
+          embed: Embedder, fuzzy_cut: float = 1.0) -> list[int]:
+    if method == "ladder":
+        return (concept_store(items, embed, threshold, fuzzy_cut) if guard
+                else ladder_groups(items, embed, fuzzy_cut, threshold, guard))
     if method == "exact":
         return greedy(items, lambda a, b: float(a == b), 1.0, guard)
     if method == "normaliser":
@@ -227,15 +254,29 @@ def total(rows: list[dict]) -> dict:
             "cross_agent_pairs": pairs}
 
 
-def tune(episodes: list[list[Item]], method: str, guard: bool, embed: Embedder) -> float:
+def sweep(episodes: list[list[Item]], method: str, guard: bool,
+          embed: Embedder, fuzzy_cut: float = 1.0) -> list[dict]:
     grid = FUZZY_GRID if method == "fuzzy" else EMBED_GRID
-    best, best_key = float(grid[-1]), (-1.0, 0.0)
-    for threshold in grid:
-        result = total([score(items, group(items, method, float(threshold), guard, embed))
-                        for items in episodes])
-        if result["wrong_merges"] == 0 and result["cross_agent_recall"] > best_key[0]:
-            best, best_key = float(threshold), (result["cross_agent_recall"], -threshold)
-    return best
+    return [{"threshold": float(threshold),
+             **total([score(items, group(items, method, float(threshold), guard, embed,
+                                         fuzzy_cut))
+                      for items in episodes])}
+            for threshold in grid]
+
+
+def tune(episodes: list[list[Item]], method: str, guard: bool,
+         embed: Embedder, fuzzy_cut: float = 1.0) -> tuple[float, bool]:
+    rows = sweep(episodes, method, guard, embed, fuzzy_cut)
+    best = max(rows, key=lambda r: (-r["wrong_merges"], r["cross_agent_recall"], -r["threshold"]))
+    return best["threshold"], best["wrong_merges"] == 0
+
+
+def wrong_pairs(items: list[Item], labels: list[int]) -> set[tuple[str, str]]:
+    clusters: dict[int, set[str]] = {}
+    for item, label in zip(items, labels, strict=True):
+        clusters.setdefault(label, set()).add(item.truth)
+    return {(a, b) for names in clusters.values() for a in sorted(names) for b in sorted(names)
+            if a < b}
 
 
 def digest(path: Path) -> str | None:
@@ -265,6 +306,11 @@ def main() -> None:
                              "off, so the embedding then groups by cosine to each group's first "
                              "name, like the other methods")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--sweep", action="store_true",
+                        help="also score fuzzy and embedding at every cut-off on the test "
+                             "episodes: recall against wrong merges")
+    parser.add_argument("--examples", type=int, default=10,
+                        help="wrongly merged pairs to list per method")
     parser.add_argument("--out", type=Path, default=Path("outputs/alignment_test"))
     args = parser.parse_args()
 
@@ -298,14 +344,32 @@ def main() -> None:
     for method in args.methods.split(","):
         if method not in METHODS:
             raise SystemExit(f"unknown method {method!r}; choose from {METHODS}")
-        threshold = 1.0 if method in ("exact", "normaliser") else (
-            args.threshold if args.threshold is not None else tune(tuning, method, guard, embed))
-        result = total([score(items, group(items, method, threshold, guard, embed))
-                        for items in testing])
-        results[method] = {"threshold": threshold, **result}
+        clean = True
+        fuzzy_cut = 1.0
+        if method == "ladder":
+            fuzzy_cut = (results["fuzzy"]["threshold"] if "fuzzy" in results
+                         else tune(tuning, "fuzzy", guard, embed)[0])
+        if method in ("exact", "normaliser"):
+            threshold = 1.0
+        elif args.threshold is not None:
+            threshold = args.threshold
+        else:
+            threshold, clean = tune(tuning, method, guard, embed, fuzzy_cut)
+        labelled = [(items, group(items, method, threshold, guard, embed, fuzzy_cut))
+                    for items in testing]
+        result = total([score(items, labels) for items, labels in labelled])
+        wrong = sorted({pair for items, labels in labelled for pair in wrong_pairs(items, labels)})
+        results[method] = {"threshold": threshold, "zero_wrong_on_tuning": clean, **result,
+                           **({"fuzzy_cut": fuzzy_cut} if method == "ladder" else {}),
+                           "wrong_merge_examples": [list(p) for p in wrong[:args.examples]]}
+        if args.sweep and method in ("fuzzy", "embedding", "ladder"):
+            results[method]["sweep"] = sweep(testing, method, guard, embed, fuzzy_cut)
         print(f"{method:<11}{threshold:>8.2f}{result['precision']:>7.2f}{result['recall']:>7.2f}"
               f"{result['f1']:>7.2f}{result['cross_agent_recall']:>15.2f}"
-              f"{result['wrong_merges']:>14}")
+              f"{result['wrong_merges']:>14}" + ("" if clean else "  (no cut-off with zero "
+                                                 "wrong merges on the tuning episodes)"))
+        for a, b in wrong[:args.examples]:
+            print(f"{'':<13}merged: {a} + {b}")
 
     args.out.mkdir(parents=True, exist_ok=True)
     name = f"{args.dataset}_{label.replace(',', '+')}_{args.model.split('/')[-1]}" \

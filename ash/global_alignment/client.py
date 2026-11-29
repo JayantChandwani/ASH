@@ -5,6 +5,7 @@ from collections.abc import Callable, Iterable
 import torch
 
 from ash.fl.client import FLClient
+from ash.global_alignment.concepts import embed_text
 from ash.global_alignment.relations import RELATIONS
 from ash.kg import KGStore, Triple
 from ash.logger import get_logger
@@ -59,5 +60,6 @@ class AlignmentClient(FLClient):
 
     def _embed(self, name: str) -> torch.Tensor:
         if name not in self._embeddings:
-            self._embeddings[name] = self.encode_fn([name])[name]
+            text = embed_text(name)
+            self._embeddings[name] = self.encode_fn([text])[text]
         return self._embeddings[name]
