@@ -24,6 +24,9 @@ from ash.probes import UNKNOWN, Question, pick
 CARRIED = "carried"
 
 
+NOTHING = "Nothing happens"
+
+
 class SyncError(RuntimeError):
     pass
 
@@ -147,6 +150,7 @@ class MultiAgentAlfWorld:
         self.task = ""
         self.observation = ""
         self.commands: list[str] = []
+        self.engine_at: str | None = None
         self.seen_objects: set[str] = set()
         self.seen_by: dict[str, set[str]] = {role: set() for role in self.roles}
         self._shared_objects: set[str] = set()
@@ -163,6 +167,7 @@ class MultiAgentAlfWorld:
         self.engine_steps += 1
         self._uncount()
         text = obs[0]
+        self._track(command, text)
         self.observation = re.sub(r"^You arrive at ", "You are at ", text) if quiet else text
         self._note_seen(self.observation, viewers)
         self.commands = list(infos["admissible_commands"][0])
@@ -174,6 +179,7 @@ class MultiAgentAlfWorld:
         self.seen_by = {role: set() for role in self.roles}
         self._shared_objects = set()
         obs, infos = self.engine.reset()
+        self.engine_at = None
         self.observation = obs[0]
         self._note_seen(self.observation, self.roles)
         self.commands = list(infos["admissible_commands"][0])
@@ -194,15 +200,28 @@ class MultiAgentAlfWorld:
             limit.nb_steps = count - 1
         self.syncs += 1
 
+    def _track(self, command: str, text: str) -> None:
+        if command.startswith("go to ") and not text.startswith(NOTHING):
+            self.engine_at = command[len("go to "):]
+
+    def _leave_spot(self, target: str) -> None:
+        here = self.engine.loc_of(target)
+        if target == self.engine_at or here != self.engine.position():
+            return
+        elsewhere = next((r for r in sorted(self.engine.receptacles())
+                          if self.engine.loc_of(r) != here), None)
+        if elsewhere is None or f"go to {elsewhere}" not in self.commands:
+            raise SyncError(f"no receptacle away from {target!r} to step out to")
+        self._step_internal(f"go to {elsewhere}", quiet=True)
+
     def _sync(self, agent: str) -> None:
         target = self.positions[agent]
-        if target is None or self.done:
+        if target is None or self.done or target == self.engine_at:
             return
         wanted = self.engine.loc_of(target)
         if wanted is None:
             raise SyncError(f"{agent}: {target!r} is not a receptacle in this world")
-        if wanted == self.engine.position():
-            return
+        self._leave_spot(target)
         command = f"go to {target}"
         if command not in self.commands:
             raise SyncError(f"{agent}: {command!r} is not admissible; "
@@ -292,8 +311,11 @@ class MultiAgentAlfWorld:
         if command not in self._commands_for(agent):
             self.rejected += 1
             return False
+        if command.startswith("go to "):
+            self._leave_spot(command[len("go to "):])
         obs, _scores, dones, infos = self.engine.step(command)
         self.engine_steps += 1
+        self._track(command, obs[0])
         self.observation = obs[0]
         self._note_seen(self.observation, (agent,))
         self.commands = list(infos["admissible_commands"][0])
@@ -323,9 +345,10 @@ class _Room:
 
 class FakeEngine:
 
-    def __init__(self, rooms: tuple[_Room, ...] = ()):
+    def __init__(self, rooms: tuple[_Room, ...] = (), strict: bool = False):
         self.rooms = rooms or (_Room("loc 1", ("desk 1", "drawer 1")),
                                _Room("loc 2", ("bed 1",)))
+        self.strict = strict
         self._limit: Any = SimpleNamespace(nb_steps=0, max_episode_steps=50)
         self._reset()
 
@@ -347,7 +370,12 @@ class FakeEngine:
 
     def _commands(self):
         out = [f"go to {r}" for room in self.rooms for r in room.receptacles]
-        if self.loc == "loc 1":
+        if self.strict:
+            if self.at == "desk 1" and "mug 1" not in self.held and not self.on_desk:
+                out.append("take mug 1 from desk 1")
+            if self.at == "drawer 1":
+                out.append("open drawer 1")
+        elif self.loc == "loc 1":
             out += ["take mug 1 from desk 1", "open drawer 1"]
         if "mug 1" in self.held:
             out += ["move mug 1 to desk 1"]
@@ -363,9 +391,14 @@ class FakeEngine:
                 if room is None:
                     text = f"You cannot see {target}."
                     continue
+                if self.strict and room.name == self.loc and target != self.at:
+                    text = "Nothing happens."
+                    self._limit.nb_steps += 1
+                    continue
                 self.loc, self.at = room.name, target
                 text = f"You arrive at {target}. You see {', '.join(room.receptacles)}."
-            elif cmd == "take mug 1 from desk 1" and self.loc == "loc 1":
+            elif cmd == "take mug 1 from desk 1" and self.loc == "loc 1" \
+                    and (not self.strict or self.at == "desk 1"):
                 self.held.append("mug 1")
                 text = "You pick up the mug 1."
             elif cmd == "move mug 1 to desk 1" and self.held:
@@ -467,6 +500,23 @@ def demo():
     third = probed.probe(2, SCOUT)
     assert third is not None and not third.seen, "slot three asks about an unseen object"
 
+    spot = FakeEngine(strict=True)
+    same = MultiAgentAlfWorld(AlfWorldConfig(), rounds=2, local_epochs=4, engine=spot)
+    assert spot.at == "desk 1" and same.engine_at == "desk 1"
+    assert same.act(SCOUT, {"action": "go to drawer 1"}), \
+        "a receptacle at the same spot is reached by stepping out and back"
+    assert spot.at == "drawer 1" and same.engine_at == "drawer 1"
+    assert "open drawer 1" in same.observe(SCOUT)["commands"]
+    executor = same.observe("executor")
+    assert spot.at == "desk 1", "the executor's receptacle, not just its room"
+    assert "take mug 1 from desk 1" in executor["commands"], executor["commands"]
+    assert same.act("executor", {"action": "take mug 1 from desk 1"})
+    assert spot.held == ["mug 1"], "the take reached the engine, it did not silently fail"
+    assert "open drawer 1" in same.observe(SCOUT)["commands"] and spot.at == "drawer 1"
+    assert same.used == {SCOUT: 1, "executor": 1} and same.steps == 2, \
+        "stepping out and back is a sync, not a step"
+    assert spot._limit.nb_steps <= 2, "and it never uses up the episode clock"
+
     bounded = MultiAgentAlfWorld(AlfWorldConfig(), rounds=1, local_epochs=4,
                                  engine=FakeEngine())
     bounded._note_seen("On the shelf 1, you see a mug 10.")
@@ -474,7 +524,8 @@ def demo():
     bounded._note_seen("On the shelf 1, you see a mug 1, and a key 1.")
     assert {"mug 1", "key 1"} <= bounded.seen_objects
     print("multi-agent alfworld demo ok: per-agent positions, engine-synced views, "
-          "role-filtered commands, and syncs do not inflate the episode clock")
+          "two receptacles at one spot each reached for real, role-filtered commands, "
+          "and syncs do not inflate the episode clock")
 
 
 if __name__ == "__main__":
