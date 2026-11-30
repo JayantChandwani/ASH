@@ -1,0 +1,24 @@
+ours_lookup:
+  sharing.mode: global_alignment
+  extractor.mode: llm
+  alignment.retriever: lookup
+
+ours_typed_ppr:
+  sharing.mode: global_alignment
+  extractor.mode: llm
+  alignment.retriever: typed_ppr
+
+ours_ppr:
+  sharing.mode: global_alignment
+  extractor.mode: llm
+  alignment.retriever: ppr
+
+ours_bm25:
+  sharing.mode: global_alignment
+  extractor.mode: llm
+  alignment.retriever: bm25
+
+ours_dense:
+  sharing.mode: global_alignment
+  extractor.mode: llm
+  alignment.retriever: dense

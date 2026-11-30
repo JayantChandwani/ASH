@@ -26,11 +26,13 @@ import logging
 import sys
 import traceback
 from dataclasses import dataclass
+from enum import Enum
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 import hydra
 import numpy as np
+import yaml
 from hydra.core.config_store import ConfigStore
 from hydra.core.hydra_config import HydraConfig
 from omegaconf import DictConfig, OmegaConf
@@ -53,6 +55,9 @@ RAG_ENGINES = ("standard", "hipporag")
 FACT_MODES = (SharingMode.global_alignment, SharingMode.facts_text, SharingMode.facts_newest)
 
 
+PRESETS = Path(__file__).with_name("arms.yaml")
+
+
 @dataclass(frozen=True)
 class Arm:
     name: str
@@ -62,9 +67,48 @@ class Arm:
     writer: str | None = None
     plain: bool = False
     solo: bool = False
+    overrides: tuple[tuple[str, Any], ...] = ()
+
+
+def presets() -> dict[str, dict]:
+    if not PRESETS.is_file():
+        return {}
+    loaded = yaml.safe_load(PRESETS.read_text()) or {}
+    return {str(name): dict(values or {}) for name, values in loaded.items()}
+
+
+def apply_override(cfg: Config, dotted: str, value: Any) -> None:
+    node: Any = cfg
+    parts = dotted.split(".")
+    for depth, part in enumerate(parts):
+        if not hasattr(node, part):
+            raise ValueError(f"unknown setting {dotted!r}")
+        if depth < len(parts) - 1:
+            node = getattr(node, part)
+    current = getattr(node, parts[-1])
+    if isinstance(current, Enum):
+        value = type(current)(str(value))
+    setattr(node, parts[-1], value)
+
+
+def arm_from_preset(name: str, preset: dict) -> Arm:
+    if "sharing.mode" not in preset:
+        raise ValueError(f"preset {name!r}: set sharing.mode")
+    try:
+        sharing = SharingMode(str(preset["sharing.mode"]))
+    except ValueError as err:
+        raise ValueError(f"preset {name!r}: {err}") from err
+    extractor = None
+    if "extractor.mode" in preset:
+        extractor = ExtractorMode(str(preset["extractor.mode"]))
+    return Arm(name, sharing, extractor=extractor,
+               overrides=tuple(sorted((str(key), value) for key, value in preset.items())))
 
 
 def parse_arm(name: str) -> Arm:
+    preset = presets().get(name)
+    if preset is not None:
+        return arm_from_preset(name, preset)
     if name == "solo":
         return Arm(name, SharingMode.none, solo=True)
     sharing, _, option = name.partition(":")
@@ -105,6 +149,8 @@ def apply_arm(cfg: Config, arm: Arm) -> Config:
         cfg.plain_relations = True
     if arm.solo:
         cfg.agent.history_turns = cfg.agent.solo_history_turns
+    for dotted, value in arm.overrides:
+        apply_override(cfg, dotted, value)
     cfg.env.split = not arm.solo
     cfg.alfworld.split = not arm.solo
     cfg.webshop.split = not arm.solo
@@ -414,6 +460,41 @@ def main(raw: DictConfig) -> None:
     print(f"\n{len(runs)}/{len(planned)} runs -> {out / 'summary.json'}")
     if len(runs) < len(planned):
         sys.exit(1)
+
+
+def demo():
+    from ash.global_alignment.server import RetrieverKind
+
+    loaded = presets()
+    assert {"ours_lookup", "ours_typed_ppr", "ours_bm25", "ours_dense"} <= set(loaded), loaded
+    arm = parse_arm("ours_bm25")
+    assert arm.sharing is SharingMode.global_alignment and arm.extractor is ExtractorMode.llm
+    cfg = apply_arm(Config(), arm)
+    assert cfg.alignment.retriever is RetrieverKind.bm25, \
+        "a preset's dotted keys reach the config, as the enum the config expects"
+    assert cfg.sharing.mode is SharingMode.global_alignment
+
+    plain = parse_arm("global_alignment:llm")
+    assert plain.overrides == () and plain.extractor is ExtractorMode.llm, \
+        "an old arm name still parses the old way"
+    try:
+        parse_arm("text_notes:bad")
+        raise AssertionError("a bad old arm name must still be refused")
+    except ValueError as err:
+        assert "text_notes is llm notes" in str(err), "with the same message as before"
+    try:
+        arm_from_preset("loose", {"alignment.retriever": "bm25"})
+        raise AssertionError("a preset without sharing.mode must be refused")
+    except ValueError as err:
+        assert "set sharing.mode" in str(err)
+    try:
+        apply_override(Config(), "alignment.retrievr", "bm25")
+        raise AssertionError("a misspelled setting must be refused, not set on the side")
+    except ValueError as err:
+        assert "unknown setting" in str(err)
+    print("comparison_grid demo ok: presets reach the config with enums converted, old arm "
+          "names parse as before, and a preset without a mode or with a misspelled key is "
+          "refused")
 
 
 if __name__ == "__main__":
