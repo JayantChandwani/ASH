@@ -8,6 +8,19 @@ from ash.retrieval import Retriever, newest, tokens, words
 from ash.text_notes.store import Note, NoteStore
 
 
+def bm25_scores(texts: list[str], wanted: set[str], k1: float = 1.5,
+                b: float = 0.75) -> list[float]:
+    counts = [Counter(words(text)) for text in texts]
+    lengths = [sum(count.values()) for count in counts]
+    average = sum(lengths) / len(lengths) or 1.0
+    idf = {t: math.log(1 + (len(texts) - df + 0.5) / (df + 0.5))
+           for t in wanted for df in [sum(1 for count in counts if t in count)]}
+    return [sum(idf[t] * count[t] * (k1 + 1)
+                / (count[t] + k1 * (1 - b + b * length / average))
+                for t in wanted if count[t])
+            for count, length in zip(counts, lengths, strict=True)]
+
+
 class BM25Retriever(Retriever[Note]):
 
     def __init__(self, store: NoteStore, k1: float = 1.5, b: float = 0.75):
@@ -24,20 +37,9 @@ class BM25Retriever(Retriever[Note]):
             return []
         if not wanted:
             return newest(notes, k)
-        counts = [Counter(words(n.text)) for n in notes]
-        lengths = [sum(c.values()) for c in counts]
-        average = sum(lengths) / len(lengths) or 1.0
-        idf = {t: math.log(1 + (len(notes) - df + 0.5) / (df + 0.5))
-               for t in wanted for df in [sum(1 for c in counts if t in c)]}
-        scored = []
-        for i, (count, length) in enumerate(zip(counts, lengths, strict=True)):
-            score = sum(idf[t] * count[t] * (self.k1 + 1)
-                        / (count[t] + self.k1 * (1 - self.b + self.b * length / average))
-                        for t in wanted if count[t])
-            if score > 0:
-                scored.append((-score, i))
+        scores = bm25_scores([note.text for note in notes], wanted, self.k1, self.b)
+        scored = [(-score, i) for i, score in enumerate(scores) if score > 0]
         return [notes[i] for _, i in sorted(scored)[:k]] if scored else newest(notes, k)
-
 
 def demo():
     store = NoteStore([Note("n0 is connected to n1 and n2", "scout"),

@@ -19,6 +19,8 @@ Support = dict[str, int]
 class RetrieverKind(StrEnum):
     lookup = "lookup"
     ppr = "ppr"
+    bm25 = "bm25"
+    dense = "dense"
     typed_ppr = "typed_ppr"
 
 

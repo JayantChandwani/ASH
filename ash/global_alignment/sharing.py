@@ -15,11 +15,21 @@ from ash.sharing import payload_bytes
 Encoder = Callable[[list[str]], dict]
 
 
-def make_retriever(store: KGStore, cfg: AlignmentConfig,
-                   relations: tuple | None = None) -> Retriever[Triple]:
+def make_retriever(store: KGStore, cfg: AlignmentConfig, relations: tuple | None = None,
+                   encode: Encoder | None = None) -> Retriever[Triple]:
     kind = RetrieverKind(cfg.retriever)
     if kind is RetrieverKind.ppr:
         return PPRRetriever(store, damping=cfg.ppr_damping, iters=cfg.ppr_iterations)
+    if kind is RetrieverKind.bm25:
+        from ash.global_alignment.bm25 import BM25FactRetriever
+
+        return BM25FactRetriever(store)
+    if kind is RetrieverKind.dense:
+        from ash.global_alignment.dense import DenseRetriever
+
+        if encode is None:
+            raise ValueError("dense retrieval needs an embedder")
+        return DenseRetriever(store, encode)
     if kind is RetrieverKind.typed_ppr:
         return TypedPPRRetriever(store, relations or (), damping=cfg.ppr_damping,
                                  iters=cfg.ppr_iterations)
@@ -32,6 +42,7 @@ class GlobalAlignmentSharing:
                  cfg: AlignmentConfig | None = None, relations: tuple | None = None):
         self.cfg = cfg or AlignmentConfig()
         self.extractor = extractor
+        self.encode_fn = encode_fn
         self.local = {role: KGStore() for role in roles}
         exact = self.cfg.attach_distance <= 0
         self.clients = {role: AlignmentClient(role, self.local[role], encode_fn,
@@ -52,7 +63,7 @@ class GlobalAlignmentSharing:
         shared = self.server.labeled_triples()
         self.retrievers = {
             role: make_retriever(KGStore([t for t in shared if support[t] - {role}]),
-                                 self.cfg, self.server.relations)
+                                 self.cfg, self.server.relations, self.encode_fn)
             for role in self.clients}
         return {"shared": len(shared), "concepts": len(self.server.concepts.slots),
                 "local": {role: len(store) for role, store in self.local.items()},
