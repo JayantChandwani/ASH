@@ -31,6 +31,7 @@ class ExperimentConfig:
     summarize_only: bool = False
     log_trajectory: bool = True
     probe_every: int = 0
+    probe_retrieval: str = "question"
     plot: bool = True
 
 

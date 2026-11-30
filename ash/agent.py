@@ -73,11 +73,15 @@ class Agent:
         return {"role": "user", "content": user}
 
     def probe(self, observation: dict, knowledge: str, question: Question,
-              retrieved: str = "") -> str | None:
+              retrieved: str | None = "") -> str | None:
         turn = self._turn(observation, knowledge)
-        asked = load("agent", "probe").format(question=question.text,
-                                              options=", ".join(question.options),
-                                              retrieved=retrieved.strip() or "none")
+        options = ", ".join(question.options)
+        if retrieved is None:
+            asked = load("agent", "probe_decision").format(question=question.text,
+                                                           options=options)
+        else:
+            asked = load("agent", "probe").format(question=question.text, options=options,
+                                                  retrieved=retrieved.strip() or "none")
         turn = {"role": "user", "content": f"{turn['content']}\n\n{asked}"}
         self.probe_calls += 1
         reply = self.provider.chat(self._fit(turn), schema=question.schema())
@@ -249,6 +253,19 @@ def demo():
     assert Agent("scout", "p", Scripted("not json")).probe({}, "", question) is None
     assert Agent("scout", "p", Scripted({"answer": "maybe"})).probe(
         {}, "", question) == "maybe", "an off-list answer is left for outcome() to judge"
+
+    from ash.probes import Question as Q
+    probed_model = Scripted({"answer": "yes"})
+    asked = Q("Is the mug on the desk?", ("yes", "no", "unknown"), "yes", True)
+    prober = Agent("scout", "p", probed_model)
+    assert prober.probe({"agent": "scout"}, "(mug 1, inReceptacle, desk 1)", asked, None) == "yes"
+    decision_prompt = probed_model.seen[-1][-1]["content"]
+    assert "published above" in decision_prompt and "Facts retrieved" not in decision_prompt, \
+        "decision mode asks from what the agent already read, with no second block"
+    assert decision_prompt.count("(mug 1, inReceptacle, desk 1)") == 1, "the knowledge appears once"
+    prober.probe({"agent": "scout"}, "", asked, "(mug 1, inReceptacle, desk 1)")
+    assert "Facts retrieved" in probed_model.seen[-1][-1]["content"], \
+        "question mode keeps its retrieved block"
 
     print("agent demo ok: prompt, knowledge, schema, fallbacks, history window, full history, "
           "stateact goal/thought/act with the action handed on alone")

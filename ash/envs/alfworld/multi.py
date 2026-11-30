@@ -19,7 +19,7 @@ from ash.envs.alfworld.env import (
     commands_for,
     task_line,
 )
-from ash.probes import UNKNOWN, Question, pick
+from ash.probes import UNKNOWN, Question, lines_naming, pick
 
 CARRIED = "carried"
 
@@ -327,6 +327,15 @@ class MultiAgentAlfWorld:
             self.positions[agent] = command[len("go to "):]
         return True
 
+    def evidence(self, question: Question, text: str) -> bool | None:
+        if not question.terms or question.answer in (None, UNKNOWN):
+            return None
+        name = question.terms[0]
+        if question.answer == CARRIED:
+            return any(re.search(r"\b(holds|carrying|pick up|picked up)\b", line)
+                       for line in lines_naming(text, name))
+        return bool(lines_naming(text, name, question.answer))
+
     def score(self) -> float:
         return 1.0 if self.won else 0.0
 
@@ -516,6 +525,27 @@ def demo():
     assert same.used == {SCOUT: 1, "executor": 1} and same.steps == 2, \
         "stepping out and back is a sync, not a step"
     assert spot._limit.nb_steps <= 2, "and it never uses up the episode clock"
+
+    asker = MultiAgentAlfWorld(AlfWorldConfig(), rounds=1, local_epochs=4, engine=FakeEngine())
+    asker.prepare_probes(seed=3)
+    asked = asker.probe(0, SCOUT)
+    assert asked is not None
+    place = asker.engine.location_of(asked.terms[0])
+    assert asker.evidence(asked, f"On the {place}, you see a {asked.terms[0]}."), place
+    assert not asker.evidence(asked, "Nothing happens.")
+    assert not asker.evidence(asked, f"You see a {asked.terms[0]}."), \
+        "the location has to be named too"
+    taker = MultiAgentAlfWorld(AlfWorldConfig(), rounds=1, local_epochs=4, engine=FakeEngine())
+    taker.prepare_probes(seed=3)
+    assert taker.act("executor", {"action": "take mug 1 from desk 1"})
+    carried = taker.probe(0, "executor")
+    assert carried is not None and carried.answer == CARRIED
+    assert taker.evidence(carried, "You pick up the mug 1.")
+    assert taker.evidence(carried, "(mug 1, holds, executor)"), "a held object, as a fact"
+    assert not taker.evidence(carried, "On the desk 1, you see a mug 1.")
+    assert not asker.evidence(asked, f"(mug 10, inReceptacle, {place})"), "mug 10 is not mug 1"
+    assert not asker.evidence(asked, f"({asked.terms[0]}, isClean, True)\n(x 1, on, {place})"), \
+        "the object and its place must be on one line"
 
     bounded = MultiAgentAlfWorld(AlfWorldConfig(), rounds=1, local_epochs=4,
                                  engine=FakeEngine())

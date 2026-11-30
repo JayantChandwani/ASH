@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import random
+import re
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
@@ -44,16 +45,27 @@ def outcome(question: Question, reply: str | None) -> str:
     return "correct" if reply == question.answer else "wrong"
 
 
+def lines_naming(text: str, *names: str) -> list[str]:
+    patterns = [re.compile(rf"(?<!\w){re.escape(name.lower())}(?!\w)") for name in names]
+    return [line for line in (text or "").lower().splitlines()
+            if all(pattern.search(line) for pattern in patterns)]
+
+
 def record(role: str, step: int, question: Question, reply: str | None,
-           retrieved: str = "") -> dict:
+           retrieved: str = "", in_context: bool | None = None) -> dict:
     return {"role": role, "step": step, **asdict(question), "reply": reply,
-            "outcome": outcome(question, reply), "retrieved": retrieved}
+            "outcome": outcome(question, reply), "retrieved": retrieved,
+            "answer_in_context": in_context}
 
 
 def tally(probes: list[dict]) -> dict[str, int]:
     counts = Counter(p["outcome"] for p in probes)
     return {f"probe_{name}": counts.get(name, 0) for name in OUTCOMES} | {
-        "probe_total": len(probes)}
+        "probe_total": len(probes),
+        "probe_answerable": sum(1 for probe in probes
+                                if probe.get("answer_in_context") is not None),
+        "probe_answer_in_context": sum(1 for probe in probes
+                                       if probe.get("answer_in_context"))}
 
 
 def demo():
@@ -68,6 +80,15 @@ def demo():
     probes = [record("committer", 5, seen, "yes"), record("committer", 10, unseen, "no")]
     counts = tally(probes)
     assert counts["probe_correct"] == 1 and counts["probe_made_up"] == 1
+    assert "answer_in_context" in probes[0] and probes[0]["answer_in_context"] is None
+    assert tally([record("a", 0, seen, "yes", "ctx", True)])["probe_answer_in_context"] == 1
+    assert tally([record("a", 0, seen, "yes", "ctx", False)])["probe_answer_in_context"] == 0
+    assert tally([record("a", 0, seen, "yes", "ctx", None),
+                  record("a", 1, seen, "yes", "ctx", False)])["probe_answerable"] == 1, \
+        "a question no single fact can answer is left out of the denominator"
+    text = "(mug 10, inReceptacle, shelf 1)\n(mug 1, inReceptacle, desk 1)"
+    assert lines_naming(text, "mug 1", "desk 1") == ["(mug 1, inreceptacle, desk 1)"]
+    assert lines_naming(text, "mug 1", "shelf 1") == [], "mug 1 is not mug 10, and one line only"
     assert counts["probe_total"] == 2 and counts["probe_wrong"] == 0
     pools = [["e1", "e2"], ["n1"], ["u1", "u2", "u3"]]
     assert [pick(pools, i, 7) for i in range(3)] == [pick(pools, i, 7) for i in range(3)], \

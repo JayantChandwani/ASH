@@ -52,7 +52,7 @@ class Recorder:
     def last_goal(self) -> str | None:
         return self.agent.last_goal
 
-    def probe(self, observation: dict, knowledge: str, question, retrieved: str = ""):
+    def probe(self, observation: dict, knowledge: str, question, retrieved: str | None = ""):
         return self.agent.probe(observation, knowledge, question, retrieved)
 
     def decide(self, observation: dict, knowledge: str, schema: dict) -> dict | None:
@@ -155,6 +155,7 @@ def run_one(cfg: Config, env: Env, seed: int,
                                        if SharingMode(cfg.sharing.mode) is not SharingMode.none
                                        else 0),
                           probe_seed=probe_seed_of(env, seed),
+                          probe_retrieval=cfg.experiment.probe_retrieval,
                           query_self=cfg.sharing.query_self)
     solo_agent = agents.get(SOLO)
     inspector = solo_agent or agents.get(SCOUT)

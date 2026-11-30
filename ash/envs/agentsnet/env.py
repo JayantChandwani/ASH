@@ -7,7 +7,7 @@ from typing import Any, cast
 
 import networkx as nx
 
-from ash.probes import UNKNOWN, Question, pick
+from ash.probes import UNKNOWN, Question, lines_naming, pick
 
 SCOUT = "scout"
 COMMITTER = "committer"
@@ -81,6 +81,11 @@ class GraphTaskEnv(ABC):
     def neighbors_of(self, name: str) -> list[str]:
         return [self.graph.nodes[i]["name"]
                 for i in self.graph.neighbors(self.node_of[name])]
+
+    def evidence(self, question: Question, text: str) -> bool | None:
+        if question.answer != "yes" or len(question.terms) < 2:
+            return None
+        return any("connected_to" in line for line in lines_naming(text, *question.terms[:2]))
 
     @abstractmethod
     def score(self) -> float: ...

@@ -137,6 +137,22 @@ def demo():
 
     from ash.envs.agentsnet.testing import check_task_env
     check_task_env(VertexCoverEnv(EnvConfig(), rounds=2, local_epochs=2, graph=graph))
+    env.prepare_probes(seed=0)
+    asked = next(q for q in (env.probe(i) for i in range(env.probe_count))
+                 if q is not None and q.answer == "yes")
+    left, right = asked.terms
+    assert env.evidence(asked, f"({left}, CONNECTED_TO, Ann)\n(Bob, CONNECTED_TO, {right})") \
+        is False, "the two names must be on one line"
+    refused = next(q for q in (env.probe(i) for i in range(env.probe_count))
+                   if q is not None and q.answer == "no")
+    assert env.evidence(refused, "anything") is None, \
+        "no single fact says two nodes are not neighbours"
+    assert env.evidence(asked, f"({left}, CONNECTED_TO, {right})")
+    assert env.evidence(asked, f"({right}, CONNECTED_TO, {left})"), "either way round"
+    assert not env.evidence(asked, f"({left}, HAS_STATE, Yes)"), "the relation has to be named"
+    assert not env.evidence(asked, "nothing here")
+    assert not env.evidence(asked, f"({left}, CONNECTED_TO, Nobody)"), "both names are needed"
+
     print("vertex_cover demo ok: two roles, disjoint visibility, budget enforced")
 
 

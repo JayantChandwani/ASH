@@ -91,12 +91,15 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
                  retrieve_k: int = 8, kg_log: KGLog | None = None,
                  trajectory: list[dict] | None = None,
                  probe_every: int = 0, probe_seed: int = 0,
-                 query_self: bool = True) -> dict:
+                 query_self: bool = True, probe_retrieval: str = "question") -> dict:
+    if probe_retrieval not in ("question", "decision"):
+        raise ValueError(f"unknown probe retrieval {probe_retrieval!r}")
     history: list[dict] = []
     asked_probes: list[dict] = []
     decided = dict.fromkeys(agents, 0)
     asked = dict.fromkeys(agents, 0)
     probing = probe_every > 0
+    evidence: Any = getattr(env, "evidence", None)
     ask_question: Any = getattr(env, "probe", None)
     prepare: Any = getattr(env, "prepare_probes", None)
     probe_count: int = getattr(env, "probe_count", 0)
@@ -131,9 +134,15 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
                         question = ask_question(asked[role], role)
                         skipped += 1
                     if question is not None:
-                        retrieved = sharing.recall(role, list(question.terms), retrieve_k)
-                        reply = probers[role](observation, knowledge, question, retrieved)
-                        probe = record_probe(role, decided[role], question, reply, retrieved)
+                        if probe_retrieval == "decision":
+                            retrieved = knowledge
+                            reply = probers[role](observation, knowledge, question, None)
+                        else:
+                            retrieved = sharing.recall(role, list(question.terms), retrieve_k)
+                            reply = probers[role](observation, knowledge, question, retrieved)
+                        in_context = evidence(question, retrieved) if evidence else None
+                        probe = record_probe(role, decided[role], question, reply, retrieved,
+                                             in_context)
                         asked_probes.append(probe)
                         asked[role] += 1
                 decided[role] += 1
@@ -184,10 +193,10 @@ def demo():
             self.i = 0
             self.knowledge: list[str] = []
             self.asks: list[str] = []
-            self.probe_contexts: list[str] = []
+            self.probe_contexts: list[str | None] = []
 
         def probe(self, observation: dict, knowledge: str, question,
-                  retrieved: str = "") -> str:
+                  retrieved: str | None = "") -> str:
             self.asks.append(question.text)
             self.probe_contexts.append(retrieved)
             return question.options[0]
@@ -307,7 +316,7 @@ def demo():
         assert [r["round"] for r in rounds] == [0, 1]
         assert set(rounds[-1]["graphs"]) == {"global", SCOUT, COMMITTER}
 
-    def probed(mode: SharingMode, every: int):
+    def probed(mode: SharingMode, every: int, retrieval: str = "question"):
         cfg = Config()
         cfg.sharing.mode = mode
         cfg.extractor.mode = ExtractorMode.rules
@@ -317,7 +326,7 @@ def demo():
         sharing = make_sharing(cfg, env.roles, env.prompts)
         traj: list[dict] = []
         out = run_protocol(env, agents, sharing, 4, None, traj,
-                           probe_every=every, probe_seed=5)
+                           probe_every=every, probe_seed=5, probe_retrieval=retrieval)
         return out, agents, env, sharing, traj
 
     def stored(sharing) -> int:
@@ -341,6 +350,18 @@ def demo():
     assert late, "once something is shared, probes retrieve knowledge about the question"
     assert any(any(term in p["retrieved"] for term in p["terms"]) for p in late), \
         "probe retrieval is keyed on the entities the question asks about"
+    decided, decided_agents, _, _, decided_traj = probed(SharingMode.global_alignment, 2,
+                                                         "decision")
+    assert all(context is None for agent in decided_agents.values()
+               for context in agent.probe_contexts), \
+        "decision mode sends no second block, so the agent never sees its knowledge twice"
+    matched = [step for step in decided_traj if step["probe"]]
+    assert matched, "decision mode still asks questions"
+    assert all(step["probe"]["retrieved"] == step["knowledge"] for step in matched), \
+        "decision mode never searches again: the probe answers from what the decision got"
+    assert all((step["probe"]["answer_in_context"] is None) == (step["probe"]["answer"] != "yes")
+               for step in matched), \
+        "only a yes can be stated by a fact; a no is left out rather than counted as missing"
     committer = loud_agents[COMMITTER]
     for probe, context in zip([p for p in loud["probes"] if p["role"] == COMMITTER],
                               committer.probe_contexts, strict=True):
