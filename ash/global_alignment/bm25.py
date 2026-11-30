@@ -42,3 +42,7 @@ def demo():
     assert BM25FactRetriever(KGStore()).retrieve(["mug"]) == []
     assert retriever.retrieve(["fridge"], k=1) == [fridge]
     print("bm25 facts demo ok: facts as lines, term weights, newest when nothing matches")
+
+
+if __name__ == "__main__":
+    demo()

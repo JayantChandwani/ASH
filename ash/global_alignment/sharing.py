@@ -16,7 +16,8 @@ Encoder = Callable[[list[str]], dict]
 
 
 def make_retriever(store: KGStore, cfg: AlignmentConfig, relations: tuple | None = None,
-                   encode: Encoder | None = None) -> Retriever[Triple]:
+                   encode: Encoder | None = None,
+                   cache: dict | None = None) -> Retriever[Triple]:
     kind = RetrieverKind(cfg.retriever)
     if kind is RetrieverKind.ppr:
         return PPRRetriever(store, damping=cfg.ppr_damping, iters=cfg.ppr_iterations)
@@ -29,7 +30,7 @@ def make_retriever(store: KGStore, cfg: AlignmentConfig, relations: tuple | None
 
         if encode is None:
             raise ValueError("dense retrieval needs an embedder")
-        return DenseRetriever(store, encode)
+        return DenseRetriever(store, encode, cache)
     if kind is RetrieverKind.typed_ppr:
         return TypedPPRRetriever(store, relations or (), damping=cfg.ppr_damping,
                                  iters=cfg.ppr_iterations)
@@ -43,6 +44,7 @@ class GlobalAlignmentSharing:
         self.cfg = cfg or AlignmentConfig()
         self.extractor = extractor
         self.encode_fn = encode_fn
+        self.dense_cache: dict = {}
         self.local = {role: KGStore() for role in roles}
         exact = self.cfg.attach_distance <= 0
         self.clients = {role: AlignmentClient(role, self.local[role], encode_fn,
@@ -63,7 +65,8 @@ class GlobalAlignmentSharing:
         shared = self.server.labeled_triples()
         self.retrievers = {
             role: make_retriever(KGStore([t for t in shared if support[t] - {role}]),
-                                 self.cfg, self.server.relations, self.encode_fn)
+                                 self.cfg, self.server.relations, self.encode_fn,
+                                 self.dense_cache)
             for role in self.clients}
         return {"shared": len(shared), "concepts": len(self.server.concepts.slots),
                 "local": {role: len(store) for role, store in self.local.items()},

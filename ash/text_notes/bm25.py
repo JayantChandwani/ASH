@@ -41,6 +41,7 @@ class BM25Retriever(Retriever[Note]):
         scored = [(-score, i) for i, score in enumerate(scores) if score > 0]
         return [notes[i] for _, i in sorted(scored)[:k]] if scored else newest(notes, k)
 
+
 def demo():
     store = NoteStore([Note("n0 is connected to n1 and n2", "scout"),
                        Note("n3 answered Yes", "committer"),
