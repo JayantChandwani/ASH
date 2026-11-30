@@ -1,0 +1,3310 @@
+{
+ "moved": [
+  [
+   "box 1",
+   "diningtable 1",
+   "sidetable 3"
+  ],
+  [
+   "remotecontrol 1",
+   "sofa 1",
+   "drawer 1"
+  ],
+  [
+   "statue 3",
+   "diningtable 1",
+   "dresser 1"
+  ],
+  [
+   "laptop 1",
+   "sofa 1",
+   "sidetable 1"
+  ]
+ ],
+ "roles": [
+  "scout",
+  "executor"
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "truth": [
+    [
+     "box 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "remotecontrol 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "laptop 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "television 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "remotecontrol 2",
+     "inReceptacle",
+     "armchair 2"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "statue 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "statue 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "statue 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 1,
+   "truth": [
+    [
+     "remotecontrol 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "laptop 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "television 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "remotecontrol 2",
+     "inReceptacle",
+     "armchair 2"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "statue 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "statue 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "statue 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "box 1",
+     "holds",
+     "executor"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 2,
+   "truth": [
+    [
+     "remotecontrol 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "laptop 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "television 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "remotecontrol 2",
+     "inReceptacle",
+     "armchair 2"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "statue 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "statue 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "box 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "watch 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "statue 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 3,
+   "truth": [
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "laptop 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "television 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "remotecontrol 2",
+     "inReceptacle",
+     "armchair 2"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "statue 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "statue 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "box 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "watch 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "statue 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "remotecontrol 1",
+     "holds",
+     "executor"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 4,
+   "truth": [
+    [
+     "laptop 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "remotecontrol 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "statue 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "statue 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "television 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "remotecontrol 2",
+     "inReceptacle",
+     "armchair 2"
+    ],
+    [
+     "box 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "statue 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "watch 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ]
+   ]
+  },
+  {
+   "round": 5,
+   "truth": [
+    [
+     "laptop 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "remotecontrol 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "statue 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "television 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "remotecontrol 2",
+     "inReceptacle",
+     "armchair 2"
+    ],
+    [
+     "box 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "statue 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "watch 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ],
+    [
+     "statue 3",
+     "holds",
+     "executor"
+    ]
+   ]
+  },
+  {
+   "round": 6,
+   "truth": [
+    [
+     "laptop 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "remotecontrol 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "statue 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "television 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "remotecontrol 2",
+     "inReceptacle",
+     "armchair 2"
+    ],
+    [
+     "box 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "statue 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "watch 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ],
+    [
+     "statue 3",
+     "holds",
+     "executor"
+    ]
+   ]
+  },
+  {
+   "round": 7,
+   "truth": [
+    [
+     "laptop 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "remotecontrol 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "statue 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "television 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "remotecontrol 2",
+     "inReceptacle",
+     "armchair 2"
+    ],
+    [
+     "box 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "statue 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "watch 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ],
+    [
+     "statue 3",
+     "holds",
+     "executor"
+    ]
+   ]
+  },
+  {
+   "round": 8,
+   "truth": [
+    [
+     "laptop 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "remotecontrol 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "statue 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "statue 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "television 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "remotecontrol 2",
+     "inReceptacle",
+     "armchair 2"
+    ],
+    [
+     "box 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "statue 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "watch 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ]
+   ]
+  },
+  {
+   "round": 9,
+   "truth": [
+    [
+     "laptop 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "remotecontrol 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "statue 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "statue 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "television 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "remotecontrol 2",
+     "inReceptacle",
+     "armchair 2"
+    ],
+    [
+     "box 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "statue 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ],
+    [
+     "laptop 1",
+     "holds",
+     "executor"
+    ]
+   ]
+  },
+  {
+   "round": 10,
+   "truth": [
+    [
+     "laptop 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "remotecontrol 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "statue 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "statue 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "television 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "remotecontrol 2",
+     "inReceptacle",
+     "armchair 2"
+    ],
+    [
+     "box 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "statue 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ]
+   ]
+  },
+  {
+   "round": 11,
+   "truth": [
+    [
+     "laptop 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "remotecontrol 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "sofa 1"
+    ],
+    [
+     "statue 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "statue 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "television 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "remotecontrol 2",
+     "inReceptacle",
+     "armchair 2"
+    ],
+    [
+     "box 1",
+     "inReceptacle",
+     "sidetable 3"
+    ],
+    [
+     "statue 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "watch 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ],
+    [
+     "pillow 1",
+     "holds",
+     "executor"
+    ]
+   ]
+  }
+ ],
+ "score": 0.0,
+ "setting": {
+  "change": "high",
+  "dataset": "alfworld",
+  "graph_model": "",
+  "graph_size": 0,
+  "index": 11,
+  "split": "tune",
+  "task": ""
+ },
+ "steps": [
+  {
+   "action": null,
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are at armchair 1. On the armchair 1, you see nothing.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "armchair",
+     "nothing"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": null,
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1"
+    ],
+    "observation": "You are at armchair 1. On the armchair 1, you see nothing.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "armchair",
+     "nothing"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to armchair 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine armchair 2",
+     "go to armchair 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at armchair 2. On the armchair 2, you see a remotecontrol 2.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "armchair",
+     "remotecontrol"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to sidetable 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sofa 1",
+     "use desklamp 1"
+    ],
+    "observation": "You arrive at sidetable 3. On the sidetable 3, you see a desklamp 1, and a houseplant 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "sidetable",
+     "houseplant"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to diningtable 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine diningtable 1",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at diningtable 1. On the diningtable 1, you see a box 1, a laptop 2, and a statue 3.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "diningtable",
+     "laptop",
+     "statue"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to dresser 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1"
+    ],
+    "observation": "You arrive at dresser 1. On the dresser 1, you see a television 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "dresser",
+     "television"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to drawer 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 1",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look",
+     "open drawer 1"
+    ],
+    "observation": "You arrive at drawer 1. The drawer 1 is closed.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "closed"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "go to diningtable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "take box 1 from diningtable 1",
+     "take laptop 2 from diningtable 1",
+     "take statue 3 from diningtable 1"
+    ],
+    "observation": "You arrive at diningtable 1. On the diningtable 1, you see a box 1, a laptop 2, and a statue 3.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "diningtable",
+     "laptop",
+     "statue"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "open drawer 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close drawer 1",
+     "examine drawer 1",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the drawer 1. The drawer 1 is open. In it, you see nothing.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "open",
+     "drawer",
+     "nothing"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "take box 1 from diningtable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "move box 1 to diningtable 1"
+    ],
+    "observation": "You pick up the box 1 from the diningtable 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "pick",
+     "from",
+     "diningtable"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "go to drawer 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine box 1",
+     "examine drawer 2",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look",
+     "open drawer 2"
+    ],
+    "observation": "You arrive at drawer 2. The drawer 2 is closed.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "closed"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "go to sidetable 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sofa 1",
+     "move box 1 to sidetable 3",
+     "use desklamp 1"
+    ],
+    "observation": "You arrive at sidetable 3. On the sidetable 3, you see a desklamp 1, and a houseplant 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "sidetable",
+     "houseplant"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "open drawer 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close drawer 2",
+     "examine box 1",
+     "examine drawer 2",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the drawer 2. The drawer 2 is open. In it, you see a watch 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "open",
+     "drawer",
+     "watch"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "move box 1 to sidetable 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sofa 1",
+     "take box 1 from sidetable 3",
+     "use desklamp 1"
+    ],
+    "observation": "You move the box 1 to the sidetable 3.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "move",
+     "sidetable"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "go to drawer 3"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 3",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look",
+     "open drawer 3"
+    ],
+    "observation": "You arrive at drawer 3. The drawer 3 is closed.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "closed"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "go to sofa 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "take creditcard 1 from sofa 1",
+     "take laptop 1 from sofa 1",
+     "take pillow 1 from sofa 1",
+     "take remotecontrol 1 from sofa 1"
+    ],
+    "observation": "You arrive at sofa 1. On the sofa 1, you see a creditcard 1, a laptop 1, a pillow 1, and a remotecontrol 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "sofa",
+     "creditcard",
+     "laptop",
+     "pillow",
+     "remotecontrol"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "open drawer 3"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close drawer 3",
+     "examine drawer 3",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the drawer 3. The drawer 3 is open. In it, you see nothing.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "open",
+     "drawer",
+     "nothing"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "take remotecontrol 1 from sofa 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "move remotecontrol 1 to sofa 1"
+    ],
+    "observation": "You pick up the remotecontrol 1 from the sofa 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "pick",
+     "remotecontrol",
+     "from",
+     "sofa"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "go to drawer 4"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 4",
+     "examine remotecontrol 1",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look",
+     "open drawer 4"
+    ],
+    "observation": "You arrive at drawer 4. The drawer 4 is closed.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "closed"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "go to drawer 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "move remotecontrol 1 to drawer 1"
+    ],
+    "observation": "You arrive at drawer 1. The drawer 1 is open. In it, you see nothing.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "open",
+     "nothing"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "open drawer 4"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close drawer 4",
+     "examine drawer 4",
+     "examine remotecontrol 1",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the drawer 4. The drawer 4 is open. In it, you see a creditcard 2.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "open",
+     "drawer",
+     "creditcard"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "move remotecontrol 1 to drawer 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "take remotecontrol 1 from drawer 1"
+    ],
+    "observation": "You move the remotecontrol 1 to the drawer 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "move",
+     "remotecontrol",
+     "drawer"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "go to dresser 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine dresser 1",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at dresser 1. On the dresser 1, you see a television 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "dresser",
+     "television"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "go to diningtable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "take laptop 2 from diningtable 1",
+     "take statue 3 from diningtable 1"
+    ],
+    "observation": "You arrive at diningtable 1. On the diningtable 1, you see a laptop 2, and a statue 3.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "diningtable",
+     "laptop",
+     "statue"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "go to garbagecan 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine garbagecan 1",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at garbagecan 1. On the garbagecan 1, you see nothing.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "garbagecan",
+     "nothing"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "take statue 3 from diningtable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "move statue 3 to diningtable 1"
+    ],
+    "observation": "You pick up the statue 3 from the diningtable 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "pick",
+     "statue",
+     "from",
+     "diningtable"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "go to ottoman 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine ottoman 1",
+     "examine statue 3",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at ottoman 1. On the ottoman 1, you see nothing.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "ottoman",
+     "nothing"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "go to sofa 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3"
+    ],
+    "observation": "You arrive at sofa 1. On the sofa 1, you see a creditcard 1, a laptop 1, and a pillow 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "sofa",
+     "creditcard",
+     "laptop",
+     "pillow"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "go to sidetable 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine sidetable 1",
+     "examine statue 3",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at sidetable 1. On the sidetable 1, you see a statue 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "sidetable",
+     "statue"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "go to armchair 2"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1"
+    ],
+    "observation": "You arrive at armchair 2. On the armchair 2, you see a remotecontrol 2.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "armchair",
+     "remotecontrol"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "go to sidetable 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine sidetable 2",
+     "examine statue 3",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at sidetable 2. On the sidetable 2, you see a creditcard 3, a statue 2, and a watch 2.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "sidetable",
+     "creditcard",
+     "statue",
+     "watch"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "go to drawer 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1"
+    ],
+    "observation": "You arrive at drawer 1. The drawer 1 is open. In it, you see a remotecontrol 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "open",
+     "remotecontrol"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "go to sidetable 3"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine sidetable 3",
+     "examine statue 3",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sofa 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at sidetable 3. On the sidetable 3, you see a box 1, a desklamp 1, and a houseplant 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "sidetable",
+     "houseplant"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "go to dresser 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "move statue 3 to dresser 1"
+    ],
+    "observation": "You arrive at dresser 1. On the dresser 1, you see a television 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "dresser",
+     "television"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "go to sofa 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine sofa 1",
+     "examine statue 3",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at sofa 1. On the sofa 1, you see a creditcard 1, a laptop 1, and a pillow 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "sofa",
+     "creditcard",
+     "laptop",
+     "pillow"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "move statue 3 to dresser 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "take statue 3 from dresser 1"
+    ],
+    "observation": "You move the statue 3 to the dresser 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "move",
+     "statue",
+     "dresser"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine sofa 1",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the sofa 1. Next to it, you see nothing.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "facing",
+     "sofa",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "go to sidetable 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sofa 1",
+     "take box 1 from sidetable 3",
+     "use desklamp 1"
+    ],
+    "observation": "You arrive at sidetable 3. On the sidetable 3, you see a box 1, a desklamp 1, and a houseplant 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "sidetable",
+     "houseplant"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine sofa 1",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the sofa 1. Next to it, you see nothing.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "facing",
+     "sofa",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "go to sofa 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "take creditcard 1 from sofa 1",
+     "take laptop 1 from sofa 1",
+     "take pillow 1 from sofa 1"
+    ],
+    "observation": "You arrive at sofa 1. On the sofa 1, you see a creditcard 1, a laptop 1, and a pillow 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "sofa",
+     "creditcard",
+     "laptop",
+     "pillow"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine sofa 1",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the sofa 1. Next to it, you see nothing.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "facing",
+     "sofa",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "take laptop 1 from sofa 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "move laptop 1 to sofa 1"
+    ],
+    "observation": "You pick up the laptop 1 from the sofa 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "pick",
+     "laptop",
+     "from",
+     "sofa"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine laptop 1",
+     "examine sofa 1",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the sofa 1. Next to it, you see nothing.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "facing",
+     "sofa",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "go to sidetable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "move laptop 1 to sidetable 1"
+    ],
+    "observation": "You arrive at sidetable 1. On the sidetable 1, you see a statue 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "sidetable",
+     "statue"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine laptop 1",
+     "examine sofa 1",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the sofa 1. Next to it, you see nothing.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "facing",
+     "sofa",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "move laptop 1 to sidetable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "go to sofa 1",
+     "take laptop 1 from sidetable 1",
+     "take statue 1 from sidetable 1"
+    ],
+    "observation": "You move the laptop 1 to the sidetable 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "move",
+     "laptop",
+     "sidetable"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine sofa 1",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the sofa 1. Next to it, you see nothing.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "facing",
+     "sofa",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 11
+  },
+  {
+   "action": {
+    "action": "go to sofa 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "take creditcard 1 from sofa 1",
+     "take pillow 1 from sofa 1"
+    ],
+    "observation": "You arrive at sofa 1. On the sofa 1, you see a creditcard 1, and a pillow 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "arrive",
+     "sofa",
+     "creditcard",
+     "pillow"
+    ]
+   },
+   "round": 11
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine sofa 1",
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the sofa 1. Next to it, you see nothing.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "facing",
+     "sofa",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 11
+  },
+  {
+   "action": {
+    "action": "take pillow 1 from sofa 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to armchair 1",
+     "go to armchair 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to ottoman 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "go to sidetable 3",
+     "move pillow 1 to sofa 1"
+    ],
+    "observation": "You pick up the pillow 1 from the sofa 1.",
+    "task": "look at box under the desklamp",
+    "terms": [
+     "look",
+     "box",
+     "under",
+     "desklamp",
+     "pick",
+     "pillow",
+     "from",
+     "sofa"
+    ]
+   },
+   "round": 11
+  }
+ ]
+}

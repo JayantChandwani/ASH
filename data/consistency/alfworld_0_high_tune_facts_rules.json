@@ -134,31 +134,10 @@
  },
  {
   "agent": "executor",
-  "object": "diningtable 1",
-  "relation": "inReceptacle",
+  "object": "executor",
+  "relation": "holds",
   "round_seen": 0,
-  "subject": "creditcard 2"
- },
- {
-  "agent": "executor",
-  "object": "diningtable 1",
-  "relation": "inReceptacle",
-  "round_seen": 0,
-  "subject": "creditcard 3"
- },
- {
-  "agent": "executor",
-  "object": "diningtable 1",
-  "relation": "inReceptacle",
-  "round_seen": 0,
-  "subject": "keychain 2"
- },
- {
-  "agent": "executor",
-  "object": "diningtable 1",
-  "relation": "inReceptacle",
-  "round_seen": 0,
-  "subject": "keychain 3"
+  "subject": "keychain 1"
  },
  {
   "agent": "executor",
@@ -173,55 +152,6 @@
   "relation": "inReceptacle",
   "round_seen": 0,
   "subject": "laptop 2"
- },
- {
-  "agent": "executor",
-  "object": "diningtable 1",
-  "relation": "inReceptacle",
-  "round_seen": 0,
-  "subject": "mug 1"
- },
- {
-  "agent": "executor",
-  "object": "executor",
-  "relation": "holds",
-  "round_seen": 0,
-  "subject": "mug 2"
- },
- {
-  "agent": "executor",
-  "object": "diningtable 1",
-  "relation": "inReceptacle",
-  "round_seen": 0,
-  "subject": "mug 3"
- },
- {
-  "agent": "executor",
-  "object": "diningtable 1",
-  "relation": "inReceptacle",
-  "round_seen": 0,
-  "subject": "pen 1"
- },
- {
-  "agent": "executor",
-  "object": "diningtable 1",
-  "relation": "inReceptacle",
-  "round_seen": 0,
-  "subject": "pen 2"
- },
- {
-  "agent": "executor",
-  "object": "diningtable 1",
-  "relation": "inReceptacle",
-  "round_seen": 0,
-  "subject": "pencil 1"
- },
- {
-  "agent": "executor",
-  "object": "diningtable 1",
-  "relation": "inReceptacle",
-  "round_seen": 0,
-  "subject": "pencil 3"
  },
  {
   "agent": "executor",
@@ -253,10 +183,10 @@
  },
  {
   "agent": "executor",
-  "object": "drawer 3",
+  "object": "drawer 4",
   "relation": "inReceptacle",
   "round_seen": 1,
-  "subject": "cellphone 2"
+  "subject": "keychain 1"
  },
  {
   "agent": "scout",
@@ -281,30 +211,177 @@
  },
  {
   "agent": "executor",
-  "object": "sidetable 2",
+  "object": "diningtable 1",
   "relation": "inReceptacle",
   "round_seen": 2,
-  "subject": "alarmclock 1"
+  "subject": "creditcard 2"
  },
  {
   "agent": "executor",
-  "object": "sidetable 2",
+  "object": "diningtable 1",
   "relation": "inReceptacle",
   "round_seen": 2,
-  "subject": "cd 1"
+  "subject": "creditcard 3"
  },
  {
   "agent": "executor",
-  "object": "sidetable 2",
+  "object": "executor",
+  "relation": "holds",
+  "round_seen": 2,
+  "subject": "keychain 2"
+ },
+ {
+  "agent": "executor",
+  "object": "diningtable 1",
+  "relation": "inReceptacle",
+  "round_seen": 2,
+  "subject": "keychain 3"
+ },
+ {
+  "agent": "executor",
+  "object": "diningtable 1",
+  "relation": "inReceptacle",
+  "round_seen": 2,
+  "subject": "mug 1"
+ },
+ {
+  "agent": "executor",
+  "object": "diningtable 1",
   "relation": "inReceptacle",
   "round_seen": 2,
   "subject": "mug 2"
  },
  {
   "agent": "executor",
-  "object": "sidetable 2",
+  "object": "diningtable 1",
   "relation": "inReceptacle",
   "round_seen": 2,
+  "subject": "mug 3"
+ },
+ {
+  "agent": "executor",
+  "object": "diningtable 1",
+  "relation": "inReceptacle",
+  "round_seen": 2,
+  "subject": "pen 1"
+ },
+ {
+  "agent": "executor",
+  "object": "diningtable 1",
+  "relation": "inReceptacle",
+  "round_seen": 2,
+  "subject": "pen 2"
+ },
+ {
+  "agent": "executor",
+  "object": "diningtable 1",
+  "relation": "inReceptacle",
+  "round_seen": 2,
+  "subject": "pencil 1"
+ },
+ {
+  "agent": "executor",
+  "object": "diningtable 1",
+  "relation": "inReceptacle",
+  "round_seen": 2,
+  "subject": "pencil 3"
+ },
+ {
+  "agent": "scout",
+  "object": "drawer 4",
+  "relation": "inReceptacle",
+  "round_seen": 3,
+  "subject": "keychain 1"
+ },
+ {
+  "agent": "executor",
+  "object": "sidetable 1",
+  "relation": "inReceptacle",
+  "round_seen": 3,
+  "subject": "keychain 2"
+ },
+ {
+  "agent": "scout",
+  "object": "sidetable 2",
+  "relation": "inReceptacle",
+  "round_seen": 4,
+  "subject": "alarmclock 1"
+ },
+ {
+  "agent": "scout",
+  "object": "sidetable 2",
+  "relation": "inReceptacle",
+  "round_seen": 4,
+  "subject": "cd 1"
+ },
+ {
+  "agent": "scout",
+  "object": "sidetable 1",
+  "relation": "inReceptacle",
+  "round_seen": 4,
+  "subject": "keychain 2"
+ },
+ {
+  "agent": "scout",
+  "object": "sidetable 2",
+  "relation": "inReceptacle",
+  "round_seen": 4,
   "subject": "pencil 2"
+ },
+ {
+  "agent": "executor",
+  "object": "executor",
+  "relation": "holds",
+  "round_seen": 4,
+  "subject": "book 1"
+ },
+ {
+  "agent": "executor",
+  "object": "drawer 1",
+  "relation": "inReceptacle",
+  "round_seen": 5,
+  "subject": "book 1"
+ },
+ {
+  "agent": "executor",
+  "object": "drawer 1",
+  "relation": "inReceptacle",
+  "round_seen": 5,
+  "subject": "cellphone 1"
+ },
+ {
+  "agent": "executor",
+  "object": "True",
+  "relation": "opened",
+  "round_seen": 5,
+  "subject": "drawer 1"
+ },
+ {
+  "agent": "executor",
+  "object": "executor",
+  "relation": "holds",
+  "round_seen": 6,
+  "subject": "mug 1"
+ },
+ {
+  "agent": "executor",
+  "object": "drawer 2",
+  "relation": "inReceptacle",
+  "round_seen": 7,
+  "subject": "creditcard 1"
+ },
+ {
+  "agent": "executor",
+  "object": "True",
+  "relation": "opened",
+  "round_seen": 7,
+  "subject": "drawer 2"
+ },
+ {
+  "agent": "executor",
+  "object": "sidetable 1",
+  "relation": "inReceptacle",
+  "round_seen": 8,
+  "subject": "mug 1"
  }
 ]

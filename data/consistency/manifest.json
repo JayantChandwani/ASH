@@ -1,26 +1,145 @@
 {
- "commit": "03c252ef8197cc56283b234ae3ac60b13a0ac9db",
+ "commit": "61d4ec2ddf1f063fb0b1d953dfce7676281255c2",
  "entries": {
   "alfworld_0_high_tune.json": {
-   "hash": "8a73b945953781b38b4636c5e1ac5b5db8d10da853a4b87628a031adb671a4bf"
+   "hash": "c896b9419af868c6f30fce71a37e38803eb751f84f22353bd6262da75ed07eeb"
   },
   "alfworld_0_high_tune_facts_rules.json": {
-   "hash": "d999256d90e7d68fa3c8bfa9793e6690d4f85def84e55a3e32c9f528954402a3",
-   "uploads": 44
+   "hash": "ea794d6c083b6ba617b5f8139806425073aca5ca2d625aa7f88377a4ddf6ee3d",
+   "uploads": 55
+  },
+  "alfworld_10_high_tune.json": {
+   "hash": "37e41a8a3b3864d7eebdba73575ec3aaa984e96459f8059b6e4909bbe0127571"
+  },
+  "alfworld_10_high_tune_facts_rules.json": {
+   "hash": "574a22e1a5d768763fead014e8a8d088463c413ad34330ec3063c505305aa022",
+   "uploads": 61
+  },
+  "alfworld_11_high_tune.json": {
+   "hash": "8319f4746f35a50c9c7133bd8f03c3c2c4aef9502b0a9568f4145759abafa82f"
+  },
+  "alfworld_11_high_tune_facts_rules.json": {
+   "hash": "359c503eb3fb6e7a1d804d954c74c514abeda7c30f4e6a053405a1f02aa106a2",
+   "uploads": 41
+  },
+  "alfworld_12_high_tune.json": {
+   "hash": "b7e2611671938f3ae4a9dcbabb5106c9c2463d429bd3de5a877aa31c29c19577"
+  },
+  "alfworld_12_high_tune_facts_rules.json": {
+   "hash": "50a1d807e649231bdeee2e924cda607883e7f5defd50d6aad9cd6ea1102f378e",
+   "uploads": 103
+  },
+  "alfworld_13_high_tune.json": {
+   "hash": "c0ba9674a21142ec29f5a9a27937cc401bf01bba10b2217d4355719e16d03b52"
+  },
+  "alfworld_13_high_tune_facts_rules.json": {
+   "hash": "29f0c267c56441c0830fbd354a7efb8f60ba16ab9f8b6d68913b5b2c7ba2a83d",
+   "uploads": 66
+  },
+  "alfworld_14_high_tune.json": {
+   "hash": "b0e193dca5fec8b9f2343839406cc52726a58b75ae6a579a06dbf26d2bd39145"
+  },
+  "alfworld_14_high_tune_facts_rules.json": {
+   "hash": "dd31a76431398abe57d6254f1cc929a1751bc451865cb40b58e5b0c50a1ff9ad",
+   "uploads": 43
+  },
+  "alfworld_15_high_tune.json": {
+   "hash": "f10aed5b700d5cf82534e75316227b1d528d5032065eaf773c0b940e629cf088"
+  },
+  "alfworld_15_high_tune_facts_rules.json": {
+   "hash": "a45033f767f1daaaf2e01d7e45df2d1faf982650ec2ae9aadbe01a91c9e6eb6a",
+   "uploads": 81
+  },
+  "alfworld_16_high_tune.json": {
+   "hash": "06303a63a676380141e44bbf137395989ea620237e42d62daaa201d574661462"
+  },
+  "alfworld_16_high_tune_facts_rules.json": {
+   "hash": "f37fa6265ea3beacbc69ea0d3a0b6bc577e70a5d012b51deaba8aa0e64a65b17",
+   "uploads": 58
+  },
+  "alfworld_17_high_tune.json": {
+   "hash": "6236cab246addedcd333a2c72d58790a6cd23462617e0fefe2de61c55a22b7e2"
+  },
+  "alfworld_17_high_tune_facts_rules.json": {
+   "hash": "91b3e9b556035a91068d26adb4b0f4b4c4b8b6104496d5daca23a13f803eb743",
+   "uploads": 54
+  },
+  "alfworld_18_high_tune.json": {
+   "hash": "be18de8968c48e5532dffa4d96f617938fe4910a1ed04807f15807ac07d1a122"
+  },
+  "alfworld_18_high_tune_facts_rules.json": {
+   "hash": "ae159e7e68f584bd9d3e542a4341ef14ab0d8f21fffe1335c7c72a34269d5bad",
+   "uploads": 60
+  },
+  "alfworld_19_high_tune.json": {
+   "hash": "3a54715e6a8f2739a776b79613f1613ed98729bdd721b9d67cb6ddcef3c0cd24"
+  },
+  "alfworld_19_high_tune_facts_rules.json": {
+   "hash": "e9e92c64506084efd1e441f4bb6abe6abeb523c1f3d18bff8b221f08d9b58655",
+   "uploads": 75
   },
   "alfworld_1_high_tune.json": {
-   "hash": "74add3f6b9b25da5c6f1faba105b36f6c8e90d6ea8b859e43e6bf6b340dc13d9"
+   "hash": "8057f6f5df550b135643ae6b2467ff18e771cbddaf082f37e1c3e852b55aff33"
   },
   "alfworld_1_high_tune_facts_rules.json": {
-   "hash": "61ad8f4772c79ff457d44a921d675e7f05baba813d8a1cfb6e901032536c6242",
-   "uploads": 23
+   "hash": "c267d8a74b968a7375a8de041702777fc40c69797c2bbd369f2092214adc8009",
+   "uploads": 20
   },
   "alfworld_2_high_tune.json": {
-   "hash": "d521f4f4dd3d5f624e06a22d138a54023d4b1a7822dd557b127155fa449da5d4"
+   "hash": "858c3f2df5796d6d44e880b96688488c25456716af94a7eb39f7de9e4b640987"
   },
   "alfworld_2_high_tune_facts_rules.json": {
-   "hash": "8b5230aaa39ca0dffdf75150032c5009bfe2e0608ae7a17cc41b50e67f7cc304",
+   "hash": "bc75b7502d8d43f2871fc427f9258a880269cb2044cbedc20ec3a870ff130a88",
+   "uploads": 27
+  },
+  "alfworld_3_high_tune.json": {
+   "hash": "752f3bd3920c14461a32aa05594ff850c882b31bd502b3372738de6bdf84e9c1"
+  },
+  "alfworld_3_high_tune_facts_rules.json": {
+   "hash": "8dfcbfd6303f63c852880e5a55d5389ce77b70eeb763429fe12c471dae1e9f68",
+   "uploads": 26
+  },
+  "alfworld_4_high_tune.json": {
+   "hash": "def5d7e009ce6bf11189805971120a86f3ab8e2695768dedde8df3974643ea20"
+  },
+  "alfworld_4_high_tune_facts_rules.json": {
+   "hash": "8058118c8d38be083c58838ea53f4c162005ada28733bc220d2a86962fa73d6f",
+   "uploads": 56
+  },
+  "alfworld_5_high_tune.json": {
+   "hash": "13d578062041924a1499fd7047cb5ba81229e7a7ade06640ceb0ec9f6b32c0e5"
+  },
+  "alfworld_5_high_tune_facts_rules.json": {
+   "hash": "ee46fd564b4ab34ce0a9142e5d29e9dc30850f30c8da0de8e080bfd78f3aee91",
    "uploads": 54
+  },
+  "alfworld_6_high_tune.json": {
+   "hash": "01692e2acd77a08860b50c0487ae54289cb8c5da660a265928962d1251472639"
+  },
+  "alfworld_6_high_tune_facts_rules.json": {
+   "hash": "968037a5929ae14e34aa8581b0bb5076079219e077e8069ed9d63cac0c45cfc3",
+   "uploads": 76
+  },
+  "alfworld_7_high_tune.json": {
+   "hash": "c28a01a16dfb0de61bedc424635a5e776404dcce06f2a05aab29d92eb2041931"
+  },
+  "alfworld_7_high_tune_facts_rules.json": {
+   "hash": "79f6245ba344ae464d2d7807623ca413c0e863ca47463c633808d319b5d74f83",
+   "uploads": 55
+  },
+  "alfworld_8_high_tune.json": {
+   "hash": "3efcdd2d0deb71db9c5ee60f8f56fcf16a195bce2712878d3c337b810061e199"
+  },
+  "alfworld_8_high_tune_facts_rules.json": {
+   "hash": "153a9acf92040cf6aa4856302822bf03122c1f65fa640b3cefe0ac6e4d80625c",
+   "uploads": 36
+  },
+  "alfworld_9_high_tune.json": {
+   "hash": "cfeadb43e56542728bb83935eb92dbc5895d1dadafbae737aaa777808cdca9fe"
+  },
+  "alfworld_9_high_tune_facts_rules.json": {
+   "hash": "af96d422585b731d5fbb3e534799dcff5e8f97143b6c52c66a5deecf9f654055",
+   "uploads": 47
   }
  }
 }

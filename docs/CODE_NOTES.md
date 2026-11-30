@@ -601,13 +601,27 @@ walk nodes, so `Yes` never becomes a hub. Before this, an agent whose words matc
 only values (the WebShop buyer, whose screen is ids and prices) got the newest facts
 by luck. No seed means the newest facts, as in `lookup`.
 
-**Scores.** Each entity's mass is divided by its number of neighbours in the walk
-graph (at least 1). On an undirected graph PageRank mass grows with degree, so
-without this a busy neighbour outranked the entity that was asked about (fixed in
-`cd523bd`; the demo had no `__main__` and its failure went unnoticed). A link fact
-scores the mean of its two ends, a value fact its subject; ties go to the newer
-fact. No echo comes free from `GlobalAlignmentSharing.sync`, which builds each
-role's retriever over facts someone else supports.
+**Scores.** A link fact scores the mean of its two ends' walk mass, a value fact its
+subject's mass; ties go to the newer fact. No echo comes free from
+`GlobalAlignmentSharing.sync`, which builds each role's retriever over facts someone
+else supports.
+
+**Kept minimal on purpose (2026-11-30).** Two corrections for busy nodes were tried and
+removed, because the offline check (`experiments/retrieval_check.py`, 20 ALFWorld tuning
+games, task-focused need) showed both made ranking worse:
+
+- dividing each node's mass by its number of neighbours (added in `cd523bd` for one
+  AgentsNet case, where a busy neighbour outranked the node asked about): mean
+  reciprocal rank 0.503 with it against 0.590 without;
+- sharing each entity's mass over its facts by relation functionality (PARIS-style): 0.564
+  without the division, 0.526 with it.
+
+Both shrink busy nodes, and in ALFWorld the busy nodes are often exactly what the task
+names (`fridge`, `coffeemachine`). Weighting the walk's edges by functionality was tried
+too and has no effect inside one relation, since `pagerank()` normalises each node's
+outgoing weights. The cost of the plain version, stated in `typed_ppr.demo()`: weight
+gathers at a busy node next to a seed, so its links can fill spare places (a desk's other
+objects after the asked-about mug; a hub's links when asking for `yes`).
 
 **Known limits.** AgentsNet terms are every node name on every turn, so every node
 is a seed and the walk has no focus: typed PPR may help least there. WebShop has

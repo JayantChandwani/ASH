@@ -61,8 +61,7 @@ class TypedPPRRetriever(Retriever[Triple]):
         wanted = tokens(" ".join(terms))
         seeds = self._seeds(wanted, entities) if wanted else {}
         graph = self._graph(entities)
-        walked = pagerank(graph, seeds, self.damping, self.iters) if seeds else {}
-        rank = {node: mass / max(1, len(graph.get(node, {}))) for node, mass in walked.items()}
+        rank = pagerank(graph, seeds, self.damping, self.iters) if seeds else {}
         scored = []
         for position, fact in enumerate(self.store.triples):
             if fact.subject not in entities:
@@ -94,8 +93,9 @@ def demo():
     assert sum(f.predicate == "CONNECTED_TO" for f in asked_yes) >= 3, asked_yes
     assert not any(f.subject.startswith("m") for f in asked_yes), \
         "saying yes starts the walk at the yes nodes, but never walks through Yes"
-    assert sum(f.object == "Yes" for f in edges(hub, ["yes"], k=8)) >= 7, \
-        "asking for yes finds the nodes that answered yes"
+    yes = edges(hub, ["yes"], k=8)
+    assert sum(f.object == "Yes" for f in yes) >= 5 and Triple("n2", "HAS_STATE", "Yes") in yes, \
+        "asking for yes finds the nodes that answered yes; a busy neighbour of one also gathers weight"
 
     near = edges(hub, ["n0", "n1"], k=4)
     assert near and all(fact.predicate == "CONNECTED_TO" for fact in near), near
@@ -103,9 +103,10 @@ def demo():
     assert Triple("m0", "HAS_STATE", "Yes") not in edges(hub, ["n0", "n1"], k=8), \
         "an answer about an unrelated node stays out"
 
-    assert edges(hub, ["n2"], k=2) == [Triple("n2", "HAS_STATE", "Yes"),
-                                        Triple("n0", "CONNECTED_TO", "n2")], \
-        "a value fact surfaces for its own subject, above a busier neighbour's links"
+    asked = edges(hub, ["n2"], k=3)
+    assert Triple("n2", "HAS_STATE", "Yes") in asked and asked[0] == \
+        Triple("n0", "CONNECTED_TO", "n2"), \
+        "a value fact surfaces for its own subject; its link to a busy neighbour leads"
     assert edges(hub, ["n0", "n1"], k=1) == [Triple("n0", "CONNECTED_TO", "n1")], \
         "a link between two asked-about entities ranks first"
 
@@ -189,9 +190,24 @@ def demo():
     assert flat.entities() == {"mug 1", "book 1"}, \
         "with the properties off only subjects are entities"
     assert flat.retrieve(["mug"], k=2), "it still answers"
+    kitchen = KGStore([Triple("mug 1", "inReceptacle", "desk 1"),
+                       *[Triple(f"thing {i}", "inReceptacle", "desk 1") for i in range(8)],
+                       Triple("egg 1", "inReceptacle", "fridge 1"),
+                       Triple("fridge 1", "opened", "True"),
+                       Triple("apple 1", "inReceptacle", "fridge 1"),
+                       Triple("mug 1", "isClean", "True")])
+    kitchen_top = TypedPPRRetriever(kitchen, alfworld).retrieve(["mug", "fridge"], 8)
+    assert set(kitchen_top[:3]) == {Triple("egg 1", "inReceptacle", "fridge 1"),
+                                    Triple("fridge 1", "opened", "True"),
+                                    Triple("apple 1", "inReceptacle", "fridge 1")}, \
+        "an asked-about receptacle's state and contents lead"
+    assert kitchen_top[3] == Triple("mug 1", "inReceptacle", "desk 1"), \
+        "the asked-about mug's location follows, ahead of the desk's other objects"
+    assert sum(f.subject.startswith("thing") for f in kitchen_top) == 4, \
+        "the known cost: a busy desk next to a seed fills the remaining places"
+
     print("typed_ppr demo ok: entities from the schema, walk over structure only, "
           "seeds ignore digits, a matching value seeds its subject at half weight, "
-          "mass per neighbour so busy nodes are not favoured, "
           "values rank by their subject, newest on no match")
 
 

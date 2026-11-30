@@ -1,0 +1,2951 @@
+{
+ "moved": [
+  [
+   "toiletpaper 2",
+   "toilet 1",
+   "toiletpaperhanger 1"
+  ],
+  [
+   "handtowel 1",
+   "handtowelholder 1",
+   "cabinet 3"
+  ],
+  [
+   "soapbottle 3",
+   "toilet 1",
+   "cabinet 3"
+  ]
+ ],
+ "roles": [
+  "scout",
+  "executor"
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "truth": [
+    [
+     "spraybottle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "toiletpaper 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "handtowel 1",
+     "inReceptacle",
+     "handtowelholder 1"
+    ],
+    [
+     "soapbottle 3",
+     "inReceptacle",
+     "toilet 1"
+    ],
+    [
+     "cloth 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbar 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "candle 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbar 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "towel 1",
+     "inReceptacle",
+     "towelholder 1"
+    ],
+    [
+     "spraybottle 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "candle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "toiletpaper 2",
+     "holds",
+     "executor"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 1,
+   "truth": [
+    [
+     "spraybottle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "toiletpaper 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "handtowel 1",
+     "inReceptacle",
+     "handtowelholder 1"
+    ],
+    [
+     "soapbottle 3",
+     "inReceptacle",
+     "toilet 1"
+    ],
+    [
+     "cloth 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbar 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "candle 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbar 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "towel 1",
+     "inReceptacle",
+     "towelholder 1"
+    ],
+    [
+     "spraybottle 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "candle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "toiletpaper 2",
+     "holds",
+     "executor"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 2,
+   "truth": [
+    [
+     "toiletpaper 2",
+     "inReceptacle",
+     "toiletpaperhanger 1"
+    ],
+    [
+     "spraybottle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "toiletpaper 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "handtowel 1",
+     "inReceptacle",
+     "handtowelholder 1"
+    ],
+    [
+     "soapbottle 3",
+     "inReceptacle",
+     "toilet 1"
+    ],
+    [
+     "cloth 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbar 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "candle 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbar 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "towel 1",
+     "inReceptacle",
+     "towelholder 1"
+    ],
+    [
+     "spraybottle 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "candle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 3,
+   "truth": [
+    [
+     "toiletpaper 2",
+     "inReceptacle",
+     "toiletpaperhanger 1"
+    ],
+    [
+     "spraybottle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "toiletpaper 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "soapbottle 3",
+     "inReceptacle",
+     "toilet 1"
+    ],
+    [
+     "cloth 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbar 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "candle 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbar 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "towel 1",
+     "inReceptacle",
+     "towelholder 1"
+    ],
+    [
+     "spraybottle 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "candle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "handtowel 1",
+     "holds",
+     "executor"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 4,
+   "truth": [
+    [
+     "toiletpaper 2",
+     "inReceptacle",
+     "toiletpaperhanger 1"
+    ],
+    [
+     "spraybottle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "toiletpaper 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "soapbottle 3",
+     "inReceptacle",
+     "toilet 1"
+    ],
+    [
+     "cloth 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbar 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "candle 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbar 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "towel 1",
+     "inReceptacle",
+     "towelholder 1"
+    ],
+    [
+     "handtowel 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "spraybottle 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "candle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 5,
+   "truth": [
+    [
+     "toiletpaper 2",
+     "inReceptacle",
+     "toiletpaperhanger 1"
+    ],
+    [
+     "spraybottle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "toiletpaper 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "cloth 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbar 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "candle 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbar 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "towel 1",
+     "inReceptacle",
+     "towelholder 1"
+    ],
+    [
+     "handtowel 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "spraybottle 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "candle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "soapbottle 3",
+     "holds",
+     "executor"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 6,
+   "truth": [
+    [
+     "toiletpaper 2",
+     "inReceptacle",
+     "toiletpaperhanger 1"
+    ],
+    [
+     "spraybottle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "toiletpaper 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "cloth 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbar 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbottle 3",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "candle 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbar 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "towel 1",
+     "inReceptacle",
+     "towelholder 1"
+    ],
+    [
+     "handtowel 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "spraybottle 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "candle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 7,
+   "truth": [
+    [
+     "toiletpaper 2",
+     "inReceptacle",
+     "toiletpaperhanger 1"
+    ],
+    [
+     "spraybottle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "toiletpaper 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "cloth 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbar 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbottle 3",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "candle 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbar 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "handtowel 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "spraybottle 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "candle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "towel 1",
+     "holds",
+     "executor"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 8,
+   "truth": [
+    [
+     "toiletpaper 2",
+     "inReceptacle",
+     "toiletpaperhanger 1"
+    ],
+    [
+     "spraybottle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "toiletpaper 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "cloth 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbar 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbottle 3",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "candle 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbar 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "handtowel 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "spraybottle 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "candle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "towel 1",
+     "holds",
+     "executor"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 9,
+   "truth": [
+    [
+     "toiletpaper 2",
+     "inReceptacle",
+     "toiletpaperhanger 1"
+    ],
+    [
+     "spraybottle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "toiletpaper 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "cloth 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbar 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbottle 3",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "candle 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbar 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "handtowel 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "spraybottle 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "candle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "towel 1",
+     "holds",
+     "executor"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 10,
+   "truth": [
+    [
+     "toiletpaper 2",
+     "inReceptacle",
+     "toiletpaperhanger 1"
+    ],
+    [
+     "spraybottle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "toiletpaper 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "cloth 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbar 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbottle 3",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "candle 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbar 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "handtowel 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "spraybottle 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "candle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "towel 1",
+     "holds",
+     "executor"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 11,
+   "truth": [
+    [
+     "toiletpaper 2",
+     "inReceptacle",
+     "toiletpaperhanger 1"
+    ],
+    [
+     "spraybottle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "toiletpaper 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "cloth 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbar 1",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbottle 3",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "candle 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "soapbar 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "handtowel 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "spraybottle 2",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "candle 2",
+     "inReceptacle",
+     "cabinet 4"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "towel 1",
+     "holds",
+     "executor"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ]
+   ]
+  }
+ ],
+ "score": 0.0,
+ "setting": {
+  "change": "high",
+  "dataset": "alfworld",
+  "graph_model": "",
+  "graph_size": 0,
+  "index": 3,
+  "split": "tune",
+  "task": ""
+ },
+ "steps": [
+  {
+   "action": null,
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "inventory",
+     "look",
+     "open cabinet 1"
+    ],
+    "observation": "You are at cabinet 1. The cabinet 1 is closed.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "cabinet",
+     "closed"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": null,
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1"
+    ],
+    "observation": "You are at cabinet 1. The cabinet 1 is closed.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "cabinet",
+     "closed"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to cabinet 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine cabinet 2",
+     "go to cabinet 1",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "inventory",
+     "look",
+     "open cabinet 2"
+    ],
+    "observation": "You arrive at cabinet 2. The cabinet 2 is closed.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "cabinet",
+     "closed"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to toilet 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "take soapbottle 3 from toilet 1",
+     "take toiletpaper 2 from toilet 1"
+    ],
+    "observation": "You arrive at toilet 1. On the toilet 1, you see a soapbottle 3, and a toiletpaper 2.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "toilet",
+     "toiletpaper"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "open cabinet 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close cabinet 2",
+     "examine cabinet 2",
+     "go to cabinet 1",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the cabinet 2. The cabinet 2 is open. In it, you see a cloth 1, and a soapbar 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "open",
+     "cabinet",
+     "cloth",
+     "soapbar"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "take toiletpaper 2 from toilet 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "move toiletpaper 2 to toilet 1"
+    ],
+    "observation": "You pick up the toiletpaper 2 from the toilet 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "pick",
+     "toiletpaper",
+     "from",
+     "toilet"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to cabinet 3"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine cabinet 3",
+     "examine cabinet 4",
+     "examine toiletpaper 2",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "inventory",
+     "look",
+     "open cabinet 3",
+     "open cabinet 4"
+    ],
+    "observation": "You arrive at cabinet 3. The cabinet 3 is closed.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "cabinet",
+     "closed"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "go to towelholder 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1"
+    ],
+    "observation": "You arrive at towelholder 1. On the towelholder 1, you see a towel 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "towelholder",
+     "towel"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "open cabinet 3"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close cabinet 3",
+     "examine cabinet 3",
+     "examine cabinet 4",
+     "examine toiletpaper 2",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "inventory",
+     "look",
+     "open cabinet 4"
+    ],
+    "observation": "You open the cabinet 3. The cabinet 3 is open. In it, you see a toiletpaper 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "open",
+     "cabinet",
+     "toiletpaper"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "go to sinkbasin 2"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1"
+    ],
+    "observation": "You arrive at sinkbasin 2. On the sinkbasin 2, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "sinkbasin",
+     "nothing"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "go to countertop 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine countertop 1",
+     "examine toiletpaper 2",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at countertop 1. On the countertop 1, you see a spraybottle 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "spraybottle"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "go to toiletpaperhanger 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to towelholder 1",
+     "move toiletpaper 2 to toiletpaperhanger 1"
+    ],
+    "observation": "You arrive at toiletpaperhanger 1. On the toiletpaperhanger 1, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "toiletpaperhanger",
+     "nothing"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "go to garbagecan 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine garbagecan 1",
+     "examine toiletpaper 2",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at garbagecan 1. On the garbagecan 1, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "garbagecan",
+     "nothing"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "move toiletpaper 2 to toiletpaperhanger 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to towelholder 1",
+     "take toiletpaper 2 from toiletpaperhanger 1"
+    ],
+    "observation": "You move the toiletpaper 2 to the toiletpaperhanger 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "move",
+     "toiletpaper",
+     "toiletpaperhanger"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "go to handtowelholder 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine handtowelholder 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at handtowelholder 1. On the handtowelholder 1, you see a handtowel 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "handtowelholder",
+     "handtowel"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "go to handtowelholder 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "take handtowel 1 from handtowelholder 1"
+    ],
+    "observation": "You arrive at handtowelholder 1. On the handtowelholder 1, you see a handtowel 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "handtowelholder",
+     "handtowel"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "go to sinkbasin 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine sinkbasin 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at sinkbasin 1. On the sinkbasin 1, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "sinkbasin",
+     "nothing"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "take handtowel 1 from handtowelholder 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "move handtowel 1 to handtowelholder 1"
+    ],
+    "observation": "You pick up the handtowel 1 from the handtowelholder 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "pick",
+     "handtowel",
+     "from",
+     "handtowelholder"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "go to sinkbasin 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine handtowel 1",
+     "examine sinkbasin 2",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at sinkbasin 2. On the sinkbasin 2, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "sinkbasin",
+     "nothing"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "go to cabinet 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "move handtowel 1 to cabinet 3"
+    ],
+    "observation": "You arrive at cabinet 3. The cabinet 3 is open. In it, you see a toiletpaper 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "cabinet",
+     "open",
+     "toiletpaper"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "go to toilet 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine handtowel 1",
+     "examine toilet 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at toilet 1. On the toilet 1, you see a soapbottle 3.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "toilet"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "move handtowel 1 to cabinet 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "take handtowel 1 from cabinet 3",
+     "take toiletpaper 1 from cabinet 3"
+    ],
+    "observation": "You move the handtowel 1 to the cabinet 3.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "move",
+     "handtowel",
+     "cabinet"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "go to toiletpaperhanger 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine toiletpaperhanger 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to towelholder 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at toiletpaperhanger 1. On the toiletpaperhanger 1, you see a toiletpaper 2.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "toiletpaperhanger",
+     "toiletpaper"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "go to toilet 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "take soapbottle 3 from toilet 1"
+    ],
+    "observation": "You arrive at toilet 1. On the toilet 1, you see a soapbottle 3.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "toilet"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "go to towelholder 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine towelholder 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at towelholder 1. On the towelholder 1, you see a towel 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "towelholder",
+     "towel"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "take soapbottle 3 from toilet 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "move soapbottle 3 to toilet 1"
+    ],
+    "observation": "You pick up the soapbottle 3 from the toilet 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "pick",
+     "from",
+     "toilet"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine soapbottle 3",
+     "examine towelholder 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the towelholder 1. Next to it, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "facing",
+     "towelholder",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "go to cabinet 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "move soapbottle 3 to cabinet 3"
+    ],
+    "observation": "You arrive at cabinet 3. The cabinet 3 is open. In it, you see a handtowel 1, and a toiletpaper 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "cabinet",
+     "open",
+     "handtowel",
+     "toiletpaper"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine soapbottle 3",
+     "examine towelholder 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the towelholder 1. Next to it, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "facing",
+     "towelholder",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "move soapbottle 3 to cabinet 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1",
+     "take handtowel 1 from cabinet 3",
+     "take soapbottle 3 from cabinet 3",
+     "take toiletpaper 1 from cabinet 3"
+    ],
+    "observation": "You move the soapbottle 3 to the cabinet 3.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "move",
+     "cabinet"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine towelholder 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the towelholder 1. Next to it, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "facing",
+     "towelholder",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "go to towelholder 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "take towel 1 from towelholder 1"
+    ],
+    "observation": "You arrive at towelholder 1. On the towelholder 1, you see a towel 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "towelholder",
+     "towel"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine towelholder 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the towelholder 1. Next to it, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "facing",
+     "towelholder",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "take towel 1 from towelholder 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "move towel 1 to towelholder 1"
+    ],
+    "observation": "You pick up the towel 1 from the towelholder 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "pick",
+     "towel",
+     "from",
+     "towelholder"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine towel 1",
+     "examine towelholder 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the towelholder 1. Next to it, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "facing",
+     "towelholder",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "go to sinkbasin 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1"
+    ],
+    "observation": "You arrive at sinkbasin 1. On the sinkbasin 1, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "sinkbasin",
+     "nothing"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine towel 1",
+     "examine towelholder 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the towelholder 1. Next to it, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "facing",
+     "towelholder",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "go to cabinet 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1"
+    ],
+    "observation": "You arrive at cabinet 3. The cabinet 3 is open. In it, you see a handtowel 1, a soapbottle 3, and a toiletpaper 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "cabinet",
+     "open",
+     "handtowel",
+     "toiletpaper"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine towel 1",
+     "examine towelholder 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the towelholder 1. Next to it, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "facing",
+     "towelholder",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "go to handtowelholder 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1"
+    ],
+    "observation": "You arrive at handtowelholder 1. On the handtowelholder 1, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "handtowelholder",
+     "nothing"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine towel 1",
+     "examine towelholder 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the towelholder 1. Next to it, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "facing",
+     "towelholder",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "go to garbagecan 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1"
+    ],
+    "observation": "You arrive at garbagecan 1. On the garbagecan 1, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "garbagecan",
+     "nothing"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine towel 1",
+     "examine towelholder 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the towelholder 1. Next to it, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "facing",
+     "towelholder",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "go to sinkbasin 2"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1"
+    ],
+    "observation": "You arrive at sinkbasin 2. On the sinkbasin 2, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "sinkbasin",
+     "nothing"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine towel 1",
+     "examine towelholder 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the towelholder 1. Next to it, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "facing",
+     "towelholder",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "go to toilet 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1"
+    ],
+    "observation": "You arrive at toilet 1. On the toilet 1, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "toilet",
+     "nothing"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine towel 1",
+     "examine towelholder 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the towelholder 1. Next to it, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "facing",
+     "towelholder",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 11
+  },
+  {
+   "action": {
+    "action": "go to toiletpaperhanger 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to towelholder 1"
+    ],
+    "observation": "You arrive at toiletpaperhanger 1. On the toiletpaperhanger 1, you see a toiletpaper 2.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "toiletpaperhanger",
+     "toiletpaper"
+    ]
+   },
+   "round": 11
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine towel 1",
+     "examine towelholder 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the towelholder 1. Next to it, you see nothing.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "facing",
+     "towelholder",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 11
+  },
+  {
+   "action": {
+    "action": "go to cabinet 2"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to countertop 1",
+     "go to garbagecan 1",
+     "go to handtowelholder 1",
+     "go to sinkbasin 1",
+     "go to sinkbasin 2",
+     "go to toilet 1",
+     "go to toiletpaperhanger 1",
+     "go to towelholder 1"
+    ],
+    "observation": "You arrive at cabinet 2. The cabinet 2 is open. In it, you see a cloth 1, and a soapbar 1.",
+    "task": "put a soapbottle in countertop",
+    "terms": [
+     "put",
+     "soapbottle",
+     "countertop",
+     "arrive",
+     "cabinet",
+     "open",
+     "cloth",
+     "soapbar"
+    ]
+   },
+   "round": 11
+  }
+ ]
+}

@@ -1,0 +1,5695 @@
+{
+ "moved": [
+  [
+   "butterknife 2",
+   "diningtable 1",
+   "diningtable 2"
+  ],
+  [
+   "bread 2",
+   "diningtable 1",
+   "diningtable 2"
+  ]
+ ],
+ "roles": [
+  "scout",
+  "executor"
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "truth": [
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 3"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 4"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "knife 2",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "butterknife 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 3",
+     "inReceptacle",
+     "cabinet 6"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "bread 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "sink 1",
+     "inReceptacleObject",
+     "plate 2"
+    ],
+    [
+     "cabinet 10",
+     "opened",
+     "True"
+    ],
+    [
+     "butterknife 2",
+     "holds",
+     "executor"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 5",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 6",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 9",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 1,
+   "truth": [
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 3"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 4"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "knife 2",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "butterknife 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 3",
+     "inReceptacle",
+     "cabinet 6"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "bread 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "sink 1",
+     "inReceptacleObject",
+     "plate 2"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 10",
+     "opened",
+     "True"
+    ],
+    [
+     "butterknife 2",
+     "holds",
+     "executor"
+    ],
+    [
+     "cabinet 5",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 6",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 9",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 2,
+   "truth": [
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 3"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 4"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "knife 2",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "butterknife 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 3",
+     "inReceptacle",
+     "cabinet 6"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "bread 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "sink 1",
+     "inReceptacleObject",
+     "plate 2"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 10",
+     "opened",
+     "True"
+    ],
+    [
+     "butterknife 2",
+     "holds",
+     "executor"
+    ],
+    [
+     "cabinet 5",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 6",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 9",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 3,
+   "truth": [
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 3"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 4"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "knife 2",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "butterknife 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 3",
+     "inReceptacle",
+     "cabinet 6"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "bread 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "sink 1",
+     "inReceptacleObject",
+     "plate 2"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 10",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 5",
+     "opened",
+     "True"
+    ],
+    [
+     "butterknife 2",
+     "holds",
+     "executor"
+    ],
+    [
+     "cabinet 6",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 9",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 4,
+   "truth": [
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 3"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 4"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "knife 2",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "butterknife 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 3",
+     "inReceptacle",
+     "cabinet 6"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "bread 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "butterknife 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "sink 1",
+     "inReceptacleObject",
+     "plate 2"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 10",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 5",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 6",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 9",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 5,
+   "truth": [
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 3"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 4"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "knife 2",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "butterknife 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 3",
+     "inReceptacle",
+     "cabinet 6"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "bread 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "butterknife 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "sink 1",
+     "inReceptacleObject",
+     "plate 2"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 10",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 6",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 9",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 5",
+     "opened",
+     "True"
+    ],
+    [
+     "bread 2",
+     "holds",
+     "executor"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 6,
+   "truth": [
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 3"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 4"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "knife 2",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "butterknife 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 3",
+     "inReceptacle",
+     "cabinet 6"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "bread 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "butterknife 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "sink 1",
+     "inReceptacleObject",
+     "plate 2"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 10",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 6",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 9",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 5",
+     "opened",
+     "True"
+    ],
+    [
+     "bread 2",
+     "holds",
+     "executor"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 7,
+   "truth": [
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 3"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 4"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "knife 2",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "butterknife 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 3",
+     "inReceptacle",
+     "cabinet 6"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "bread 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "butterknife 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "sink 1",
+     "inReceptacleObject",
+     "plate 2"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 10",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 6",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 9",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 5",
+     "opened",
+     "True"
+    ],
+    [
+     "bread 2",
+     "holds",
+     "executor"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 8,
+   "truth": [
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 3"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 4"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "knife 2",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "butterknife 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 3",
+     "inReceptacle",
+     "cabinet 6"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "bread 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "butterknife 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "sink 1",
+     "inReceptacleObject",
+     "plate 2"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 10",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 6",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 9",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 5",
+     "opened",
+     "True"
+    ],
+    [
+     "bread 2",
+     "holds",
+     "executor"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 9,
+   "truth": [
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 3"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 4"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "knife 2",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "butterknife 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 3",
+     "inReceptacle",
+     "cabinet 6"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "bread 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "butterknife 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "sink 1",
+     "inReceptacleObject",
+     "plate 2"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 10",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 6",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 9",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 5",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 10,
+   "truth": [
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 3"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 4"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "knife 2",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "butterknife 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 3",
+     "inReceptacle",
+     "cabinet 6"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "bread 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "butterknife 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "sink 1",
+     "inReceptacleObject",
+     "plate 2"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 10",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 6",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 9",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 5",
+     "opened",
+     "True"
+    ],
+    [
+     "bowl 2",
+     "holds",
+     "executor"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 11,
+   "truth": [
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "egg 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "countertop 2"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "soapbottle 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 3"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "stoveburner 4"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "knife 2",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "microwave 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "butterknife 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 3",
+     "inReceptacle",
+     "cabinet 6"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "bread 3",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "butterknife 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "cabinet 5"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "diningtable 2"
+    ],
+    [
+     "sink 1",
+     "inReceptacleObject",
+     "plate 2"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 10",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 6",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 9",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 5",
+     "opened",
+     "True"
+    ],
+    [
+     "bowl 2",
+     "holds",
+     "executor"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  }
+ ],
+ "score": 0.0,
+ "setting": {
+  "change": "high",
+  "dataset": "alfworld",
+  "graph_model": "",
+  "graph_size": 0,
+  "index": 13,
+  "split": "tune",
+  "task": ""
+ },
+ "steps": [
+  {
+   "action": null,
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine cabinet 1",
+     "examine garbagecan 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are at cabinet 1. On the cabinet 1, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "cabinet",
+     "nothing"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": null,
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1"
+    ],
+    "observation": "You are at cabinet 1. On the cabinet 1, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "cabinet",
+     "nothing"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to cabinet 10"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine cabinet 10",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look",
+     "open cabinet 10"
+    ],
+    "observation": "You arrive at cabinet 10. The cabinet 10 is closed.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "cabinet",
+     "closed"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to diningtable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "take bread 1 from diningtable 1",
+     "take bread 2 from diningtable 1",
+     "take butterknife 2 from diningtable 1",
+     "take dishsponge 1 from diningtable 1",
+     "take fork 1 from diningtable 1",
+     "take potato 1 from diningtable 1",
+     "take spatula 1 from diningtable 1"
+    ],
+    "observation": "You arrive at diningtable 1. On the diningtable 1, you see a bread 2, a bread 1, a butterknife 2, a dishsponge 1, a fork 1, a potato 1, and a spatula 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "bread",
+     "butterknife",
+     "dishsponge",
+     "fork",
+     "potato",
+     "spatula"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "open cabinet 10"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close cabinet 10",
+     "examine cabinet 10",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the cabinet 10. The cabinet 10 is open. In it, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "open",
+     "cabinet",
+     "nothing"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "take butterknife 2 from diningtable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "move butterknife 2 to diningtable 1"
+    ],
+    "observation": "You pick up the butterknife 2 from the diningtable 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "pick",
+     "butterknife",
+     "from"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to cabinet 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine butterknife 2",
+     "examine cabinet 2",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look",
+     "open cabinet 2"
+    ],
+    "observation": "You arrive at cabinet 2. The cabinet 2 is closed.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "cabinet",
+     "closed"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "go to cabinet 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1"
+    ],
+    "observation": "You arrive at cabinet 1. On the cabinet 1, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "cabinet",
+     "nothing"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "open cabinet 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close cabinet 2",
+     "examine butterknife 2",
+     "examine cabinet 2",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the cabinet 2. The cabinet 2 is open. In it, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "open",
+     "cabinet",
+     "nothing"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "go to cabinet 10"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1"
+    ],
+    "observation": "You arrive at cabinet 10. The cabinet 10 is open. In it, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "cabinet",
+     "open",
+     "nothing"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "go to cabinet 3"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine butterknife 2",
+     "examine cabinet 3",
+     "examine cabinet 4",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at cabinet 3. On the cabinet 3, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "cabinet",
+     "nothing"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "go to garbagecan 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1"
+    ],
+    "observation": "You arrive at garbagecan 1. On the garbagecan 1, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "garbagecan",
+     "nothing"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "go to cabinet 5"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine butterknife 2",
+     "examine cabinet 5",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look",
+     "open cabinet 5"
+    ],
+    "observation": "You arrive at cabinet 5. The cabinet 5 is closed.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "cabinet",
+     "closed"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "go to stoveburner 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1"
+    ],
+    "observation": "You arrive at stoveburner 1. On the stoveburner 1, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "stoveburner",
+     "nothing"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "open cabinet 5"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close cabinet 5",
+     "examine butterknife 2",
+     "examine cabinet 5",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the cabinet 5. The cabinet 5 is open. In it, you see a cup 2, and a dishsponge 2.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "open",
+     "cabinet",
+     "cup",
+     "dishsponge"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "go to stoveburner 4"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to toaster 1"
+    ],
+    "observation": "You arrive at stoveburner 4. On the stoveburner 4, you see a pan 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "stoveburner",
+     "pan"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "go to cabinet 6"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine butterknife 2",
+     "examine cabinet 6",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look",
+     "open cabinet 6"
+    ],
+    "observation": "You arrive at cabinet 6. The cabinet 6 is closed.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "cabinet",
+     "closed"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "go to diningtable 2"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "move butterknife 2 to diningtable 2"
+    ],
+    "observation": "You arrive at diningtable 2. On the diningtable 2, you see a apple 1, a bread 3, a cup 3, a egg 3, a peppershaker 2, a soapbottle 2, and a soapbottle 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "bread",
+     "cup",
+     "egg",
+     "peppershaker",
+     "soapbottle"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "open cabinet 6"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close cabinet 6",
+     "examine butterknife 2",
+     "examine cabinet 6",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the cabinet 6. The cabinet 6 is open. In it, you see a dishsponge 3.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "open",
+     "cabinet",
+     "dishsponge"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "move butterknife 2 to diningtable 2"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "take apple 1 from diningtable 2",
+     "take bread 3 from diningtable 2",
+     "take butterknife 2 from diningtable 2",
+     "take cup 3 from diningtable 2",
+     "take egg 3 from diningtable 2",
+     "take peppershaker 2 from diningtable 2",
+     "take soapbottle 1 from diningtable 2",
+     "take soapbottle 2 from diningtable 2"
+    ],
+    "observation": "You move the butterknife 2 to the diningtable 2.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "move",
+     "butterknife"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "go to cabinet 7"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine cabinet 7",
+     "examine cabinet 8",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at cabinet 7. On the cabinet 7, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "cabinet",
+     "nothing"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "go to diningtable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "take bread 1 from diningtable 1",
+     "take bread 2 from diningtable 1",
+     "take dishsponge 1 from diningtable 1",
+     "take fork 1 from diningtable 1",
+     "take potato 1 from diningtable 1",
+     "take spatula 1 from diningtable 1"
+    ],
+    "observation": "You arrive at diningtable 1. On the diningtable 1, you see a bread 2, a bread 1, a dishsponge 1, a fork 1, a potato 1, and a spatula 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "bread",
+     "dishsponge",
+     "fork",
+     "potato",
+     "spatula"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "go to cabinet 9"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine cabinet 9",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look",
+     "open cabinet 9"
+    ],
+    "observation": "You arrive at cabinet 9. The cabinet 9 is closed.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "cabinet",
+     "closed"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "take bread 2 from diningtable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "move bread 2 to diningtable 1"
+    ],
+    "observation": "You pick up the bread 2 from the diningtable 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "pick",
+     "bread",
+     "from"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "open cabinet 9"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close cabinet 9",
+     "examine bread 2",
+     "examine cabinet 9",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the cabinet 9. The cabinet 9 is open. In it, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "open",
+     "cabinet",
+     "nothing"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "go to cabinet 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "move bread 2 to garbagecan 1"
+    ],
+    "observation": "You arrive at cabinet 1. On the cabinet 1, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "cabinet",
+     "nothing"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "go to coffeemachine 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine bread 2",
+     "examine coffeemachine 1",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at coffeemachine 1. On the coffeemachine 1, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "coffeemachine",
+     "nothing"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "go to stoveburner 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to toaster 1"
+    ],
+    "observation": "You arrive at stoveburner 3. On the stoveburner 3, you see a pan 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "stoveburner",
+     "pan"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "go to countertop 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine bread 2",
+     "examine countertop 1",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at countertop 1. On the countertop 1, you see a butterknife 1, and a mug 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "countertop",
+     "butterknife",
+     "mug"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "go to cabinet 4"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1"
+    ],
+    "observation": "You arrive at cabinet 4. On the cabinet 4, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "cabinet",
+     "nothing"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "go to countertop 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine bread 2",
+     "examine countertop 2",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at countertop 2. On the countertop 2, you see a bowl 2, and a knife 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "countertop",
+     "bowl",
+     "knife"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "go to cabinet 6"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1"
+    ],
+    "observation": "You arrive at cabinet 6. The cabinet 6 is open. In it, you see a dishsponge 3.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "cabinet",
+     "open",
+     "dishsponge"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "go to diningtable 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine bread 2",
+     "examine diningtable 1",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at diningtable 1. On the diningtable 1, you see a bread 1, a dishsponge 1, a fork 1, a potato 1, and a spatula 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "bread",
+     "dishsponge",
+     "fork",
+     "potato",
+     "spatula"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "go to cabinet 5"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1"
+    ],
+    "observation": "You arrive at cabinet 5. The cabinet 5 is open. In it, you see a cup 2, and a dishsponge 2.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "cabinet",
+     "open",
+     "cup",
+     "dishsponge"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "go to diningtable 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine bread 2",
+     "examine diningtable 2",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at diningtable 2. On the diningtable 2, you see a apple 1, a bread 3, a butterknife 2, a cup 3, a egg 3, a peppershaker 2, a soapbottle 2, and a soapbottle 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "bread",
+     "butterknife",
+     "cup",
+     "egg",
+     "peppershaker",
+     "soapbottle"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "go to cabinet 10"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1"
+    ],
+    "observation": "You arrive at cabinet 10. The cabinet 10 is open. In it, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "cabinet",
+     "open",
+     "nothing"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "go to drawer 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine bread 2",
+     "examine drawer 1",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look",
+     "open drawer 1"
+    ],
+    "observation": "You arrive at drawer 1. The drawer 1 is closed.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "drawer",
+     "closed"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "go to diningtable 2"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "move bread 2 to diningtable 2"
+    ],
+    "observation": "You arrive at diningtable 2. On the diningtable 2, you see a apple 1, a bread 3, a butterknife 2, a cup 3, a egg 3, a peppershaker 2, a soapbottle 2, and a soapbottle 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "bread",
+     "butterknife",
+     "cup",
+     "egg",
+     "peppershaker",
+     "soapbottle"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "open drawer 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close drawer 1",
+     "examine bread 2",
+     "examine drawer 1",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the drawer 1. The drawer 1 is open. In it, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "open",
+     "drawer",
+     "nothing"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "move bread 2 to diningtable 2"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "take apple 1 from diningtable 2",
+     "take bread 2 from diningtable 2",
+     "take bread 3 from diningtable 2",
+     "take butterknife 2 from diningtable 2",
+     "take cup 3 from diningtable 2",
+     "take egg 3 from diningtable 2",
+     "take peppershaker 2 from diningtable 2",
+     "take soapbottle 1 from diningtable 2",
+     "take soapbottle 2 from diningtable 2"
+    ],
+    "observation": "You move the bread 2 to the diningtable 2.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "move",
+     "bread"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "go to drawer 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 2",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look",
+     "open drawer 2"
+    ],
+    "observation": "You arrive at drawer 2. The drawer 2 is closed.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "drawer",
+     "closed"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "go to countertop 2"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "take bowl 2 from countertop 2",
+     "take knife 1 from countertop 2"
+    ],
+    "observation": "You arrive at countertop 2. On the countertop 2, you see a bowl 2, and a knife 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "countertop",
+     "bowl",
+     "knife"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "open drawer 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close drawer 2",
+     "examine drawer 2",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the drawer 2. The drawer 2 is open. In it, you see a knife 2, and a saltshaker 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "open",
+     "drawer",
+     "knife",
+     "saltshaker"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "take bowl 2 from countertop 2"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "move bowl 2 to countertop 2"
+    ],
+    "observation": "You pick up the bowl 2 from the countertop 2.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "pick",
+     "bowl",
+     "from",
+     "countertop"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "go to drawer 3"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine bowl 2",
+     "examine drawer 3",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look",
+     "open drawer 3"
+    ],
+    "observation": "You arrive at drawer 3. The drawer 3 is closed.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "drawer",
+     "closed"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "go to toaster 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4"
+    ],
+    "observation": "You arrive at toaster 1. On the toaster 1, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "toaster",
+     "nothing"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "open drawer 3"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close drawer 3",
+     "examine bowl 2",
+     "examine drawer 3",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the drawer 3. The drawer 3 is open. In it, you see a peppershaker 3, and a peppershaker 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "open",
+     "drawer",
+     "peppershaker"
+    ]
+   },
+   "round": 11
+  },
+  {
+   "action": {
+    "action": "go to stoveburner 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to toaster 1"
+    ],
+    "observation": "You arrive at stoveburner 3. On the stoveburner 3, you see a pan 1.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "stoveburner",
+     "pan"
+    ]
+   },
+   "round": 11
+  },
+  {
+   "action": {
+    "action": "go to fridge 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine bowl 2",
+     "examine fridge 1",
+     "go to cabinet 1",
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look",
+     "open fridge 1"
+    ],
+    "observation": "You arrive at fridge 1. The fridge 1 is closed.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "fridge",
+     "closed"
+    ]
+   },
+   "round": 11
+  },
+  {
+   "action": {
+    "action": "go to cabinet 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 10",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to cabinet 5",
+     "go to cabinet 6",
+     "go to cabinet 7",
+     "go to cabinet 8",
+     "go to cabinet 9",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to countertop 2",
+     "go to diningtable 1",
+     "go to diningtable 2",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to fridge 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "move bowl 2 to cabinet 1"
+    ],
+    "observation": "You arrive at cabinet 1. On the cabinet 1, you see nothing.",
+    "task": "heat some apple and put it in diningtable",
+    "terms": [
+     "heat",
+     "some",
+     "apple",
+     "put",
+     "diningtable",
+     "arrive",
+     "cabinet",
+     "nothing"
+    ]
+   },
+   "round": 11
+  }
+ ]
+}

@@ -1,0 +1,4218 @@
+{
+ "moved": [
+  [
+   "keychain 2",
+   "shelf 1",
+   "shelf 5"
+  ],
+  [
+   "keychain 1",
+   "shelf 3",
+   "drawer 7"
+  ],
+  [
+   "book 1",
+   "desk 1",
+   "drawer 2"
+  ],
+  [
+   "cd 2",
+   "drawer 7",
+   "drawer 3"
+  ]
+ ],
+ "roles": [
+  "scout",
+  "executor"
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "truth": [
+    [
+     "pen 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "alarmclock 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "keychain 4",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cd 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "pencil 2",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pencil 1",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "cellphone 3",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 2",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "bowl 3",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pencil 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "pillow 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "drawer 5"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 2",
+     "holds",
+     "executor"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 8",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 1,
+   "truth": [
+    [
+     "pen 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "alarmclock 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "keychain 4",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cd 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "pencil 2",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pencil 1",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "cellphone 3",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 2",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "bowl 3",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pencil 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "pillow 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "drawer 5"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 2",
+     "holds",
+     "executor"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 8",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 2,
+   "truth": [
+    [
+     "pen 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "alarmclock 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "keychain 4",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cd 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "pencil 2",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pencil 1",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "cellphone 3",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 2",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "bowl 3",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 2",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pencil 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "pillow 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "drawer 5"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 8",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 3,
+   "truth": [
+    [
+     "pen 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "alarmclock 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "keychain 4",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cd 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "pencil 2",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "pencil 1",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "cellphone 3",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 2",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "bowl 3",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 2",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pencil 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "pillow 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "drawer 5"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 1",
+     "holds",
+     "executor"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 8",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 4,
+   "truth": [
+    [
+     "pen 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cellphone 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "alarmclock 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "keychain 4",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cd 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "pencil 2",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "pencil 1",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "cellphone 3",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 2",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "bowl 3",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 2",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pencil 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "pillow 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "drawer 5"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 8",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 5,
+   "truth": [
+    [
+     "pen 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cellphone 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "alarmclock 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "keychain 4",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cd 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "pencil 2",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "pencil 1",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "cellphone 3",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 2",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "bowl 3",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 2",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pencil 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "pillow 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "drawer 5"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "book 1",
+     "holds",
+     "executor"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 8",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 6,
+   "truth": [
+    [
+     "pen 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cellphone 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "alarmclock 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "keychain 4",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cd 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "pencil 2",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "pencil 1",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "cellphone 3",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 2",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "bowl 3",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 2",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pencil 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "pillow 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "drawer 5"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 8",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 7,
+   "truth": [
+    [
+     "pen 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cellphone 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "alarmclock 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "keychain 4",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cd 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "pencil 2",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "pencil 1",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "cellphone 3",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "bowl 3",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 2",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pencil 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "pillow 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "drawer 5"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "cd 2",
+     "holds",
+     "executor"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 8",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ]
+   ]
+  },
+  {
+   "round": 8,
+   "truth": [
+    [
+     "pen 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cellphone 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "alarmclock 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "keychain 4",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cd 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "pencil 2",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "pencil 1",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "cellphone 3",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "cd 2",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "bowl 3",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 2",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pencil 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "pillow 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "drawer 5"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 8",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ]
+   ]
+  },
+  {
+   "round": 9,
+   "truth": [
+    [
+     "pen 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cellphone 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "alarmclock 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "keychain 4",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cd 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "pencil 2",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "pencil 1",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "cellphone 3",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "cd 2",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "bowl 3",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "keychain 2",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pencil 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "pillow 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "drawer 5"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "pillow 1",
+     "holds",
+     "executor"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 8",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ]
+   ]
+  },
+  {
+   "round": 10,
+   "truth": [
+    [
+     "pen 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cellphone 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "alarmclock 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "keychain 4",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cd 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "pencil 2",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "pencil 1",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "cellphone 3",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "cd 2",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "bowl 3",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "keychain 2",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pencil 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "pillow 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "drawer 5"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "pillow 1",
+     "holds",
+     "executor"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 8",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ]
+   ]
+  },
+  {
+   "round": 11,
+   "truth": [
+    [
+     "pen 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cellphone 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "cd 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "alarmclock 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "bowl 1",
+     "inReceptacle",
+     "shelf 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "keychain 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "keychain 4",
+     "inReceptacle",
+     "drawer 7"
+    ],
+    [
+     "cd 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "pencil 2",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "creditcard 2",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "pencil 1",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "cellphone 3",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 1",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "cd 2",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "desklamp 1",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "drawer 2"
+    ],
+    [
+     "bowl 3",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "keychain 2",
+     "inReceptacle",
+     "shelf 5"
+    ],
+    [
+     "bowl 2",
+     "inReceptacle",
+     "shelf 3"
+    ],
+    [
+     "pencil 3",
+     "inReceptacle",
+     "dresser 1"
+    ],
+    [
+     "pillow 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "drawer 5"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "desk 1"
+    ],
+    [
+     "book 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "pillow 1",
+     "holds",
+     "executor"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 8",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "True"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "True"
+    ]
+   ]
+  }
+ ],
+ "score": 0.0,
+ "setting": {
+  "change": "high",
+  "dataset": "alfworld",
+  "graph_model": "",
+  "graph_size": 0,
+  "index": 6,
+  "split": "tune",
+  "task": ""
+ },
+ "steps": [
+  {
+   "action": null,
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are at bed 1. On the bed 1, you see a book 2, a cellphone 3, a cellphone 2, a pillow 2, and a pillow 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "bed",
+     "book",
+     "cellphone",
+     "pillow"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": null,
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "take book 2 from bed 1",
+     "take cellphone 2 from bed 1",
+     "take cellphone 3 from bed 1",
+     "take pillow 1 from bed 1",
+     "take pillow 2 from bed 1"
+    ],
+    "observation": "You are at bed 1. On the bed 1, you see a book 2, a cellphone 3, a cellphone 2, a pillow 2, and a pillow 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "bed",
+     "book",
+     "cellphone",
+     "pillow"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to desk 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine desk 1",
+     "go to bed 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at desk 1. On the desk 1, you see a book 1, and a laptop 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "desk",
+     "book",
+     "laptop"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to shelf 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "take bowl 1 from shelf 1",
+     "take keychain 2 from shelf 1",
+     "take pen 1 from shelf 1"
+    ],
+    "observation": "You arrive at shelf 1. On the shelf 1, you see a bowl 1, a keychain 2, and a pen 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "shelf",
+     "bowl",
+     "pen"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to drawer 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 1",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look",
+     "open drawer 1"
+    ],
+    "observation": "You arrive at drawer 1. The drawer 1 is closed.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "closed"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "take keychain 2 from shelf 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "move keychain 2 to shelf 1"
+    ],
+    "observation": "You pick up the keychain 2 from the shelf 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "pick",
+     "from",
+     "shelf"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "open drawer 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close drawer 1",
+     "examine drawer 1",
+     "examine keychain 2",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the drawer 1. The drawer 1 is open. In it, you see nothing.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "open",
+     "drawer",
+     "nothing"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "go to garbagecan 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5"
+    ],
+    "observation": "You arrive at garbagecan 1. On the garbagecan 1, you see nothing.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "garbagecan",
+     "nothing"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "go to drawer 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 2",
+     "examine keychain 2",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look",
+     "open drawer 2"
+    ],
+    "observation": "You arrive at drawer 2. The drawer 2 is closed.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "closed"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "go to shelf 5"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "move keychain 2 to shelf 5"
+    ],
+    "observation": "You arrive at shelf 5. On the shelf 5, you see a pencil 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "shelf",
+     "pencil"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "open drawer 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close drawer 2",
+     "examine drawer 2",
+     "examine keychain 2",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the drawer 2. The drawer 2 is open. In it, you see a cd 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "open",
+     "drawer"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "move keychain 2 to shelf 5"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "take keychain 2 from shelf 5",
+     "take pencil 1 from shelf 5"
+    ],
+    "observation": "You move the keychain 2 to the shelf 5.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "move",
+     "shelf"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "go to drawer 3"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 3",
+     "examine drawer 5",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 4",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look",
+     "open drawer 3",
+     "open drawer 5"
+    ],
+    "observation": "You arrive at drawer 3. The drawer 3 is closed.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "closed"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "go to dresser 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 8",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "take cd 2 from drawer 7",
+     "take cd 3 from dresser 1",
+     "take cellphone 1 from dresser 1",
+     "take keychain 3 from dresser 1",
+     "take keychain 4 from drawer 7",
+     "take pencil 2 from dresser 1",
+     "take pencil 3 from dresser 1",
+     "use desklamp 1"
+    ],
+    "observation": "You arrive at dresser 1. On the dresser 1, you see a cd 3, a cellphone 1, a desklamp 1, a keychain 3, a pencil 3, and a pencil 2.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "dresser",
+     "cellphone",
+     "pencil"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "open drawer 3"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close drawer 3",
+     "examine drawer 3",
+     "examine drawer 5",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 4",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look",
+     "open drawer 5"
+    ],
+    "observation": "You open the drawer 3. The drawer 3 is open. In it, you see nothing.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "open",
+     "drawer",
+     "nothing"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "go to shelf 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 4",
+     "go to shelf 5",
+     "take alarmclock 1 from shelf 3",
+     "take bowl 2 from shelf 3",
+     "take bowl 3 from shelf 3",
+     "take creditcard 1 from shelf 3",
+     "take keychain 1 from shelf 3"
+    ],
+    "observation": "You arrive at shelf 3. On the shelf 3, you see a alarmclock 1, a bowl 3, a bowl 2, a creditcard 1, and a keychain 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "shelf",
+     "alarmclock",
+     "bowl",
+     "creditcard"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "go to drawer 4"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 4",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look",
+     "open drawer 4"
+    ],
+    "observation": "You arrive at drawer 4. The drawer 4 is closed.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "closed"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "take keychain 1 from shelf 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 4",
+     "go to shelf 5",
+     "move keychain 1 to shelf 3"
+    ],
+    "observation": "You pick up the keychain 1 from the shelf 3.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "pick",
+     "from",
+     "shelf"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "open drawer 4"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close drawer 4",
+     "examine drawer 4",
+     "examine keychain 1",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the drawer 4. The drawer 4 is open. In it, you see a creditcard 2.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "open",
+     "drawer",
+     "creditcard"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "go to drawer 7"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 8",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "move keychain 1 to drawer 7",
+     "move keychain 1 to dresser 1",
+     "use desklamp 1"
+    ],
+    "observation": "You arrive at drawer 7. On the drawer 7, you see a cd 2, and a keychain 4.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "drawer"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "go to drawer 5"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close drawer 3",
+     "examine drawer 3",
+     "examine drawer 5",
+     "examine keychain 1",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 4",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look",
+     "open drawer 5"
+    ],
+    "observation": "You arrive at drawer 5. The drawer 5 is closed.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "closed"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "move keychain 1 to drawer 7"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 8",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "take cd 2 from drawer 7",
+     "take cd 3 from dresser 1",
+     "take cellphone 1 from dresser 1",
+     "take keychain 1 from drawer 7",
+     "take keychain 3 from dresser 1",
+     "take keychain 4 from drawer 7",
+     "take pencil 2 from dresser 1",
+     "take pencil 3 from dresser 1",
+     "use desklamp 1"
+    ],
+    "observation": "You move the keychain 1 to the drawer 7.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "move",
+     "drawer"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "open drawer 5"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close drawer 3",
+     "close drawer 5",
+     "examine drawer 3",
+     "examine drawer 5",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 4",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the drawer 5. The drawer 5 is open. In it, you see a creditcard 3.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "open",
+     "drawer",
+     "creditcard"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "go to desk 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "take book 1 from desk 1",
+     "take laptop 1 from desk 1"
+    ],
+    "observation": "You arrive at desk 1. On the desk 1, you see a book 1, and a laptop 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "desk",
+     "book",
+     "laptop"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "go to drawer 6"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 6",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look",
+     "open drawer 6"
+    ],
+    "observation": "You arrive at drawer 6. The drawer 6 is closed.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "closed"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "take book 1 from desk 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "move book 1 to desk 1"
+    ],
+    "observation": "You pick up the book 1 from the desk 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "pick",
+     "book",
+     "from",
+     "desk"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "open drawer 6"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close drawer 6",
+     "examine book 1",
+     "examine drawer 6",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the drawer 6. The drawer 6 is open. In it, you see nothing.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "open",
+     "drawer",
+     "nothing"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "go to drawer 2"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "move book 1 to drawer 2"
+    ],
+    "observation": "You arrive at drawer 2. The drawer 2 is open. In it, you see a cd 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "open"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "go to drawer 7"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine book 1",
+     "examine drawer 7",
+     "examine dresser 1",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 8",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at drawer 7. On the drawer 7, you see a cd 2, a keychain 4, and a keychain 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "drawer"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "move book 1 to drawer 2"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "take book 1 from drawer 2",
+     "take cd 1 from drawer 2"
+    ],
+    "observation": "You move the book 1 to the drawer 2.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "move",
+     "book",
+     "drawer"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "go to drawer 8"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 8",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look",
+     "open drawer 8"
+    ],
+    "observation": "You arrive at drawer 8. The drawer 8 is closed.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "closed"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "go to drawer 7"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 8",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "take cd 2 from drawer 7",
+     "take cd 3 from dresser 1",
+     "take cellphone 1 from dresser 1",
+     "take keychain 1 from drawer 7",
+     "take keychain 3 from dresser 1",
+     "take keychain 4 from drawer 7",
+     "take pencil 2 from dresser 1",
+     "take pencil 3 from dresser 1",
+     "use desklamp 1"
+    ],
+    "observation": "You arrive at drawer 7. On the drawer 7, you see a cd 2, a keychain 4, and a keychain 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "drawer"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "open drawer 8"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close drawer 8",
+     "examine drawer 8",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the drawer 8. The drawer 8 is open. In it, you see nothing.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "open",
+     "drawer",
+     "nothing"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "take cd 2 from drawer 7"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 8",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "move cd 2 to drawer 7",
+     "move cd 2 to dresser 1",
+     "use desklamp 1"
+    ],
+    "observation": "You pick up the cd 2 from the drawer 7.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "pick",
+     "from",
+     "drawer"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "go to dresser 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine cd 2",
+     "examine drawer 7",
+     "examine dresser 1",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 8",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at dresser 1. On the dresser 1, you see a cd 3, a cellphone 1, a desklamp 1, a keychain 3, a pencil 3, and a pencil 2.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "dresser",
+     "cellphone",
+     "pencil"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "go to drawer 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 4",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "move cd 2 to drawer 3",
+     "move cd 2 to drawer 5"
+    ],
+    "observation": "You arrive at drawer 3. The drawer 3 is open. In it, you see nothing.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "open",
+     "nothing"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "go to garbagecan 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine cd 2",
+     "examine garbagecan 1",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at garbagecan 1. On the garbagecan 1, you see nothing.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "garbagecan",
+     "nothing"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "move cd 2 to drawer 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 4",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "take cd 2 from drawer 3",
+     "take creditcard 3 from drawer 5"
+    ],
+    "observation": "You move the cd 2 to the drawer 3.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "move",
+     "drawer"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "go to shelf 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine shelf 1",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at shelf 1. On the shelf 1, you see a bowl 1, and a pen 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "shelf",
+     "bowl",
+     "pen"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "go to bed 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "take book 2 from bed 1",
+     "take cellphone 2 from bed 1",
+     "take cellphone 3 from bed 1",
+     "take pillow 1 from bed 1",
+     "take pillow 2 from bed 1"
+    ],
+    "observation": "You arrive at bed 1. On the bed 1, you see a book 2, a cellphone 3, a cellphone 2, a pillow 2, and a pillow 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "bed",
+     "book",
+     "cellphone",
+     "pillow"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "go to shelf 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine shelf 2",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at shelf 2. On the shelf 2, you see nothing.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "shelf",
+     "nothing"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "take pillow 1 from bed 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "move pillow 1 to bed 1"
+    ],
+    "observation": "You pick up the pillow 1 from the bed 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "pick",
+     "pillow",
+     "from",
+     "bed"
+    ]
+   },
+   "round": 9
+  },
+  {
+   "action": {
+    "action": "go to shelf 3"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine pillow 1",
+     "examine shelf 3",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 4",
+     "go to shelf 5",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at shelf 3. On the shelf 3, you see a alarmclock 1, a bowl 3, a bowl 2, and a creditcard 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "shelf",
+     "alarmclock",
+     "bowl",
+     "creditcard"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "go to dresser 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 8",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5",
+     "use desklamp 1"
+    ],
+    "observation": "You arrive at dresser 1. On the dresser 1, you see a cd 3, a cellphone 1, a desklamp 1, a keychain 3, a pencil 3, and a pencil 2.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "dresser",
+     "cellphone",
+     "pencil"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "go to shelf 4"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine pillow 1",
+     "examine shelf 4",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 5",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at shelf 4. On the shelf 4, you see nothing.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "shelf",
+     "nothing"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "go to drawer 5"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 4",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5"
+    ],
+    "observation": "You arrive at drawer 5. The drawer 5 is open. In it, you see a creditcard 3.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "open",
+     "creditcard"
+    ]
+   },
+   "round": 10
+  },
+  {
+   "action": {
+    "action": "go to shelf 5"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine pillow 1",
+     "examine shelf 5",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at shelf 5. On the shelf 5, you see a keychain 2, and a pencil 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "shelf",
+     "pencil"
+    ]
+   },
+   "round": 11
+  },
+  {
+   "action": {
+    "action": "go to drawer 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "go to shelf 5"
+    ],
+    "observation": "You arrive at drawer 1. The drawer 1 is open. In it, you see nothing.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "drawer",
+     "open",
+     "nothing"
+    ]
+   },
+   "round": 11
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine pillow 1",
+     "examine shelf 5",
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 3",
+     "go to shelf 4",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the shelf 5. Next to it, you see nothing.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "facing",
+     "shelf",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 11
+  },
+  {
+   "action": {
+    "action": "go to shelf 3"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to desk 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to dresser 1",
+     "go to garbagecan 1",
+     "go to shelf 1",
+     "go to shelf 2",
+     "go to shelf 4",
+     "go to shelf 5"
+    ],
+    "observation": "You arrive at shelf 3. On the shelf 3, you see a alarmclock 1, a bowl 3, a bowl 2, and a creditcard 1.",
+    "task": "examine the keychain with the desklamp",
+    "terms": [
+     "examine",
+     "keychain",
+     "desklamp",
+     "arrive",
+     "shelf",
+     "alarmclock",
+     "bowl",
+     "creditcard"
+    ]
+   },
+   "round": 11
+  }
+ ]
+}

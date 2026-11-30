@@ -1,9 +1,24 @@
 {
  "moved": [
   [
-   "mug 2",
+   "keychain 1",
+   "sidetable 1",
+   "drawer 4"
+  ],
+  [
+   "keychain 2",
    "diningtable 1",
-   "sidetable 2"
+   "sidetable 1"
+  ],
+  [
+   "book 1",
+   "bed 1",
+   "drawer 1"
+  ],
+  [
+   "mug 1",
+   "diningtable 1",
+   "sidetable 1"
   ]
  ],
  "roles": [
@@ -15,27 +30,12 @@
    "round": 0,
    "truth": [
     [
-     "keychain 2",
+     "pencil 1",
      "inReceptacle",
      "diningtable 1"
     ],
     [
-     "pillow 1",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "keychain 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "pen 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "creditcard 3",
+     "mug 2",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -45,19 +45,34 @@
      "bed 1"
     ],
     [
-     "pencil 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
      "cellphone 2",
      "inReceptacle",
      "drawer 3"
     ],
     [
-     "mug 1",
+     "creditcard 3",
      "inReceptacle",
      "diningtable 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "pen 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "pillow 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "cd 1",
+     "inReceptacle",
+     "sidetable 2"
     ],
     [
      "creditcard 2",
@@ -65,17 +80,12 @@
      "diningtable 1"
     ],
     [
-     "cellphone 1",
+     "pen 2",
      "inReceptacle",
-     "drawer 1"
+     "diningtable 1"
     ],
     [
-     "pencil 2",
-     "inReceptacle",
-     "sidetable 2"
-    ],
-    [
-     "mug 3",
+     "keychain 3",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -85,22 +95,17 @@
      "drawer 2"
     ],
     [
-     "book 2",
+     "alarmclock 1",
      "inReceptacle",
-     "bed 1"
+     "sidetable 2"
     ],
     [
-     "pen 2",
+     "mug 1",
      "inReceptacle",
      "diningtable 1"
     ],
     [
-     "keychain 1",
-     "inReceptacle",
-     "sidetable 1"
-    ],
-    [
-     "laptop 1",
+     "book 2",
      "inReceptacle",
      "bed 1"
     ],
@@ -115,17 +120,27 @@
      "bed 1"
     ],
     [
-     "alarmclock 1",
+     "pencil 2",
      "inReceptacle",
      "sidetable 2"
     ],
     [
-     "cd 1",
+     "keychain 2",
      "inReceptacle",
-     "sidetable 2"
+     "diningtable 1"
     ],
     [
-     "mug 2",
+     "cellphone 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "mug 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "keychain 1",
      "holds",
      "executor"
     ],
@@ -145,7 +160,42 @@
    "round": 1,
    "truth": [
     [
-     "keychain 2",
+     "pencil 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "laptop 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "pen 1",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -155,39 +205,9 @@
      "bed 1"
     ],
     [
-     "keychain 3",
+     "cd 1",
      "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "pen 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "creditcard 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "laptop 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pencil 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "cellphone 2",
-     "inReceptacle",
-     "drawer 3"
-    ],
-    [
-     "mug 1",
-     "inReceptacle",
-     "diningtable 1"
+     "sidetable 2"
     ],
     [
      "creditcard 2",
@@ -195,17 +215,12 @@
      "diningtable 1"
     ],
     [
-     "cellphone 1",
+     "pen 2",
      "inReceptacle",
-     "drawer 1"
+     "diningtable 1"
     ],
     [
-     "pencil 2",
-     "inReceptacle",
-     "sidetable 2"
-    ],
-    [
-     "mug 3",
+     "keychain 3",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -215,22 +230,17 @@
      "drawer 2"
     ],
     [
-     "book 2",
+     "alarmclock 1",
      "inReceptacle",
-     "bed 1"
+     "sidetable 2"
     ],
     [
-     "pen 2",
+     "mug 1",
      "inReceptacle",
      "diningtable 1"
     ],
     [
-     "keychain 1",
-     "inReceptacle",
-     "sidetable 1"
-    ],
-    [
-     "laptop 1",
+     "book 2",
      "inReceptacle",
      "bed 1"
     ],
@@ -245,19 +255,24 @@
      "bed 1"
     ],
     [
-     "alarmclock 1",
+     "pencil 2",
      "inReceptacle",
      "sidetable 2"
     ],
     [
-     "cd 1",
+     "keychain 2",
      "inReceptacle",
-     "sidetable 2"
+     "diningtable 1"
     ],
     [
-     "mug 2",
-     "holds",
-     "executor"
+     "cellphone 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "mug 3",
+     "inReceptacle",
+     "diningtable 1"
     ],
     [
      "drawer 1",
@@ -275,7 +290,42 @@
    "round": 2,
    "truth": [
     [
-     "keychain 2",
+     "pencil 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "laptop 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "pen 1",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -285,42 +335,7 @@
      "bed 1"
     ],
     [
-     "keychain 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "pen 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "creditcard 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "laptop 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pencil 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "cellphone 2",
-     "inReceptacle",
-     "drawer 3"
-    ],
-    [
-     "mug 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "mug 2",
+     "cd 1",
      "inReceptacle",
      "sidetable 2"
     ],
@@ -330,17 +345,12 @@
      "diningtable 1"
     ],
     [
-     "cellphone 1",
+     "pen 2",
      "inReceptacle",
-     "drawer 1"
+     "diningtable 1"
     ],
     [
-     "pencil 2",
-     "inReceptacle",
-     "sidetable 2"
-    ],
-    [
-     "mug 3",
+     "keychain 3",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -350,22 +360,17 @@
      "drawer 2"
     ],
     [
-     "book 2",
+     "alarmclock 1",
      "inReceptacle",
-     "bed 1"
+     "sidetable 2"
     ],
     [
-     "pen 2",
+     "mug 1",
      "inReceptacle",
      "diningtable 1"
     ],
     [
-     "keychain 1",
-     "inReceptacle",
-     "sidetable 1"
-    ],
-    [
-     "laptop 1",
+     "book 2",
      "inReceptacle",
      "bed 1"
     ],
@@ -380,14 +385,24 @@
      "bed 1"
     ],
     [
-     "alarmclock 1",
+     "pencil 2",
      "inReceptacle",
      "sidetable 2"
     ],
     [
-     "cd 1",
+     "cellphone 1",
      "inReceptacle",
-     "sidetable 2"
+     "drawer 1"
+    ],
+    [
+     "mug 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "keychain 2",
+     "holds",
+     "executor"
     ],
     [
      "drawer 2",
@@ -402,10 +417,50 @@
    ]
   },
   {
-   "round": 2,
+   "round": 3,
    "truth": [
     [
+     "pencil 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "laptop 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
      "keychain 2",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "pen 1",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -415,42 +470,7 @@
      "bed 1"
     ],
     [
-     "keychain 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "pen 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "creditcard 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "laptop 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pencil 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "cellphone 2",
-     "inReceptacle",
-     "drawer 3"
-    ],
-    [
-     "mug 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "mug 2",
+     "cd 1",
      "inReceptacle",
      "sidetable 2"
     ],
@@ -460,17 +480,12 @@
      "diningtable 1"
     ],
     [
-     "cellphone 1",
+     "pen 2",
      "inReceptacle",
-     "drawer 1"
+     "diningtable 1"
     ],
     [
-     "pencil 2",
-     "inReceptacle",
-     "sidetable 2"
-    ],
-    [
-     "mug 3",
+     "keychain 3",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -480,22 +495,17 @@
      "drawer 2"
     ],
     [
-     "book 2",
+     "alarmclock 1",
      "inReceptacle",
-     "bed 1"
+     "sidetable 2"
     ],
     [
-     "pen 2",
+     "mug 1",
      "inReceptacle",
      "diningtable 1"
     ],
     [
-     "keychain 1",
-     "inReceptacle",
-     "sidetable 1"
-    ],
-    [
-     "laptop 1",
+     "book 2",
      "inReceptacle",
      "bed 1"
     ],
@@ -510,14 +520,19 @@
      "bed 1"
     ],
     [
-     "alarmclock 1",
+     "pencil 2",
      "inReceptacle",
      "sidetable 2"
     ],
     [
-     "cd 1",
+     "cellphone 1",
      "inReceptacle",
-     "sidetable 2"
+     "drawer 1"
+    ],
+    [
+     "mug 3",
+     "inReceptacle",
+     "diningtable 1"
     ],
     [
      "drawer 2",
@@ -532,10 +547,50 @@
    ]
   },
   {
-   "round": 2,
+   "round": 4,
    "truth": [
     [
+     "pencil 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "laptop 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
      "keychain 2",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "pen 1",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -545,42 +600,7 @@
      "bed 1"
     ],
     [
-     "keychain 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "pen 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "creditcard 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "laptop 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pencil 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "cellphone 2",
-     "inReceptacle",
-     "drawer 3"
-    ],
-    [
-     "mug 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "mug 2",
+     "cd 1",
      "inReceptacle",
      "sidetable 2"
     ],
@@ -590,17 +610,12 @@
      "diningtable 1"
     ],
     [
-     "cellphone 1",
+     "pen 2",
      "inReceptacle",
-     "drawer 1"
+     "diningtable 1"
     ],
     [
-     "pencil 2",
-     "inReceptacle",
-     "sidetable 2"
-    ],
-    [
-     "mug 3",
+     "keychain 3",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -610,22 +625,17 @@
      "drawer 2"
     ],
     [
-     "book 2",
+     "alarmclock 1",
      "inReceptacle",
-     "bed 1"
+     "sidetable 2"
     ],
     [
-     "pen 2",
+     "mug 1",
      "inReceptacle",
      "diningtable 1"
     ],
     [
-     "keychain 1",
-     "inReceptacle",
-     "sidetable 1"
-    ],
-    [
-     "laptop 1",
+     "book 2",
      "inReceptacle",
      "bed 1"
     ],
@@ -635,19 +645,24 @@
      "diningtable 1"
     ],
     [
+     "pencil 2",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
+     "cellphone 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "mug 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
      "book 1",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "alarmclock 1",
-     "inReceptacle",
-     "sidetable 2"
-    ],
-    [
-     "cd 1",
-     "inReceptacle",
-     "sidetable 2"
+     "holds",
+     "executor"
     ],
     [
      "drawer 2",
@@ -662,10 +677,55 @@
    ]
   },
   {
-   "round": 2,
+   "round": 5,
    "truth": [
     [
+     "pencil 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "laptop 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
      "keychain 2",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "pen 1",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -675,42 +735,7 @@
      "bed 1"
     ],
     [
-     "keychain 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "pen 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "creditcard 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "laptop 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pencil 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "cellphone 2",
-     "inReceptacle",
-     "drawer 3"
-    ],
-    [
-     "mug 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "mug 2",
+     "cd 1",
      "inReceptacle",
      "sidetable 2"
     ],
@@ -720,17 +745,12 @@
      "diningtable 1"
     ],
     [
-     "cellphone 1",
+     "pen 2",
      "inReceptacle",
-     "drawer 1"
+     "diningtable 1"
     ],
     [
-     "pencil 2",
-     "inReceptacle",
-     "sidetable 2"
-    ],
-    [
-     "mug 3",
+     "keychain 3",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -740,22 +760,17 @@
      "drawer 2"
     ],
     [
-     "book 2",
+     "alarmclock 1",
      "inReceptacle",
-     "bed 1"
+     "sidetable 2"
     ],
     [
-     "pen 2",
+     "mug 1",
      "inReceptacle",
      "diningtable 1"
     ],
     [
-     "keychain 1",
-     "inReceptacle",
-     "sidetable 1"
-    ],
-    [
-     "laptop 1",
+     "book 2",
      "inReceptacle",
      "bed 1"
     ],
@@ -765,19 +780,19 @@
      "diningtable 1"
     ],
     [
-     "book 1",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "alarmclock 1",
+     "pencil 2",
      "inReceptacle",
      "sidetable 2"
     ],
     [
-     "cd 1",
+     "cellphone 1",
      "inReceptacle",
-     "sidetable 2"
+     "drawer 1"
+    ],
+    [
+     "mug 3",
+     "inReceptacle",
+     "diningtable 1"
     ],
     [
      "drawer 2",
@@ -792,10 +807,55 @@
    ]
   },
   {
-   "round": 2,
+   "round": 6,
    "truth": [
     [
+     "pencil 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "laptop 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
      "keychain 2",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "pen 1",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -805,42 +865,7 @@
      "bed 1"
     ],
     [
-     "keychain 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "pen 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "creditcard 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "laptop 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pencil 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "cellphone 2",
-     "inReceptacle",
-     "drawer 3"
-    ],
-    [
-     "mug 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "mug 2",
+     "cd 1",
      "inReceptacle",
      "sidetable 2"
     ],
@@ -850,17 +875,12 @@
      "diningtable 1"
     ],
     [
-     "cellphone 1",
+     "pen 2",
      "inReceptacle",
-     "drawer 1"
+     "diningtable 1"
     ],
     [
-     "pencil 2",
-     "inReceptacle",
-     "sidetable 2"
-    ],
-    [
-     "mug 3",
+     "keychain 3",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -870,22 +890,12 @@
      "drawer 2"
     ],
     [
+     "alarmclock 1",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
      "book 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pen 2",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "keychain 1",
-     "inReceptacle",
-     "sidetable 1"
-    ],
-    [
-     "laptop 1",
      "inReceptacle",
      "bed 1"
     ],
@@ -895,19 +905,24 @@
      "diningtable 1"
     ],
     [
-     "book 1",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "alarmclock 1",
+     "pencil 2",
      "inReceptacle",
      "sidetable 2"
     ],
     [
-     "cd 1",
+     "cellphone 1",
      "inReceptacle",
-     "sidetable 2"
+     "drawer 1"
+    ],
+    [
+     "mug 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "mug 1",
+     "holds",
+     "executor"
     ],
     [
      "drawer 2",
@@ -922,10 +937,55 @@
    ]
   },
   {
-   "round": 2,
+   "round": 7,
    "truth": [
     [
+     "pencil 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "laptop 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
      "keychain 2",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "pen 1",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -935,42 +995,7 @@
      "bed 1"
     ],
     [
-     "keychain 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "pen 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "creditcard 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "laptop 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pencil 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "cellphone 2",
-     "inReceptacle",
-     "drawer 3"
-    ],
-    [
-     "mug 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "mug 2",
+     "cd 1",
      "inReceptacle",
      "sidetable 2"
     ],
@@ -980,17 +1005,12 @@
      "diningtable 1"
     ],
     [
-     "cellphone 1",
+     "pen 2",
      "inReceptacle",
-     "drawer 1"
+     "diningtable 1"
     ],
     [
-     "pencil 2",
-     "inReceptacle",
-     "sidetable 2"
-    ],
-    [
-     "mug 3",
+     "keychain 3",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -1000,22 +1020,12 @@
      "drawer 2"
     ],
     [
+     "alarmclock 1",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
      "book 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pen 2",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "keychain 1",
-     "inReceptacle",
-     "sidetable 1"
-    ],
-    [
-     "laptop 1",
      "inReceptacle",
      "bed 1"
     ],
@@ -1025,19 +1035,24 @@
      "diningtable 1"
     ],
     [
-     "book 1",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "alarmclock 1",
+     "pencil 2",
      "inReceptacle",
      "sidetable 2"
     ],
     [
-     "cd 1",
+     "cellphone 1",
      "inReceptacle",
-     "sidetable 2"
+     "drawer 1"
+    ],
+    [
+     "mug 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "mug 1",
+     "holds",
+     "executor"
     ],
     [
      "drawer 2",
@@ -1052,10 +1067,60 @@
    ]
   },
   {
-   "round": 2,
+   "round": 8,
    "truth": [
     [
+     "pencil 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "laptop 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
      "keychain 2",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "pen 1",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -1065,42 +1130,7 @@
      "bed 1"
     ],
     [
-     "keychain 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "pen 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "creditcard 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "laptop 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pencil 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "cellphone 2",
-     "inReceptacle",
-     "drawer 3"
-    ],
-    [
-     "mug 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "mug 2",
+     "cd 1",
      "inReceptacle",
      "sidetable 2"
     ],
@@ -1110,17 +1140,12 @@
      "diningtable 1"
     ],
     [
-     "cellphone 1",
+     "pen 2",
      "inReceptacle",
-     "drawer 1"
+     "diningtable 1"
     ],
     [
-     "pencil 2",
-     "inReceptacle",
-     "sidetable 2"
-    ],
-    [
-     "mug 3",
+     "keychain 3",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -1130,22 +1155,12 @@
      "drawer 2"
     ],
     [
+     "alarmclock 1",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
      "book 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pen 2",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "keychain 1",
-     "inReceptacle",
-     "sidetable 1"
-    ],
-    [
-     "laptop 1",
      "inReceptacle",
      "bed 1"
     ],
@@ -1155,19 +1170,19 @@
      "diningtable 1"
     ],
     [
-     "book 1",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "alarmclock 1",
+     "pencil 2",
      "inReceptacle",
      "sidetable 2"
     ],
     [
-     "cd 1",
+     "cellphone 1",
      "inReceptacle",
-     "sidetable 2"
+     "drawer 1"
+    ],
+    [
+     "mug 3",
+     "inReceptacle",
+     "diningtable 1"
     ],
     [
      "drawer 2",
@@ -1182,10 +1197,60 @@
    ]
   },
   {
-   "round": 2,
+   "round": 8,
    "truth": [
     [
+     "pencil 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "laptop 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
      "keychain 2",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "pen 1",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -1195,42 +1260,7 @@
      "bed 1"
     ],
     [
-     "keychain 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "pen 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "creditcard 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "laptop 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pencil 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "cellphone 2",
-     "inReceptacle",
-     "drawer 3"
-    ],
-    [
-     "mug 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "mug 2",
+     "cd 1",
      "inReceptacle",
      "sidetable 2"
     ],
@@ -1240,17 +1270,12 @@
      "diningtable 1"
     ],
     [
-     "cellphone 1",
+     "pen 2",
      "inReceptacle",
-     "drawer 1"
+     "diningtable 1"
     ],
     [
-     "pencil 2",
-     "inReceptacle",
-     "sidetable 2"
-    ],
-    [
-     "mug 3",
+     "keychain 3",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -1260,22 +1285,12 @@
      "drawer 2"
     ],
     [
+     "alarmclock 1",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
      "book 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pen 2",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "keychain 1",
-     "inReceptacle",
-     "sidetable 1"
-    ],
-    [
-     "laptop 1",
      "inReceptacle",
      "bed 1"
     ],
@@ -1285,19 +1300,19 @@
      "diningtable 1"
     ],
     [
-     "book 1",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "alarmclock 1",
+     "pencil 2",
      "inReceptacle",
      "sidetable 2"
     ],
     [
-     "cd 1",
+     "cellphone 1",
      "inReceptacle",
-     "sidetable 2"
+     "drawer 1"
+    ],
+    [
+     "mug 3",
+     "inReceptacle",
+     "diningtable 1"
     ],
     [
      "drawer 2",
@@ -1312,10 +1327,60 @@
    ]
   },
   {
-   "round": 2,
+   "round": 8,
    "truth": [
     [
+     "pencil 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "laptop 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
      "keychain 2",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "pen 1",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -1325,42 +1390,7 @@
      "bed 1"
     ],
     [
-     "keychain 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "pen 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "creditcard 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "laptop 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pencil 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "cellphone 2",
-     "inReceptacle",
-     "drawer 3"
-    ],
-    [
-     "mug 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "mug 2",
+     "cd 1",
      "inReceptacle",
      "sidetable 2"
     ],
@@ -1370,17 +1400,12 @@
      "diningtable 1"
     ],
     [
-     "cellphone 1",
+     "pen 2",
      "inReceptacle",
-     "drawer 1"
+     "diningtable 1"
     ],
     [
-     "pencil 2",
-     "inReceptacle",
-     "sidetable 2"
-    ],
-    [
-     "mug 3",
+     "keychain 3",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -1390,22 +1415,12 @@
      "drawer 2"
     ],
     [
+     "alarmclock 1",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
      "book 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pen 2",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "keychain 1",
-     "inReceptacle",
-     "sidetable 1"
-    ],
-    [
-     "laptop 1",
      "inReceptacle",
      "bed 1"
     ],
@@ -1415,19 +1430,19 @@
      "diningtable 1"
     ],
     [
-     "book 1",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "alarmclock 1",
+     "pencil 2",
      "inReceptacle",
      "sidetable 2"
     ],
     [
-     "cd 1",
+     "cellphone 1",
      "inReceptacle",
-     "sidetable 2"
+     "drawer 1"
+    ],
+    [
+     "mug 3",
+     "inReceptacle",
+     "diningtable 1"
     ],
     [
      "drawer 2",
@@ -1442,10 +1457,60 @@
    ]
   },
   {
-   "round": 2,
+   "round": 8,
    "truth": [
     [
+     "pencil 1",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "keychain 1",
+     "inReceptacle",
+     "drawer 4"
+    ],
+    [
+     "laptop 2",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cellphone 2",
+     "inReceptacle",
+     "drawer 3"
+    ],
+    [
+     "creditcard 3",
+     "inReceptacle",
+     "diningtable 1"
+    ],
+    [
+     "laptop 1",
+     "inReceptacle",
+     "bed 1"
+    ],
+    [
      "keychain 2",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "book 1",
+     "inReceptacle",
+     "drawer 1"
+    ],
+    [
+     "pen 1",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -1455,42 +1520,7 @@
      "bed 1"
     ],
     [
-     "keychain 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "pen 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "creditcard 3",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "laptop 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pencil 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "cellphone 2",
-     "inReceptacle",
-     "drawer 3"
-    ],
-    [
-     "mug 1",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "mug 2",
+     "cd 1",
      "inReceptacle",
      "sidetable 2"
     ],
@@ -1500,17 +1530,12 @@
      "diningtable 1"
     ],
     [
-     "cellphone 1",
+     "pen 2",
      "inReceptacle",
-     "drawer 1"
+     "diningtable 1"
     ],
     [
-     "pencil 2",
-     "inReceptacle",
-     "sidetable 2"
-    ],
-    [
-     "mug 3",
+     "keychain 3",
      "inReceptacle",
      "diningtable 1"
     ],
@@ -1520,22 +1545,12 @@
      "drawer 2"
     ],
     [
+     "alarmclock 1",
+     "inReceptacle",
+     "sidetable 2"
+    ],
+    [
      "book 2",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "pen 2",
-     "inReceptacle",
-     "diningtable 1"
-    ],
-    [
-     "keychain 1",
-     "inReceptacle",
-     "sidetable 1"
-    ],
-    [
-     "laptop 1",
      "inReceptacle",
      "bed 1"
     ],
@@ -1545,19 +1560,19 @@
      "diningtable 1"
     ],
     [
-     "book 1",
-     "inReceptacle",
-     "bed 1"
-    ],
-    [
-     "alarmclock 1",
+     "pencil 2",
      "inReceptacle",
      "sidetable 2"
     ],
     [
-     "cd 1",
+     "cellphone 1",
      "inReceptacle",
-     "sidetable 2"
+     "drawer 1"
+    ],
+    [
+     "mug 3",
+     "inReceptacle",
+     "diningtable 1"
     ],
     [
      "drawer 2",
@@ -1687,44 +1702,30 @@
   },
   {
    "action": {
-    "action": "go to diningtable 1"
+    "action": "go to sidetable 1"
    },
    "agent": "executor",
    "observation": {
     "agent": "executor",
     "commands": [
      "go to bed 1",
+     "go to diningtable 1",
      "go to drawer 1",
      "go to drawer 2",
      "go to drawer 3",
      "go to drawer 4",
      "go to garbagecan 1",
-     "go to sidetable 1",
      "go to sidetable 2",
-     "take creditcard 2 from diningtable 1",
-     "take creditcard 3 from diningtable 1",
-     "take keychain 2 from diningtable 1",
-     "take keychain 3 from diningtable 1",
-     "take mug 1 from diningtable 1",
-     "take mug 2 from diningtable 1",
-     "take mug 3 from diningtable 1",
-     "take pen 1 from diningtable 1",
-     "take pen 2 from diningtable 1",
-     "take pencil 1 from diningtable 1",
-     "take pencil 3 from diningtable 1"
+     "take keychain 1 from sidetable 1"
     ],
-    "observation": "You arrive at diningtable 1. On the diningtable 1, you see a creditcard 3, a creditcard 2, a keychain 3, a keychain 2, a mug 3, a mug 2, a mug 1, a pen 2, a pen 1, a pencil 3, and a pencil 1.",
+    "observation": "You arrive at sidetable 1. On the sidetable 1, you see a keychain 1.",
     "task": "put a mug in sidetable",
     "terms": [
      "put",
      "mug",
      "sidetable",
      "arrive",
-     "diningtable",
-     "creditcard",
-     "keychain",
-     "pen",
-     "pencil"
+     "keychain"
     ]
    },
    "round": 0
@@ -1765,31 +1766,31 @@
   },
   {
    "action": {
-    "action": "take mug 2 from diningtable 1"
+    "action": "take keychain 1 from sidetable 1"
    },
    "agent": "executor",
    "observation": {
     "agent": "executor",
     "commands": [
      "go to bed 1",
+     "go to diningtable 1",
      "go to drawer 1",
      "go to drawer 2",
      "go to drawer 3",
      "go to drawer 4",
      "go to garbagecan 1",
-     "go to sidetable 1",
      "go to sidetable 2",
-     "move mug 2 to diningtable 1"
+     "move keychain 1 to sidetable 1"
     ],
-    "observation": "You pick up the mug 2 from the diningtable 1.",
+    "observation": "You pick up the keychain 1 from the sidetable 1.",
     "task": "put a mug in sidetable",
     "terms": [
      "put",
      "mug",
      "sidetable",
      "pick",
-     "from",
-     "diningtable"
+     "keychain",
+     "from"
     ]
    },
    "round": 0
@@ -1804,7 +1805,7 @@
     "commands": [
      "close drawer 1",
      "examine drawer 1",
-     "examine mug 2",
+     "examine keychain 1",
      "go to bed 1",
      "go to diningtable 1",
      "go to drawer 2",
@@ -1831,7 +1832,7 @@
   },
   {
    "action": {
-    "action": "go to garbagecan 1"
+    "action": "go to drawer 4"
    },
    "agent": "executor",
    "observation": {
@@ -1842,18 +1843,19 @@
      "go to drawer 1",
      "go to drawer 2",
      "go to drawer 3",
-     "go to drawer 4",
+     "go to garbagecan 1",
      "go to sidetable 1",
-     "go to sidetable 2"
+     "move keychain 1 to drawer 4",
+     "move keychain 1 to sidetable 2"
     ],
-    "observation": "You arrive at garbagecan 1. On the garbagecan 1, you see nothing.",
+    "observation": "You arrive at drawer 4. On the drawer 4, you see nothing.",
     "task": "put a mug in sidetable",
     "terms": [
      "put",
      "mug",
      "sidetable",
      "arrive",
-     "garbagecan",
+     "drawer",
      "nothing"
     ]
    },
@@ -1868,7 +1870,7 @@
     "agent": "scout",
     "commands": [
      "examine drawer 2",
-     "examine mug 2",
+     "examine keychain 1",
      "go to bed 1",
      "go to diningtable 1",
      "go to drawer 1",
@@ -1896,7 +1898,7 @@
   },
   {
    "action": {
-    "action": "go to drawer 3"
+    "action": "move keychain 1 to drawer 4"
    },
    "agent": "executor",
    "observation": {
@@ -1906,20 +1908,23 @@
      "go to diningtable 1",
      "go to drawer 1",
      "go to drawer 2",
-     "go to drawer 4",
+     "go to drawer 3",
      "go to garbagecan 1",
      "go to sidetable 1",
-     "go to sidetable 2"
+     "take alarmclock 1 from sidetable 2",
+     "take cd 1 from sidetable 2",
+     "take keychain 1 from drawer 4",
+     "take pencil 2 from sidetable 2"
     ],
-    "observation": "You arrive at drawer 3. On the drawer 3, you see a cellphone 2.",
+    "observation": "You move the keychain 1 to the drawer 4.",
     "task": "put a mug in sidetable",
     "terms": [
      "put",
      "mug",
      "sidetable",
-     "arrive",
-     "drawer",
-     "cellphone"
+     "move",
+     "keychain",
+     "drawer"
     ]
    },
    "round": 1
@@ -1934,7 +1939,6 @@
     "commands": [
      "close drawer 2",
      "examine drawer 2",
-     "examine mug 2",
      "go to bed 1",
      "go to diningtable 1",
      "go to drawer 1",
@@ -1961,29 +1965,43 @@
   },
   {
    "action": {
-    "action": "go to sidetable 2"
+    "action": "go to diningtable 1"
    },
    "agent": "executor",
    "observation": {
     "agent": "executor",
     "commands": [
      "go to bed 1",
-     "go to diningtable 1",
      "go to drawer 1",
      "go to drawer 2",
      "go to drawer 3",
+     "go to drawer 4",
      "go to garbagecan 1",
      "go to sidetable 1",
-     "move mug 2 to sidetable 2"
+     "go to sidetable 2",
+     "take creditcard 2 from diningtable 1",
+     "take creditcard 3 from diningtable 1",
+     "take keychain 2 from diningtable 1",
+     "take keychain 3 from diningtable 1",
+     "take mug 1 from diningtable 1",
+     "take mug 2 from diningtable 1",
+     "take mug 3 from diningtable 1",
+     "take pen 1 from diningtable 1",
+     "take pen 2 from diningtable 1",
+     "take pencil 1 from diningtable 1",
+     "take pencil 3 from diningtable 1"
     ],
-    "observation": "You arrive at sidetable 2. On the sidetable 2, you see a alarmclock 1, a cd 1, and a pencil 2.",
+    "observation": "You arrive at diningtable 1. On the diningtable 1, you see a creditcard 3, a creditcard 2, a keychain 3, a keychain 2, a mug 3, a mug 2, a mug 1, a pen 2, a pen 1, a pencil 3, and a pencil 1.",
     "task": "put a mug in sidetable",
     "terms": [
      "put",
      "mug",
      "sidetable",
      "arrive",
-     "alarmclock",
+     "diningtable",
+     "creditcard",
+     "keychain",
+     "pen",
      "pencil"
     ]
    },
@@ -1998,7 +2016,6 @@
     "agent": "scout",
     "commands": [
      "examine drawer 3",
-     "examine mug 2",
      "go to bed 1",
      "go to diningtable 1",
      "go to drawer 1",
@@ -2025,7 +2042,678 @@
   },
   {
    "action": {
-    "action": "move mug 2 to sidetable 2"
+    "action": "take keychain 2 from diningtable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "move keychain 2 to diningtable 1"
+    ],
+    "observation": "You pick up the keychain 2 from the diningtable 1.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "pick",
+     "keychain",
+     "from",
+     "diningtable"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "go to drawer 4"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 4",
+     "examine keychain 2",
+     "examine sidetable 2",
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at drawer 4. On the drawer 4, you see a keychain 1.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "arrive",
+     "drawer",
+     "keychain"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "go to sidetable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to sidetable 2",
+     "move keychain 2 to sidetable 1"
+    ],
+    "observation": "You arrive at sidetable 1. On the sidetable 1, you see nothing.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "arrive",
+     "nothing"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "go to garbagecan 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine garbagecan 1",
+     "examine keychain 2",
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at garbagecan 1. On the garbagecan 1, you see nothing.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "arrive",
+     "garbagecan",
+     "nothing"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "move keychain 2 to sidetable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to sidetable 2",
+     "take keychain 2 from sidetable 1"
+    ],
+    "observation": "You move the keychain 2 to the sidetable 1.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "move",
+     "keychain"
+    ]
+   },
+   "round": 3
+  },
+  {
+   "action": {
+    "action": "go to sidetable 1"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine sidetable 1",
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to sidetable 2",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at sidetable 1. On the sidetable 1, you see a keychain 2.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "arrive",
+     "keychain"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "go to bed 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "take book 1 from bed 1",
+     "take book 2 from bed 1",
+     "take laptop 1 from bed 1",
+     "take laptop 2 from bed 1",
+     "take pillow 1 from bed 1"
+    ],
+    "observation": "You arrive at bed 1. On the bed 1, you see a book 2, a book 1, a laptop 2, a laptop 1, and a pillow 1.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "arrive",
+     "bed",
+     "book",
+     "laptop",
+     "pillow"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "go to sidetable 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 4",
+     "examine sidetable 2",
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You arrive at sidetable 2. On the sidetable 2, you see a alarmclock 1, a cd 1, and a pencil 2.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "arrive",
+     "alarmclock",
+     "pencil"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "take book 1 from bed 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "move book 1 to bed 1"
+    ],
+    "observation": "You pick up the book 1 from the bed 1.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "pick",
+     "book",
+     "from",
+     "bed"
+    ]
+   },
+   "round": 4
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine book 1",
+     "examine drawer 4",
+     "examine sidetable 2",
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the drawer 4, and sidetable 2. Next to it, you see nothing.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "facing",
+     "drawer",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "go to drawer 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "move book 1 to drawer 1"
+    ],
+    "observation": "You arrive at drawer 1. The drawer 1 is open. In it, you see a cellphone 1.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "arrive",
+     "drawer",
+     "open",
+     "cellphone"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine book 1",
+     "examine drawer 4",
+     "examine sidetable 2",
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the drawer 4, and sidetable 2. Next to it, you see nothing.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "facing",
+     "drawer",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "move book 1 to drawer 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "take book 1 from drawer 1",
+     "take cellphone 1 from drawer 1"
+    ],
+    "observation": "You move the book 1 to the drawer 1.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "move",
+     "book",
+     "drawer"
+    ]
+   },
+   "round": 5
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 4",
+     "examine sidetable 2",
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the drawer 4, and sidetable 2. Next to it, you see nothing.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "facing",
+     "drawer",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "go to diningtable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "take creditcard 2 from diningtable 1",
+     "take creditcard 3 from diningtable 1",
+     "take keychain 3 from diningtable 1",
+     "take mug 1 from diningtable 1",
+     "take mug 2 from diningtable 1",
+     "take mug 3 from diningtable 1",
+     "take pen 1 from diningtable 1",
+     "take pen 2 from diningtable 1",
+     "take pencil 1 from diningtable 1",
+     "take pencil 3 from diningtable 1"
+    ],
+    "observation": "You arrive at diningtable 1. On the diningtable 1, you see a creditcard 3, a creditcard 2, a keychain 3, a mug 3, a mug 2, a mug 1, a pen 2, a pen 1, a pencil 3, and a pencil 1.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "arrive",
+     "diningtable",
+     "creditcard",
+     "keychain",
+     "pen",
+     "pencil"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 4",
+     "examine sidetable 2",
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the drawer 4, and sidetable 2. Next to it, you see nothing.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "facing",
+     "drawer",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "take mug 1 from diningtable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "go to sidetable 2",
+     "move mug 1 to diningtable 1"
+    ],
+    "observation": "You pick up the mug 1 from the diningtable 1.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "pick",
+     "from",
+     "diningtable"
+    ]
+   },
+   "round": 6
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 4",
+     "examine mug 1",
+     "examine sidetable 2",
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the drawer 4, and sidetable 2. Next to it, you see nothing.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "facing",
+     "drawer",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "go to drawer 2"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "go to sidetable 2"
+    ],
+    "observation": "You arrive at drawer 2. The drawer 2 is open. In it, you see a creditcard 1.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "arrive",
+     "drawer",
+     "open",
+     "creditcard"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 4",
+     "examine mug 1",
+     "examine sidetable 2",
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the drawer 4, and sidetable 2. Next to it, you see nothing.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "facing",
+     "drawer",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "go to drawer 4"
    },
    "agent": "executor",
    "observation": {
@@ -2038,12 +2726,141 @@
      "go to drawer 3",
      "go to garbagecan 1",
      "go to sidetable 1",
-     "take alarmclock 1 from sidetable 2",
-     "take cd 1 from sidetable 2",
-     "take mug 2 from sidetable 2",
-     "take pencil 2 from sidetable 2"
+     "move mug 1 to sidetable 2"
     ],
-    "observation": "You move the mug 2 to the sidetable 2.",
+    "observation": "You arrive at drawer 4. On the drawer 4, you see a keychain 1.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "arrive",
+     "drawer",
+     "keychain"
+    ]
+   },
+   "round": 7
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 4",
+     "examine mug 1",
+     "examine sidetable 2",
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the drawer 4, and sidetable 2. Next to it, you see nothing.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "facing",
+     "drawer",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "go to sidetable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to sidetable 2",
+     "move mug 1 to sidetable 1"
+    ],
+    "observation": "You arrive at sidetable 1. On the sidetable 1, you see a keychain 2.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "arrive",
+     "keychain"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "look"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine drawer 4",
+     "examine mug 1",
+     "examine sidetable 2",
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to garbagecan 1",
+     "go to sidetable 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You are facing the drawer 4, and sidetable 2. Next to it, you see nothing.",
+    "task": "put a mug in sidetable",
+    "terms": [
+     "put",
+     "mug",
+     "sidetable",
+     "facing",
+     "drawer",
+     "next",
+     "nothing"
+    ]
+   },
+   "round": 8
+  },
+  {
+   "action": {
+    "action": "move mug 1 to sidetable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to bed 1",
+     "go to diningtable 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to garbagecan 1",
+     "go to sidetable 2",
+     "take keychain 2 from sidetable 1",
+     "take mug 1 from sidetable 1"
+    ],
+    "observation": "You move the mug 1 to the sidetable 1.",
     "task": "put a mug in sidetable",
     "terms": [
      "put",
@@ -2052,7 +2869,7 @@
      "move"
     ]
    },
-   "round": 2
+   "round": 8
   }
  ]
 }

@@ -50,13 +50,6 @@
  },
  {
   "agent": "executor",
-  "object": "dresser 1",
-  "relation": "inReceptacle",
-  "round_seen": 0,
-  "subject": "candle 2"
- },
- {
-  "agent": "executor",
   "object": "bathtubbasin 1",
   "relation": "inReceptacle",
   "round_seen": 0,
@@ -78,24 +71,10 @@
  },
  {
   "agent": "executor",
-  "object": "dresser 1",
-  "relation": "inReceptacle",
-  "round_seen": 0,
-  "subject": "soapbottle 2"
- },
- {
-  "agent": "executor",
-  "object": "dresser 1",
-  "relation": "inReceptacle",
-  "round_seen": 0,
-  "subject": "soapbottle 3"
- },
- {
-  "agent": "executor",
   "object": "executor",
   "relation": "holds",
   "round_seen": 0,
-  "subject": "spraybottle 4"
+  "subject": "spraybottle 2"
  },
  {
   "agent": "scout",
@@ -158,6 +137,6 @@
   "object": "toilet 1",
   "relation": "inReceptacle",
   "round_seen": 2,
-  "subject": "spraybottle 4"
+  "subject": "spraybottle 2"
  }
 ]

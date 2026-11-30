@@ -1,0 +1,3929 @@
+{
+ "moved": [
+  [
+   "knife 1",
+   "countertop 1",
+   "sidetable 1"
+  ]
+ ],
+ "roles": [
+  "scout",
+  "executor"
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "truth": [
+    [
+     "papertowelroll 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 1"
+    ],
+    [
+     "fork 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 2",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "apple 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 4",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "potato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 3",
+     "inReceptacle",
+     "garbagecan 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "tomato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "winebottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacleObject",
+     "cup 3"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "knife 1",
+     "holds",
+     "executor"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 1,
+   "truth": [
+    [
+     "papertowelroll 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 1"
+    ],
+    [
+     "fork 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 2",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "apple 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 4",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "potato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 3",
+     "inReceptacle",
+     "garbagecan 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "tomato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "winebottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacleObject",
+     "cup 3"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "knife 1",
+     "holds",
+     "executor"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 2,
+   "truth": [
+    [
+     "papertowelroll 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 1"
+    ],
+    [
+     "fork 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 2",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "apple 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 4",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "potato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 3",
+     "inReceptacle",
+     "garbagecan 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "tomato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "winebottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacleObject",
+     "cup 3"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 2,
+   "truth": [
+    [
+     "papertowelroll 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 1"
+    ],
+    [
+     "fork 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 2",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "apple 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 4",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "potato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 3",
+     "inReceptacle",
+     "garbagecan 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "tomato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "winebottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacleObject",
+     "cup 3"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 2,
+   "truth": [
+    [
+     "papertowelroll 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 1"
+    ],
+    [
+     "fork 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 2",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "apple 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 4",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "potato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 3",
+     "inReceptacle",
+     "garbagecan 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "tomato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "winebottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacleObject",
+     "cup 3"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 2,
+   "truth": [
+    [
+     "papertowelroll 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 1"
+    ],
+    [
+     "fork 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 2",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "apple 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 4",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "potato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 3",
+     "inReceptacle",
+     "garbagecan 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "tomato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "winebottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacleObject",
+     "cup 3"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 2,
+   "truth": [
+    [
+     "papertowelroll 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 1"
+    ],
+    [
+     "fork 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 2",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "apple 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 4",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "potato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 3",
+     "inReceptacle",
+     "garbagecan 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "tomato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "winebottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacleObject",
+     "cup 3"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 2,
+   "truth": [
+    [
+     "papertowelroll 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 1"
+    ],
+    [
+     "fork 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 2",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "apple 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 4",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "potato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 3",
+     "inReceptacle",
+     "garbagecan 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "tomato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "winebottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacleObject",
+     "cup 3"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 2,
+   "truth": [
+    [
+     "papertowelroll 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 1"
+    ],
+    [
+     "fork 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 2",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "apple 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 4",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "potato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 3",
+     "inReceptacle",
+     "garbagecan 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "tomato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "winebottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacleObject",
+     "cup 3"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 2,
+   "truth": [
+    [
+     "papertowelroll 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 1"
+    ],
+    [
+     "fork 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 2",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "apple 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 4",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "potato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 3",
+     "inReceptacle",
+     "garbagecan 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "tomato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "winebottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacleObject",
+     "cup 3"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 2,
+   "truth": [
+    [
+     "papertowelroll 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 1"
+    ],
+    [
+     "fork 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 2",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "apple 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 4",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "potato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 3",
+     "inReceptacle",
+     "garbagecan 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "tomato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "winebottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacleObject",
+     "cup 3"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  },
+  {
+   "round": 2,
+   "truth": [
+    [
+     "papertowelroll 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "potato 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pot 1",
+     "inReceptacle",
+     "stoveburner 1"
+    ],
+    [
+     "fork 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "pan 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 2",
+     "inReceptacle",
+     "stoveburner 2"
+    ],
+    [
+     "apple 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "saltshaker 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 4",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "bread 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "houseplant 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "cup 2",
+     "inReceptacle",
+     "cabinet 2"
+    ],
+    [
+     "potato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "apple 3",
+     "inReceptacle",
+     "garbagecan 1"
+    ],
+    [
+     "peppershaker 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "apple 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "mug 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "egg 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "kettle 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "lettuce 3",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spatula 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "peppershaker 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "tomato 2",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "winebottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "soapbottle 1",
+     "inReceptacle",
+     "cabinet 3"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "plate 1",
+     "inReceptacle",
+     "cabinet 1"
+    ],
+    [
+     "cup 1",
+     "inReceptacle",
+     "fridge 1"
+    ],
+    [
+     "tomato 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "knife 1",
+     "inReceptacle",
+     "sidetable 1"
+    ],
+    [
+     "cup 3",
+     "inReceptacle",
+     "sinkbasin 1"
+    ],
+    [
+     "fork 1",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "spoon 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 2",
+     "inReceptacle",
+     "countertop 1"
+    ],
+    [
+     "dishsponge 1",
+     "inReceptacleObject",
+     "cup 3"
+    ],
+    [
+     "cabinet 3",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 2",
+     "opened",
+     "True"
+    ],
+    [
+     "cabinet 1",
+     "opened",
+     "False"
+    ],
+    [
+     "cabinet 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 1",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 2",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 3",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 4",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 5",
+     "opened",
+     "False"
+    ],
+    [
+     "drawer 6",
+     "opened",
+     "False"
+    ],
+    [
+     "fridge 1",
+     "opened",
+     "False"
+    ],
+    [
+     "microwave 1",
+     "opened",
+     "False"
+    ]
+   ]
+  }
+ ],
+ "score": 1.0,
+ "setting": {
+  "change": "high",
+  "dataset": "alfworld",
+  "graph_model": "",
+  "graph_size": 0,
+  "index": 8,
+  "split": "tune",
+  "task": ""
+ },
+ "steps": [
+  {
+   "action": null,
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sidetable 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look",
+     "open cabinet 1"
+    ],
+    "observation": "You are at cabinet 1. The cabinet 1 is closed.",
+    "task": "put a knife in sidetable",
+    "terms": [
+     "put",
+     "knife",
+     "sidetable",
+     "cabinet",
+     "closed"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": null,
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sidetable 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1"
+    ],
+    "observation": "You are at cabinet 1. The cabinet 1 is closed.",
+    "task": "put a knife in sidetable",
+    "terms": [
+     "put",
+     "knife",
+     "sidetable",
+     "cabinet",
+     "closed"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to cabinet 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine cabinet 2",
+     "go to cabinet 1",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sidetable 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look",
+     "open cabinet 2"
+    ],
+    "observation": "You arrive at cabinet 2. The cabinet 2 is closed.",
+    "task": "put a knife in sidetable",
+    "terms": [
+     "put",
+     "knife",
+     "sidetable",
+     "arrive",
+     "cabinet",
+     "closed"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to countertop 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to coffeemachine 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sidetable 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "take apple 2 from countertop 1",
+     "take bread 1 from countertop 1",
+     "take bread 2 from countertop 1",
+     "take dishsponge 2 from countertop 1",
+     "take egg 1 from countertop 1",
+     "take fork 1 from countertop 1",
+     "take fork 2 from countertop 1",
+     "take fork 3 from countertop 1",
+     "take kettle 1 from countertop 1",
+     "take knife 1 from countertop 1",
+     "take knife 4 from countertop 1",
+     "take lettuce 2 from countertop 1",
+     "take lettuce 3 from countertop 1",
+     "take pan 1 from countertop 1",
+     "take papertowelroll 1 from countertop 1",
+     "take peppershaker 2 from countertop 1",
+     "take peppershaker 3 from countertop 1",
+     "take potato 1 from countertop 1",
+     "take saltshaker 1 from countertop 1",
+     "take spatula 1 from countertop 1",
+     "take spoon 1 from countertop 1",
+     "take spoon 2 from countertop 1"
+    ],
+    "observation": "You arrive at countertop 1. On the countertop 1, you see a apple 2, a bread 2, a bread 1, a dishsponge 2, a egg 1, a fork 3, a fork 2, a fork 1, a houseplant 1, a kettle 1, a knife 4, a knife 1, a lettuce 3, a lettuce 2, a pan 1, a papertowelroll 1, a peppershaker 3, a peppershaker 2, a potato 1, a saltshaker 1, a spatula 1, a spoon 2, and a spoon 1.",
+    "task": "put a knife in sidetable",
+    "terms": [
+     "put",
+     "knife",
+     "sidetable",
+     "arrive",
+     "countertop",
+     "apple",
+     "bread",
+     "dishsponge",
+     "egg",
+     "fork",
+     "houseplant",
+     "kettle",
+     "lettuce",
+     "pan",
+     "papertowelroll",
+     "peppershaker",
+     "potato",
+     "saltshaker",
+     "spatula",
+     "spoon"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "open cabinet 2"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close cabinet 2",
+     "examine cabinet 2",
+     "go to cabinet 1",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sidetable 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the cabinet 2. The cabinet 2 is open. In it, you see a cup 2.",
+    "task": "put a knife in sidetable",
+    "terms": [
+     "put",
+     "knife",
+     "sidetable",
+     "open",
+     "cabinet",
+     "cup"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "take knife 1 from countertop 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to coffeemachine 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sidetable 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "move knife 1 to countertop 1"
+    ],
+    "observation": "You pick up the knife 1 from the countertop 1.",
+    "task": "put a knife in sidetable",
+    "terms": [
+     "put",
+     "knife",
+     "sidetable",
+     "pick",
+     "from",
+     "countertop"
+    ]
+   },
+   "round": 0
+  },
+  {
+   "action": {
+    "action": "go to cabinet 3"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine cabinet 3",
+     "examine knife 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 4",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sidetable 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look",
+     "open cabinet 3"
+    ],
+    "observation": "You arrive at cabinet 3. The cabinet 3 is closed.",
+    "task": "put a knife in sidetable",
+    "terms": [
+     "put",
+     "knife",
+     "sidetable",
+     "arrive",
+     "cabinet",
+     "closed"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "go to stoveburner 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sidetable 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1"
+    ],
+    "observation": "You arrive at stoveburner 1. On the stoveburner 1, you see a pot 1.",
+    "task": "put a knife in sidetable",
+    "terms": [
+     "put",
+     "knife",
+     "sidetable",
+     "arrive",
+     "stoveburner",
+     "pot"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "open cabinet 3"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "close cabinet 3",
+     "examine cabinet 3",
+     "examine knife 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 4",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sidetable 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look"
+    ],
+    "observation": "You open the cabinet 3. The cabinet 3 is open. In it, you see a soapbottle 1, and a winebottle 1.",
+    "task": "put a knife in sidetable",
+    "terms": [
+     "put",
+     "knife",
+     "sidetable",
+     "open",
+     "cabinet",
+     "soapbottle",
+     "winebottle"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "go to sidetable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "move knife 1 to sidetable 1"
+    ],
+    "observation": "You arrive at sidetable 1. On the sidetable 1, you see a mug 1, a peppershaker 1, and a tomato 1.",
+    "task": "put a knife in sidetable",
+    "terms": [
+     "put",
+     "knife",
+     "sidetable",
+     "arrive",
+     "mug",
+     "peppershaker",
+     "tomato"
+    ]
+   },
+   "round": 1
+  },
+  {
+   "action": {
+    "action": "go to cabinet 4"
+   },
+   "agent": "scout",
+   "observation": {
+    "agent": "scout",
+    "commands": [
+     "examine cabinet 4",
+     "examine knife 1",
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sidetable 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "inventory",
+     "look",
+     "open cabinet 4"
+    ],
+    "observation": "You arrive at cabinet 4. The cabinet 4 is closed.",
+    "task": "put a knife in sidetable",
+    "terms": [
+     "put",
+     "knife",
+     "sidetable",
+     "arrive",
+     "cabinet",
+     "closed"
+    ]
+   },
+   "round": 2
+  },
+  {
+   "action": {
+    "action": "move knife 1 to sidetable 1"
+   },
+   "agent": "executor",
+   "observation": {
+    "agent": "executor",
+    "commands": [
+     "go to cabinet 1",
+     "go to cabinet 2",
+     "go to cabinet 3",
+     "go to cabinet 4",
+     "go to coffeemachine 1",
+     "go to countertop 1",
+     "go to drawer 1",
+     "go to drawer 2",
+     "go to drawer 3",
+     "go to drawer 4",
+     "go to drawer 5",
+     "go to drawer 6",
+     "go to drawer 7",
+     "go to drawer 8",
+     "go to fridge 1",
+     "go to garbagecan 1",
+     "go to microwave 1",
+     "go to sinkbasin 1",
+     "go to stoveburner 1",
+     "go to stoveburner 2",
+     "go to stoveburner 3",
+     "go to stoveburner 4",
+     "go to toaster 1",
+     "take knife 1 from sidetable 1",
+     "take mug 1 from sidetable 1",
+     "take peppershaker 1 from sidetable 1",
+     "take tomato 1 from sidetable 1"
+    ],
+    "observation": "You move the knife 1 to the sidetable 1.",
+    "task": "put a knife in sidetable",
+    "terms": [
+     "put",
+     "knife",
+     "sidetable",
+     "move"
+    ]
+   },
+   "round": 2
+  }
+ ]
+}
