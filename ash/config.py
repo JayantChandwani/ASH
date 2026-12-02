@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
+from typing import cast
 
 from ash.agent import AgentConfig
 from ash.envs.agentsnet.env import EnvConfig
@@ -63,3 +66,39 @@ class Config:
     agent: AgentConfig = field(default_factory=AgentConfig)
     bench: BenchConfig = field(default_factory=BenchConfig)
     experiment: ExperimentConfig = field(default_factory=ExperimentConfig)
+
+
+CONFIGS = Path(__file__).with_name("configs")
+
+
+def load_config(dataset: str | None = None, overrides: Sequence[str] = ()) -> Config:
+    from hydra import compose, initialize_config_dir
+    from hydra.core.config_store import ConfigStore
+    from hydra.core.global_hydra import GlobalHydra
+    from omegaconf import OmegaConf
+
+    ConfigStore.instance().store(name="base_config", node=Config)
+    args = [*overrides, *([f"datasets={dataset}"] if dataset else [])]
+    if GlobalHydra.instance().is_initialized():
+        raw = compose(config_name="config", overrides=args)
+    else:
+        with initialize_config_dir(config_dir=str(CONFIGS), version_base=None):
+            raw = compose(config_name="config", overrides=args)
+    return cast(Config, OmegaConf.to_object(raw))
+
+
+def demo():
+    loaded = load_config("alfworld")
+    assert loaded.dataset == "alfworld" and loaded.relations == "alfworld"
+    assert loaded.extractor_llm.model.startswith("openai/"), \
+        "config.yaml's model, not the dataclass default that litellm cannot route"
+    assert loaded.extractor.grounding and loaded.extractor_llm.temperature == 0.0
+    assert loaded.alignment.attach_distance == 0.16
+    assert load_config(overrides=["sharing.retrieve_k=4"]).sharing.retrieve_k == 4
+    assert Config().extractor_llm.model != loaded.extractor_llm.model, \
+        "the dataclass defaults differ from config.yaml, which is why experiments load it"
+    print("config demo ok: load_config builds config.yaml plus a dataset, outside Hydra's main")
+
+
+if __name__ == "__main__":
+    demo()

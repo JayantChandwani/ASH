@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ash.config import Config
+from ash.config import load_config
 from ash.envs.alfworld.env import AlfWorldConfig
 from ash.envs.alfworld.multi import MultiAgentAlfWorld
 from ash.extractor import ExtractorMode
@@ -148,9 +148,7 @@ def run_episode(setting: Setting, engine: Any = None, graph: Any = None,
 
 
 def extractor_for(dataset: str, mode: ExtractorMode) -> Any:
-    cfg = Config()
-    cfg.dataset = dataset
-    cfg.relations = dataset
+    cfg = load_config(dataset)
     cfg.extractor.mode = mode
     return make_extractor(cfg, {})
 

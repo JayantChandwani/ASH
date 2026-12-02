@@ -63,17 +63,17 @@ def count_tokens(llm: Any, messages: list[dict], reply: str) -> int:
 def default_llm() -> Any:
     from dataclasses import replace
 
-    from ash.config import Config
+    from ash.config import load_config
     from ash.llm_providers.provider import make_provider
 
-    return make_provider(replace(Config().extractor_llm, temperature=0.0))
+    return make_provider(replace(load_config().extractor_llm, temperature=0.0))
 
 
 def default_embedder() -> Any:
-    from ash.config import Config
+    from ash.config import load_config
     from ash.llm_providers.provider import make_embedder
 
-    return make_embedder(Config().embedder)
+    return make_embedder(load_config().embedder)
 
 
 def make_memory(name: str, relations: tuple, llm: Any = None, embed: Any = None) -> Memory:

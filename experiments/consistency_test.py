@@ -76,6 +76,21 @@ def slots(relations: tuple, facts: set[Triple]) -> dict[tuple[str, frozenset[str
     return found
 
 
+def canonical(relations: tuple, facts: set[Triple]) -> set[Triple]:
+    symmetric = {r.name for r in relations if r.symmetric}
+    return {Triple(min(f.subject, f.object), f.predicate, max(f.subject, f.object))
+            if f.predicate in symmetric else f for f in facts}
+
+
+def share(part: int, whole: int) -> float | None:
+    return part / whole if whole else None
+
+
+def mean_defined(values: list) -> float | None:
+    defined = [v for v in values if v is not None]
+    return mean(defined) if defined else None
+
+
 def score(store: set[Triple], truth: set[Triple], reachable: set[Triple],
           relations: tuple, disputes: set[tuple[str, str]]) -> dict:
     stored_slots = slots(relations, store)
@@ -88,22 +103,27 @@ def score(store: set[Triple], truth: set[Triple], reachable: set[Triple],
                  and not any((key[0], name) in disputes for name in key[1])]
     lost = reachable - store
     hit = len(store & reachable)
-    precision = hit / len(store) if store else 0.0
-    recall = hit / len(reachable) if reachable else 0.0
-    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    precision = share(hit, len(store))
+    recall = share(hit, len(reachable))
+    if recall is None:
+        f1 = None
+    elif precision is None or precision + recall == 0:
+        f1 = 0.0
+    else:
+        f1 = 2 * precision * recall / (precision + recall)
     asked = list(slots(relations, reachable))
     answered = sum(1 for key in asked
                    if len(stored_slots.get(key, ())) == 1
                    and next(iter(stored_slots[key])) in truth)
-    return {"stale": stale / len(judged) if judged else 0.0,
-            "contradictions": len(conflicts) / len(stored_slots) if stored_slots else 0.0,
-            "lost": len(lost) / len(reachable) if reachable else 0.0,
+    return {"stale": share(stale, len(judged)),
+            "contradictions": share(len(conflicts), len(stored_slots)),
+            "lost": share(len(lost), len(reachable)),
             "contradiction_count": len(conflicts),
             "lost_count": len(lost),
             "precision": precision,
             "recall": recall,
             "f1": f1,
-            "answerability": answered / len(asked) if asked else 0.0,
+            "answerability": share(answered, len(asked)),
             "stored": len(store),
             "judged": len(judged)}
 
@@ -116,14 +136,15 @@ def run_episode(scenario: dict, facts: list[dict], rules: tuple[str, ...], relat
     for round_id, delivered in enumerate(replay.rounds):
         for memory in memories.values():
             memory.apply(round_id, delivered)
-        truth = replay.truth[round_id]
-        reachable = truth & replay.stated[round_id]
+        truth = canonical(relations, replay.truth[round_id])
+        reachable = truth & canonical(relations, replay.stated[round_id])
         for name, memory in memories.items():
-            history[name].append(score(memory.triples(), truth, reachable, relations,
-                                       memory.disputed()))
+            history[name].append(score(canonical(relations, memory.triples()), truth,
+                                       reachable, relations, memory.disputed()))
     uploads = max(len(facts), 1)
     return {name: {"rounds": history[name],
-                   "mean": {metric: mean([r[metric] for r in history[name]]) for metric in METRICS},
+                   "mean": {metric: mean_defined([r[metric] for r in history[name]])
+                            for metric in METRICS},
                    "last": history[name][-1] if history[name] else {},
                    "calls_per_upload": memories[name].calls / uploads,
                    "tokens_per_upload": memories[name].tokens / uploads}
@@ -143,15 +164,18 @@ def compare(per_episode: dict[str, list[dict]], reference: str) -> dict:
     if reference not in per_episode:
         return {}
     out = {}
+    ours = per_episode[reference]
     for name, rows in per_episode.items():
         if name == reference or not rows:
             continue
-        out[f"{reference}_minus_{name}"] = {
-            metric: {"mean": mean(row[metric] for row in rows) - mean(
-                other[metric] for other in per_episode[name]),
-                "ci": bootstrap([a[metric] - b[metric]
-                                 for a, b in zip(rows, per_episode[name], strict=True)])}
-            for metric in METRICS}
+        result = {}
+        for metric in METRICS:
+            pairs = [(a[metric], b[metric]) for a, b in zip(ours, rows, strict=True)
+                     if a[metric] is not None and b[metric] is not None]
+            differences = [a - b for a, b in pairs]
+            result[metric] = {"mean": mean(differences) if differences else None,
+                              "ci": bootstrap(differences), "episodes": len(differences)}
+        out[f"{reference}_minus_{name}"] = result
     return out
 
 
@@ -194,9 +218,9 @@ def report(dataset: str, change: str, split: str, extractor: str, timing: str,
             last_round[name].append(result[name]["last"])
             cost[name].append((result[name]["calls_per_upload"],
                                result[name]["tokens_per_upload"]))
-    summary = {name: {"mean": {metric: mean([row[metric] for row in rows]) for metric in METRICS}
-                      if rows else {},
-                      "last": {metric: mean([row[metric] for row in last_round[name]])
+    summary = {name: {"mean": {metric: mean_defined([row[metric] for row in rows])
+                               for metric in METRICS} if rows else {},
+                      "last": {metric: mean_defined([row[metric] for row in last_round[name]])
                                for metric in METRICS} if last_round[name] else {},
                       "calls_per_upload": mean([c for c, _ in cost[name]]) if cost[name] else 0.0,
                       "tokens_per_upload": mean([t for _, t in cost[name]]) if cost[name] else 0.0}
@@ -238,7 +262,9 @@ def main() -> None:
                      late_by=args.late_by)
     print(f"{len(payload['episodes'])} episodes")
     for name, result in payload["results"].items():
-        line = "  ".join(f"{metric}={result['mean'][metric]:.3f}" for metric in METRICS)
+        line = "  ".join(f"{metric}=" + ("n/a" if result["mean"][metric] is None
+                                          else f"{result['mean'][metric]:.3f}")
+                         for metric in METRICS)
         print(f"{name:<18} {line}  calls/upload={result['calls_per_upload']:.2f}")
 
 
@@ -298,7 +324,20 @@ def demo():
     assert bootstrap([]) == [0.0, 0.0]
     low, high = bootstrap([0.1, 0.2, 0.3, 0.15])
     assert low <= 0.15 <= high, (low, high)
-    assert score(set(), set(), set(), relations, set())["stale"] == 0.0
+    empty = score(set(), set(), set(), relations, set())
+    assert empty["stale"] is None and empty["recall"] is None and empty["f1"] is None, \
+        "a round with nothing to measure is left out, not scored as zero"
+    missing = score(set(), {mug_fridge}, {mug_fridge}, relations, set())
+    assert missing["recall"] == 0.0 and missing["f1"] == 0.0, "an empty store that should hold a fact scores zero"
+    agentsnet = schema.load("agentsnet")
+    assert canonical(agentsnet, {T("b", "CONNECTED_TO", "a")}) == {T("a", "CONNECTED_TO", "b")}, \
+        "a symmetric fact is compared whichever way round it was stored"
+    assert canonical(agentsnet, {T("b", "HAS_STATE", "a")}) == {T("b", "HAS_STATE", "a")}
+    paired = compare({"ours": [dict.fromkeys(METRICS, 1.0), dict.fromkeys(METRICS)],
+                      "other": [dict.fromkeys(METRICS, 0.5), dict.fromkeys(METRICS, 0.2)]}, "ours")
+    assert paired["ours_minus_other"]["f1"]["mean"] == 0.5, \
+        "the comparison subtracts the other rule from ours, pairing defined episodes only"
+    assert paired["ours_minus_other"]["f1"]["episodes"] == 1
     print("consistency_test demo ok: replay in time and late, the reachable truth, and every "
           "measure on the worked example")
 

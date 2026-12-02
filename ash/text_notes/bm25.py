@@ -43,12 +43,12 @@ class BM25Retriever(Retriever[Note]):
 
 
 def demo():
-    store = NoteStore([Note("n0 is connected to n1 and n2", "scout"),
+    store = NoteStore([Note("n0 links to n1 and n2", "scout"),
                        Note("n3 answered Yes", "committer"),
                        Note("n0 n0 n0 again n0", "scout"),
                        Note("nothing relevant here", "scout")])
     hits = BM25Retriever(store).retrieve(["n0"], k=8)
-    assert [h.text for h in hits] == ["n0 n0 n0 again n0", "n0 is connected to n1 and n2"]
+    assert [h.text for h in hits] == ["n0 n0 n0 again n0", "n0 links to n1 and n2"]
     assert BM25Retriever(store).retrieve(["n3"], k=8) == [store.items[1]]
     assert BM25Retriever(store).retrieve(["n0", "n3"], k=1) == [store.items[1]], \
         "the rarer term outweighs a repeated common one"
