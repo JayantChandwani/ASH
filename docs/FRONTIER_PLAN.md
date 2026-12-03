@@ -9,7 +9,7 @@ Timebox: everything below is built and smoke-tested by the end of **2026-12-04**
 
 Does our framework give the best task success and belief accuracy per character of
 shared context, against no sharing, one agent alone, LLM notes, retrieval-augmented
-generation and a Mem0-style memory?
+generation and two memory systems (Mem0-style and Zep-style)?
 
 ## Scope for the report (fixed)
 
@@ -20,6 +20,7 @@ generation and a Mem0-style memory?
 | `text_notes` | LLM-written notes | BM25 | exists; **check it works on vLLM** (Part 3) |
 | `rag_baseline:standard` | raw observations | dense (StandardRAG) | exists; **point it at vLLM and mxbai** (Part 4) |
 | `mem0_style` | LLM-extracted facts, Mem0 update | dense | **new** (Part 2) |
+| `zep_style` | LLM-extracted facts, Graphiti invalidation | BM25 + dense, fused | **new** (Part 2b) |
 | `ours` (preset `ours_typed_ppr`) | typed facts, ladder alignment, property types | typed PPR | exists |
 
 - **Budgets:** every sharing arm runs at **500 and 2,000 characters** (Part 1). `none` and
@@ -28,8 +29,11 @@ generation and a Mem0-style memory?
   WebShop (goals 0-99).
 - **Probes:** `probe_every=3`, `probe_retrieval=decision`, in the same runs (a probe
   never changes an action; `ash.runner` tests this), on the three probe grids.
-- Dropped for the report (kept for the paper): HippoRAG, Zep-style, the ablation.
-- About 4 x 2 x 232 + 2 x 232 = **2,320 runs**.
+- Dropped for the report (kept for the paper): HippoRAG, the ablation.
+- About 5 x 2 x 232 + 2 x 232 = **2,784 runs**.
+- **Fallback, fixed now:** if Zep-style is not working by the end of 2026-12-04, keep
+  Zep-style and drop Mem0-style, never the other way round. Zep-style is the stronger
+  memory baseline (closest to ours in the consistency test), so it is the one to keep.
 
 ## Part 1: character budgets (half a day)
 
@@ -84,6 +88,26 @@ from `experiments/`, so move it:
   ends as the offline test says; an agent never gets its own items back; `sync` makes one
   call per new fact.
 
+## Part 2b: Zep-style memory as a live arm (half a day)
+
+The same move as Part 2, for `experiments/memory/zep_style.py`:
+
+- `ash/zep_baseline/memory.py`: `ZepStyleMemory`, unchanged in behaviour (Graphiti's
+  v0.11.0 invalidation prompt, and its time rule: of two contradicting facts, the one that
+  became true earlier is marked invalid). Move the prompt to `ash/prompts/zep_invalidate.txt`
+  with its attribution header; `experiments/memory/zep_style.py` imports from `ash`.
+- `ash/zep_baseline/sharing.py`: `ZepStyleSharing`, built like `Mem0StyleSharing`; only
+  facts still valid are searchable, and an agent never gets back facts only it added.
+- **Retrieval, as Graphiti searches:** BM25 and dense together, fused by reciprocal rank
+  fusion (score = sum over the two rankings of 1 / (60 + rank)), over the valid facts.
+  Reuse `BM25FactRetriever` and `DenseRetriever` (with a cache kept across rounds);
+  put the fusion in `ash/global_alignment/hybrid.py` with its own `demo()`.
+- `SharingMode.zep_style`; preset `zep_style: {sharing.mode: zep_style, extractor.mode:
+  llm}`; report `memory_calls`.
+- Self-tests: the worked example ends with the fridge valid and the desk invalid; a late,
+  older report is the one invalidated; fusion ranks a fact both retrievers like above one
+  only one likes; no echo.
+
 ## Part 3: check the LLM-notes arm on vLLM (half a day)
 
 In the first paper grid, `text_notes` wrote about the step's format ("round 0", "agent
@@ -126,5 +150,4 @@ every arm. Stop at the end of the timebox, whatever the scores.
 
 ## Out of scope
 
-HippoRAG, Zep-style as a live arm, the ablation, other models: these go to the paper runs
-after 2026-12-11.
+HippoRAG, the ablation, other models: these go to the paper runs after 2026-12-11.
