@@ -22,3 +22,11 @@ ours_dense:
   sharing.mode: global_alignment
   extractor.mode: llm
   alignment.retriever: dense
+
+mem0_style:
+  sharing.mode: mem0_style
+  extractor.mode: llm
+
+zep_style:
+  sharing.mode: zep_style
+  extractor.mode: llm

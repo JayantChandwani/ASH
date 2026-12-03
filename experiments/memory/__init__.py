@@ -16,21 +16,27 @@ seen logic from Part A is what gets tested rather than a copy of it.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
 from ash.kg import Triple
+from ash.mem0_baseline.memory import Upload, count_tokens, fact_text
+
+__all__ = [
+    "PROMPTS",
+    "RULES",
+    "Memory",
+    "Upload",
+    "count_tokens",
+    "default_embedder",
+    "default_llm",
+    "fact_text",
+    "make_memory",
+    "prompt",
+]
 
 PROMPTS = Path(__file__).with_name("prompts")
 RULES = ("ours", "append_only", "untyped_overwrite", "mem0_style", "zep_style")
-
-
-@dataclass(frozen=True)
-class Upload:
-    source: str
-    fact: Triple
-    round_seen: int
 
 
 class Memory(Protocol):
@@ -42,22 +48,10 @@ class Memory(Protocol):
     def disputed(self) -> set[tuple[str, str]]: ...
 
 
-def fact_text(fact: Triple) -> str:
-    return f"({fact.subject}, {fact.predicate}, {fact.object})"
-
-
 def prompt(name: str) -> str:
     text = (PROMPTS / name).read_text()
     _, _, body = text.partition("\n---\n")
     return body.strip()
-
-
-def count_tokens(llm: Any, messages: list[dict], reply: str) -> int:
-    counter = getattr(llm, "prompt_tokens", None)
-    if counter is None:
-        blob = "".join(str(m.get("content", "")) for m in messages) + reply
-        return len(blob) // 4
-    return counter(messages) + counter([{"role": "assistant", "content": reply}])
 
 
 def default_llm() -> Any:
@@ -90,11 +84,11 @@ def make_memory(name: str, relations: tuple, llm: Any = None, embed: Any = None)
 
         return UntypedOverwriteMemory()
     if name == "mem0_style":
-        from experiments.memory.mem0_style import Mem0StyleMemory
+        from ash.mem0_baseline.memory import Mem0StyleMemory
 
         return Mem0StyleMemory(llm or default_llm(), embed or default_embedder())
     if name == "zep_style":
-        from experiments.memory.zep_style import ZepStyleMemory
+        from ash.zep_baseline.memory import ZepStyleMemory
 
         return ZepStyleMemory(llm or default_llm())
     raise ValueError(f"unknown memory rule {name!r}; choose from {', '.join(RULES)}")
