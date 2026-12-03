@@ -150,3 +150,7 @@ def demo():
 
     print("zep_baseline sharing demo ok: only valid facts are searchable, an invalid one "
           "never returns, a late older report is the one expired, and no echo")
+
+
+if __name__ == "__main__":
+    demo()

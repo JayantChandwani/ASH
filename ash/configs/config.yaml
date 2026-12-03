@@ -39,9 +39,9 @@ alignment:
 rag:
   engine: hipporag
   save_dir: outputs/rag_baseline
-  llm_model: qwen2.5:7b
-  llm_base_url: http://localhost:11434/v1
-  embedding_model: nomic-embed-text
+  llm_model: Qwen/Qwen2.5-7B-Instruct
+  llm_base_url: http://localhost:8100/v1
+  embedding_model: mxbai-embed-large
   embedding_base_url: http://localhost:11434/v1
   embedding_provider: openai
 

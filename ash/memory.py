@@ -85,3 +85,7 @@ def demo():
     assert "Apache License" not in body
     assert prompt_body("zep_invalidate.txt").strip() != ""
     print("memory demo ok: one upload type, one fact rendering, one token count for both arms")
+
+
+if __name__ == "__main__":
+    demo()

@@ -134,3 +134,7 @@ def demo():
 
     print("mem0_baseline demo ok: the worked example ends correct, one call per new fact, "
           "and no agent is shown its own facts alone")
+
+
+if __name__ == "__main__":
+    demo()

@@ -170,3 +170,7 @@ def demo():
 
     print("zep_baseline memory demo ok: only related valid facts are shown, contradicted ids "
           "are invalidated from that round, and a broken reply invalidates nothing")
+
+
+if __name__ == "__main__":
+    demo()
