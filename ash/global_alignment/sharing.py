@@ -78,17 +78,20 @@ class GlobalAlignmentSharing:
         return {(labels[s], self.server.relations[r].name, labels[o]): set(support)
                 for (s, r, o), support in self.server.facts.items()}
 
-    def recall(self, role: str, terms: Collection[str], k: int) -> str:
+    def recall_items(self, role: str, terms: Collection[str], k: int) -> list[str]:
         retriever = self.retrievers.get(role)
         if retriever is None or k <= 0:
-            return ""
+            return []
         disputed = self.server.disputed()
         lines: list[str] = []
         for fact in retriever.retrieve(terms, k=k):
             values = disputed.get((fact.subject, fact.predicate))
             lines.append(f"({fact.subject}, {fact.predicate}, {' | '.join(values)}) disputed"
                          if values else str(fact))
-        return "\n".join(dict.fromkeys(lines))
+        return list(dict.fromkeys(lines))
+
+    def recall(self, role: str, terms: Collection[str], k: int) -> str:
+        return "\n".join(self.recall_items(role, terms, k))
 
     def stores(self) -> dict[str, Snapshottable]:
         return {"global": self.server, **self.local}

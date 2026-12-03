@@ -47,11 +47,13 @@ class TextNotesSharing:
             stats["too_long"] = self.notes.too_long
         return stats
 
-    def recall(self, role: str, terms: Collection[str], k: int) -> str:
+    def recall_items(self, role: str, terms: Collection[str], k: int) -> list[str]:
         if self.retriever is None:
-            return ""
-        return "\n".join(str(n) for n in self.retriever.retrieve(
-            terms, k=k, exclude_source=role))
+            return []
+        return [str(n) for n in self.retriever.retrieve(terms, k=k, exclude_source=role)]
+
+    def recall(self, role: str, terms: Collection[str], k: int) -> str:
+        return "\n".join(self.recall_items(role, terms, k))
 
     def stores(self) -> dict[str, Snapshottable]:
         return {"global": self.server, **self.local}

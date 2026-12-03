@@ -30,8 +30,11 @@ class RAGBaselineSharing:
                 "local": {role: len(store) for role, store in self.local.items()},
                 "upload": {role: payload_bytes(p) for role, p in payloads.items()}}
 
+    def recall_items(self, role: str, terms: Collection[str], k: int) -> list[str]:
+        return list(self.server.retrieve(terms, k=k, exclude_source=role))
+
     def recall(self, role: str, terms: Collection[str], k: int) -> str:
-        return "\n".join(self.server.retrieve(terms, k=k, exclude_source=role))
+        return "\n".join(self.recall_items(role, terms, k))
 
     def stores(self) -> dict[str, Snapshottable]:
         return {"global": self.server, **self.local}

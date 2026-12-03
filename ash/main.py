@@ -156,6 +156,7 @@ def run_one(cfg: Config, env: Env, seed: int,
                                        else 0),
                           probe_seed=probe_seed_of(env, seed),
                           probe_retrieval=cfg.experiment.probe_retrieval,
+                          budget_chars=cfg.sharing.budget_chars,
                           query_self=cfg.sharing.query_self)
     solo_agent = agents.get(SOLO)
     inspector = solo_agent or agents.get(SCOUT)

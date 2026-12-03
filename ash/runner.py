@@ -13,7 +13,7 @@ from ash.kg import KGLog
 from ash.llm_providers import LLMConfig, make_embedder, make_provider
 from ash.probes import record as record_probe
 from ash.retrieval import self_terms
-from ash.sharing import NoSharing, Sharing, SharingMode
+from ash.sharing import NoSharing, Sharing, SharingMode, fit
 
 
 class Decider(Protocol):
@@ -80,6 +80,16 @@ def make_sharing(cfg: Config, roles: Collection[str],
                                 relations=schema_for(cfg.relations,
                                                      typed=not cfg.plain_relations),
                                 newest=mode is SharingMode.facts_newest)
+    if mode is SharingMode.mem0_style:
+        from ash.mem0_baseline.sharing import Mem0StyleSharing
+        return Mem0StyleSharing(roles, make_extractor(cfg, contexts or {}),
+                                make_provider(cfg.extractor_llm),
+                                make_embedder(cfg.embedder))
+    if mode is SharingMode.zep_style:
+        from ash.zep_baseline.sharing import ZepStyleSharing
+        return ZepStyleSharing(roles, make_extractor(cfg, contexts or {}),
+                               make_provider(cfg.extractor_llm),
+                               make_embedder(cfg.embedder))
     if mode is SharingMode.rag_baseline:
         from ash.envs import writer_for
         from ash.rag_baseline.sharing import RAGBaselineSharing
@@ -87,11 +97,19 @@ def make_sharing(cfg: Config, roles: Collection[str],
     return NoSharing()
 
 
+def recall_for(sharing: Sharing, role: str, terms: list[str], k: int,
+               budget_chars: int) -> str:
+    if budget_chars <= 0:
+        return sharing.recall(role, terms, k)
+    return fit(sharing.recall_items(role, terms, max(k, 64)), budget_chars)
+
+
 def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
                  retrieve_k: int = 8, kg_log: KGLog | None = None,
                  trajectory: list[dict] | None = None,
                  probe_every: int = 0, probe_seed: int = 0,
-                 query_self: bool = True, probe_retrieval: str = "question") -> dict:
+                 query_self: bool = True, probe_retrieval: str = "question",
+                 budget_chars: int = 0) -> dict:
     if probe_retrieval not in ("question", "decision"):
         raise ValueError(f"unknown probe retrieval {probe_retrieval!r}")
     history: list[dict] = []
@@ -123,7 +141,7 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
                 if query_self:
                     query += [w for w in self_terms(getattr(agent, "last_goal", None))
                               if w not in query]
-                knowledge = sharing.recall(role, query, retrieve_k)
+                knowledge = recall_for(sharing, role, query, retrieve_k, budget_chars)
                 received[role] += len(knowledge.encode())
                 probe = None
                 if probing and decided[role] % probe_every == 0:
@@ -138,7 +156,8 @@ def run_protocol(env: Env, agents: Mapping[str, Decider], sharing: Sharing,
                             retrieved = knowledge
                             reply = probers[role](observation, knowledge, question, None)
                         else:
-                            retrieved = sharing.recall(role, list(question.terms), retrieve_k)
+                            retrieved = recall_for(sharing, role, list(question.terms),
+                                                   retrieve_k, budget_chars)
                             reply = probers[role](observation, knowledge, question, retrieved)
                         in_context = evidence(question, retrieved) if evidence else None
                         probe = record_probe(role, decided[role], question, reply, retrieved,

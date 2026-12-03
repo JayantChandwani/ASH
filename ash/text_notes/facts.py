@@ -106,11 +106,14 @@ class FactsTextSharing:
                 "upload": {role: payload_bytes(p) for role, p in payloads.items()},
                 "overruled": self.server.overruled}
 
-    def recall(self, role: str, terms: Collection[str], k: int) -> str:
+    def recall_items(self, role: str, terms: Collection[str], k: int) -> list[str]:
         if self.retriever is None:
-            return ""
-        return "\n".join(dict.fromkeys(
+            return []
+        return list(dict.fromkeys(
             n.text for n in self.retriever.retrieve(terms, k=k, exclude_source=role)))
+
+    def recall(self, role: str, terms: Collection[str], k: int) -> str:
+        return "\n".join(self.recall_items(role, terms, k))
 
     def stores(self) -> dict[str, Snapshottable]:
         return {"global": self.server, **self.clients}

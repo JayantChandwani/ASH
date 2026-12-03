@@ -115,6 +115,9 @@ class Recorder:
         self.steps.append({"agent": role, "round": round_id,
                            "observation": observation, "action": action})
 
+    def recall_items(self, role: str, terms: Any, k: int) -> list[str]:
+        return []
+
     def recall(self, role: str, terms: Any, k: int) -> str:
         return ""
 
