@@ -12,6 +12,7 @@ from ash.prompts import load
 log = get_logger(__name__)
 
 SYSTEM_PROMPT = load("notes")
+FRAMING_KEYS = frozenset({"agent"})
 NOTES_SCHEMA = {
     "type": "object",
     "properties": {"notes": {"type": "array", "items": {"type": "string"}}},
@@ -50,7 +51,8 @@ class NotesWriter:
 
     def observe(self, agent: str, round_id: int, observation: dict,
                 action: dict | None = None) -> list[str]:
-        visible = {k: v for k, v in observation.items() if k not in self.ignore_keys}
+        visible = {k: v for k, v in observation.items()
+                   if k not in self.ignore_keys and k not in FRAMING_KEYS}
         self.units.setdefault(agent, []).append(
             Unit(round_id, self.last_seen.get(agent), action, visible))
         self.last_seen[agent] = visible
@@ -129,6 +131,10 @@ def demo():
     assert second == ["Key 1 lies on desk 1."], "a note already written is not written again"
     assert "0.5" not in llm.prompts[0] and "terms" not in llm.prompts[0], \
         "the score and the term list never reach the writer"
+    assert "scout" not in llm.prompts[0], \
+        "the agent's own name is framing, so the writer never sees it"
+    assert "framing, not facts" in SYSTEM_PROMPT and "waiting or idle" in SYSTEM_PROMPT, \
+        "and the prompt forbids noting the framing"
     assert "Newest step (write notes only from this)" in llm.prompts[1]
     assert "find the key" not in llm.prompts[0], "no task prompt by default, as for the extractor"
     assert "Relations" not in llm.prompts[0], "notes are free text: no relation list"

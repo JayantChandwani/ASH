@@ -427,6 +427,16 @@ def demo():
     quiet, _ = queried(False)
     assert "cover" not in quiet.asked[2], "query_self=False searches on the screen only"
 
+    from ash.config import load_config
+
+    for mode in SharingMode:
+        cfg = load_config()
+        cfg.sharing.mode = mode
+        built = make_sharing(cfg, ["scout", "executor"], {})
+        assert hasattr(built, "recall_items"), f"{mode.value} has no recall_items"
+        assert isinstance(built, NoSharing) is (mode is SharingMode.none), \
+            f"{mode.value} fell through to NoSharing instead of building its own arm"
+
     print(f"agentsnet runner demo ok: {[m.value for m in offline]} run end to end, "
           "rag_baseline is wired and builds its engine lazily, "
           "the log records every round, probes change neither action nor store, and "
